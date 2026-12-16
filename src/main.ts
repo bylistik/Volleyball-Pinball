@@ -139,3 +139,25 @@ window.addEventListener('blur', () => {
   game.setFlipper('left', false);
   game.setFlipper('right', false);
 });
+
+// Mobile browser gesture guard: keep the page/game from triggering browser zoom,
+// text selection, long-press menus or accidental image/link dragging.
+document.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('selectstart', event => event.preventDefault());
+document.addEventListener('dragstart', event => event.preventDefault());
+document.addEventListener('gesturestart', event => event.preventDefault() as unknown as void, { passive: false });
+document.addEventListener('gesturechange', event => event.preventDefault(), { passive: false });
+document.addEventListener('gestureend', event => event.preventDefault(), { passive: false });
+
+let lastTouchEnd = 0;
+document.addEventListener('touchend', event => {
+  const now = Date.now();
+  // iOS Safari's legacy double-tap page zoom.
+  if (now - lastTouchEnd <= 320) event.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+
+document.addEventListener('touchmove', event => {
+  // Pinch gestures are never part of the game controls.
+  if (event.touches.length > 1) event.preventDefault();
+}, { passive: false });
