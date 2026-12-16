@@ -32,6 +32,8 @@ export class PinballGame {
   private particles: Particle[] = [];
   private trail: Vec[] = [];
   private toastTimer = 0;
+  private soundEnabled = true;
+  private audio: AudioContext | null = null;
   private readonly colors = { pink:'#ff527d', cyan:'#5ae9f5', gold:'#ffd77a' };
   private bumpers: Bumper[] = [
     {x:116,y:198,r:37,label:'SPIKE',type:'attack',pulse:0,lock:0},
@@ -51,6 +53,31 @@ export class PinballGame {
     this.updateHud();
     this.draw();
     requestAnimationFrame(this.loop);
+  }
+
+  toggleSound() {
+    this.soundEnabled = !this.soundEnabled;
+    if (this.soundEnabled && !this.audio) {
+      const AudioContextClass = window.AudioContext;
+      if (AudioContextClass) this.audio = new AudioContextClass();
+    }
+    return this.soundEnabled;
+  }
+
+  private tone(frequency:number,duration=.09,wave:OscillatorType='sine',volume=.035) {
+    if (!this.soundEnabled) return;
+    try {
+      if (!this.audio) this.audio = new window.AudioContext();
+      if (this.audio.state === 'suspended') void this.audio.resume();
+      const oscillator = this.audio.createOscillator();
+      const gain = this.audio.createGain();
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(frequency,this.audio.currentTime);
+      gain.gain.setValueAtTime(volume,this.audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,this.audio.currentTime+duration);
+      oscillator.connect(gain);gain.connect(this.audio.destination);
+      oscillator.start();oscillator.stop(this.audio.currentTime+duration);
+    } catch { /* Audio is optional; gameplay must remain available. */ }
   }
 
   setCharacter(character: Character) {
@@ -87,6 +114,7 @@ export class PinballGame {
     this.velocity = { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
     this.trail = [];
     this.burst(this.ball.x, this.ball.y, this.accent(), 18);
+    this.tone(520,.16,'triangle',.045);
     this.showHint(false);
     this.toast('SERVE!');
   }
@@ -101,6 +129,7 @@ export class PinballGame {
       this.velocity.y = Math.min(-620, this.velocity.y / speed * 850);
       this.addScore(1800);
       this.burst(this.ball.x, this.ball.y, this.colors.pink, 54);
+      this.tone(880,.28,'sawtooth',.055);
       this.toast('POWER SPIKE!');
     } else {
       this.velocity.y = -Math.max(720, Math.abs(this.velocity.y) * 1.3);
@@ -108,6 +137,7 @@ export class PinballGame {
       this.nikaRescueReady = true;
       this.addScore(1500);
       this.burst(this.ball.x, this.ball.y, this.colors.cyan, 54);
+      this.tone(660,.32,'triangle',.055);
       this.toast('LIBERO SAVE!');
     }
     this.updateHud();
@@ -210,6 +240,7 @@ export class PinballGame {
       this.power = Math.min(100, this.power + 18);
       this.rally = Math.min(9, this.rally + .35);
       this.burst(350,410,this.colors.gold,26);
+      this.tone(990,.2,'sine',.05);
       this.toast('ORBIT RAMP!');
     }
 
@@ -223,6 +254,7 @@ export class PinballGame {
       this.addScore(1200);
       this.rally = Math.min(9, this.rally + .6);
       this.burst(this.ball.x,this.ball.y,this.colors.cyan,36);
+      this.tone(760,.22,'triangle',.05);
       this.toast('LIBERO RESCUE!');
     }
 
@@ -255,6 +287,7 @@ export class PinballGame {
       this.power=Math.min(100,this.power+(this.character==='lera'?9:12));
       this.rally=Math.min(9,this.rally+.12);
       this.burst(this.ball.x,this.ball.y,this.accent(),pressed?16:9);
+      this.tone(pressed?480:340,.07,'square',.025);
       if(this.character==='lera' && pressed) this.toast('ATTACK FLIP!');
       else if(this.character==='nika' && pressed) this.toast('CONTROL PASS!');
     }
@@ -269,6 +302,7 @@ export class PinballGame {
     this.power=Math.min(100,this.power+(specialist?19:10));
     const color=b.type==='attack'?this.colors.pink:b.type==='save'?this.colors.cyan:this.colors.gold;
     this.burst(b.x,b.y,color,22);
+    this.tone(specialist?740:440,.11,'triangle',.04);
     if(b.type!=='combo') {
       this.targets++;
       if(this.targets>=3) {
