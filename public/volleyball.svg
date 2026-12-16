@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+ <radialGradient id="shell" cx="32%" cy="24%" r="78%"><stop stop-color="#fff"/><stop offset=".58" stop-color="#f8f8f2"/><stop offset=".88" stop-color="#d5dce3"/><stop offset="1" stop-color="#8796a7"/></radialGradient>
+ <radialGradient id="shine" cx="28%" cy="18%" r="60%"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <clipPath id="ball"><circle cx="128" cy="128" r="112"/></clipPath>
+</defs>
+<circle cx="128" cy="128" r="116" fill="#061329" opacity=".28"/>
+<circle cx="128" cy="128" r="112" fill="url(#shell)" stroke="#f9fdff" stroke-width="4"/>
+<g clip-path="url(#ball)" stroke="#172c48" stroke-width="5" stroke-linejoin="round">
+ <path d="M-5 60 Q55 15 104 65 Q126 91 105 129 Q78 163 32 145 Q-2 129 -5 60Z" fill="#176bb5"/>
+ <path d="M105 65 Q147 20 194 51 Q239 83 216 126 Q195 160 151 145 Q111 132 105 65Z" fill="#f3c52f"/>
+ <path d="M32 145 Q78 163 105 129 Q126 91 151 145 Q177 184 147 220 Q111 251 69 216 Q37 191 32 145Z" fill="#f7f8f3"/>
+ <path d="M151 145 Q195 160 216 126 Q254 156 239 202 Q221 249 174 237 Q147 231 147 220 Q177 184 151 145Z" fill="#176bb5"/>
+ <path d="M-5 60 Q-28 109 32 145 Q37 191 69 216 Q21 229 -5 184Z" fill="#f3c52f"/>
+ <path d="M194 51 Q225 6 266 36 L266 128 Q239 83 216 126 Q239 83 194 51Z" fill="#f7f8f3"/>
+ <path d="M104 65 Q126 91 105 129 Q78 163 32 145" fill="none"/>
+ <path d="M105 129 Q126 91 151 145 Q177 184 147 220" fill="none"/>
+ <path d="M151 145 Q195 160 216 126" fill="none"/>
+</g>
+<circle cx="128" cy="128" r="112" fill="url(#shine)"/>
+<path d="M52 54Q84 25 113 29" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+<circle cx="128" cy="128" r="112" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>
+</svg>
