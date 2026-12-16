@@ -6,6 +6,7 @@ type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;si
 export class PinballGame {
   private canvas: HTMLCanvasElement;
   private arenaImage = new Image();
+  private volleyballImage = new Image();
   private arenaReady = false;
   private ctx: CanvasRenderingContext2D;
   private width = 420;
@@ -52,6 +53,7 @@ export class PinballGame {
     this.ctx = context;
     this.arenaImage.onload = () => { this.arenaReady = true; this.draw(); };
     this.arenaImage.src = '/arena-bg.svg';
+    this.volleyballImage.src = '/volleyball.svg';
     this.resize();
     window.addEventListener('resize', this.resize);
     this.updateHud();
@@ -464,15 +466,16 @@ export class PinballGame {
 
   private drawBall(x:number,y:number) {
     const c=this.ctx;c.save();c.translate(x,y);
-    c.shadowColor='#8defff';c.shadowBlur=19;
-    const shell=c.createRadialGradient(-3,-4,1,0,0,12);
-    shell.addColorStop(0,'#ffffff');shell.addColorStop(.58,'#f8f6e9');shell.addColorStop(1,'#aeb9c8');
-    c.fillStyle=shell;c.beginPath();c.arc(0,0,11,0,Math.PI*2);c.fill();
-    c.shadowBlur=0;c.save();c.beginPath();c.arc(0,0,10.6,0,Math.PI*2);c.clip();
-    c.lineWidth=3.1;c.strokeStyle='#1674bd';c.beginPath();c.moveTo(-12,-7);c.bezierCurveTo(-3,-12,4,-5,12,2);c.stroke();
-    c.strokeStyle='#f1c52c';c.beginPath();c.moveTo(-12,5);c.bezierCurveTo(-5,-1,2,7,12,10);c.stroke();
-    c.strokeStyle='#1768a7';c.beginPath();c.moveTo(-4,-13);c.bezierCurveTo(2,-4,-7,4,-3,13);c.stroke();
-    c.restore();c.strokeStyle='rgba(255,255,255,.82)';c.lineWidth=.8;c.beginPath();c.arc(0,0,10.7,0,Math.PI*2);c.stroke();
+    c.shadowColor='#65dff8';c.shadowBlur=18;
+    if (this.volleyballImage.complete && this.volleyballImage.naturalWidth > 0) {
+      c.drawImage(this.volleyballImage,-13,-13,26,26);
+    } else {
+      const shell=c.createRadialGradient(-4,-5,1,0,0,13);
+      shell.addColorStop(0,'#fff');shell.addColorStop(.7,'#f4f4ed');shell.addColorStop(1,'#8796a7');
+      c.fillStyle=shell;c.beginPath();c.arc(0,0,12,0,Math.PI*2);c.fill();
+      c.strokeStyle='#176bb5';c.lineWidth=3;c.beginPath();c.arc(-2,-1,9,-1.2,1.3);c.stroke();
+      c.strokeStyle='#f3c52f';c.beginPath();c.arc(2,1,9,1.5,4.2);c.stroke();
+    }
     c.restore();
   }
 
