@@ -28,7 +28,7 @@ root.innerHTML = `
         <span class="selected-label">SELECTED</span>
       </button>
       <button class="character-card nika" data-character="nika" aria-pressed="false">
-        <span class="card-number">LIB</span><span class="character-symbol">◈</span>
+        <span class="card-number">14</span><span class="character-symbol">◈</span>
         <span class="card-bottom"><b>NIKA</b><small>LIBERO · DEFENSE</small></span>
         <span class="selected-label">SELECTED</span>
       </button>
