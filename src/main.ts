@@ -22,17 +22,13 @@ root.innerHTML = `
     </section>
 
     <section class="character-select" aria-label="Choose your player">
-      <button class="character-card lera selected" data-character="lera">
-        <span class="card-glow"></span>
-        <span class="card-number">11</span>
-        <span class="character-symbol">✦</span>
+      <button class="character-card lera selected" data-character="lera" aria-pressed="true">
+        <span class="card-number">11</span><span class="character-symbol">✦</span>
         <span class="card-bottom"><b>LERA</b><small>MIDDLE BLOCKER · ATTACK</small></span>
         <span class="selected-label">SELECTED</span>
       </button>
-      <button class="character-card nika" data-character="nika">
-        <span class="card-glow"></span>
-        <span class="card-number">LIB</span>
-        <span class="character-symbol">◈</span>
+      <button class="character-card nika" data-character="nika" aria-pressed="false">
+        <span class="card-number">LIB</span><span class="character-symbol">◈</span>
         <span class="card-bottom"><b>NIKA</b><small>LIBERO · DEFENSE</small></span>
         <span class="selected-label">SELECTED</span>
       </button>
@@ -51,13 +47,14 @@ root.innerHTML = `
             <div class="hud-center"><small>RALLY</small><strong id="rally">×1.0</strong></div>
             <div class="hud-right"><small>BALLS</small><strong id="balls">03</strong></div>
           </div>
+          <div class="record-line"><span>PERSONAL BEST</span><b id="best-score">000000</b></div>
           <div class="canvas-frame"><canvas id="game" aria-label="Interactive volleyball pinball table"></canvas>
-            <div class="launch-hint" id="launch-hint">TAP TO SERVE <span>↗</span></div>
+            <div class="launch-hint" id="launch-hint">TAP SERVE TO CONTINUE</div>
             <div class="game-overlay" id="game-overlay">
               <div class="overlay-panel">
                 <span class="eyebrow">READY TO PLAY?</span>
                 <h3>FIRST <em>SERVE.</em></h3>
-                <p>Launch the ball, hit the targets and build your rally.</p>
+                <p>Hit the attack targets, ride the orbit ramp and build your rally.</p>
                 <button class="primary-button" id="start-game">START MATCH <span>→</span></button>
               </div>
             </div>
@@ -71,13 +68,14 @@ root.innerHTML = `
             <button class="serve-key" id="serve">SERVE <span>↗</span></button>
             <button class="flipper-key right-key" id="right-flipper">RIGHT <span>▶</span></button>
           </div>
+          <button class="special-button" id="special" disabled><span id="special-state">SPIKE</span> <b>USE SPECIAL</b> <kbd>E</kbd></button>
         </div>
         <div class="machine-side side-right"><span>COMBO</span><i>✧</i><span>BOOST</span></div>
       </div>
       <div class="mechanic-strip">
         <div><i class="mechanic-icon">✦</i><span><b>SPIKE TARGETS</b><small>Chain three hits</small></span></div>
-        <div><i class="mechanic-icon">◈</i><span><b>LIBERO SAVE</b><small>Rescue the rally</small></span></div>
-        <div><i class="mechanic-icon">⌁</i><span><b>SUPER RALLY</b><small>Build your multiplier</small></span></div>
+        <div><i class="mechanic-icon">◈</i><span><b>LIBERO RESCUE</b><small>One clutch save per ball</small></span></div>
+        <div><i class="mechanic-icon">⌁</i><span><b>ORBIT RAMP</b><small>Loop for bonus points</small></span></div>
       </div>
     </section>
 
@@ -90,23 +88,36 @@ let selected: 'lera' | 'nika' = 'lera';
 const cards = [...document.querySelectorAll<HTMLButtonElement>('.character-card')];
 cards.forEach(card => card.addEventListener('click', () => {
   selected = card.dataset.character as 'lera' | 'nika';
-  cards.forEach(c => c.classList.toggle('selected', c === card));
+  cards.forEach(c => {
+    const isSelected = c === card;
+    c.classList.toggle('selected', isSelected);
+    c.setAttribute('aria-pressed', String(isSelected));
+  });
   game.setCharacter(selected);
-  updatePowerName();
-}));
-const updatePowerName = () => {
   document.querySelector('#power-name')!.textContent = selected === 'lera' ? 'SPIKE DRIVE' : 'LIBERO SAVE';
-};
+}));
 document.querySelector('#start-game')!.addEventListener('click', () => {
   document.querySelector('#game-overlay')!.classList.add('hidden');
   game.start();
 });
 document.querySelector('#serve')!.addEventListener('click', () => game.launch());
-document.querySelector('#launch-hint')!.addEventListener('click', () => game.launch());
-document.querySelector('#left-flipper')!.addEventListener('pointerdown', e => { e.preventDefault(); game.setFlipper('left', true); });
-document.querySelector('#left-flipper')!.addEventListener('pointerup', () => game.setFlipper('left', false));
-document.querySelector('#right-flipper')!.addEventListener('pointerdown', e => { e.preventDefault(); game.setFlipper('right', true); });
-document.querySelector('#right-flipper')!.addEventListener('pointerup', () => game.setFlipper('right', false));
+document.querySelector('#special')!.addEventListener('click', () => game.activateSpecial());
+
+const bindFlipper = (id: string, side: 'left'|'right') => {
+  const button = document.querySelector<HTMLButtonElement>(id)!;
+  const release = () => game.setFlipper(side, false);
+  button.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    game.setFlipper(side, true);
+  });
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+};
+bindFlipper('#left-flipper', 'left');
+bindFlipper('#right-flipper', 'right');
+
 document.querySelector('#sound-toggle')!.addEventListener('click', e => {
   const button = e.currentTarget as HTMLButtonElement;
   button.classList.toggle('muted');
@@ -116,8 +127,13 @@ window.addEventListener('keydown', e => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', true);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', true);
   if (e.code === 'Space') { e.preventDefault(); game.launch(); }
+  if (e.code === 'KeyE') game.activateSpecial();
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', false);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', false);
+});
+window.addEventListener('blur', () => {
+  game.setFlipper('left', false);
+  game.setFlipper('right', false);
 });
