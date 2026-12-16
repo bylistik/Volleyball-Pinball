@@ -63,7 +63,17 @@ export class PinballGame {
   }
 
   start() {
+    if (!this.running) {
+      this.score = 0;
+      this.power = 0;
+      this.rally = 1;
+      this.balls = 3;
+      this.targets = 0;
+      this.nikaRescueReady = true;
+      for (const bumper of this.bumpers) { bumper.pulse = 0; bumper.lock = 0; }
+    }
     this.running = true;
+    this.updateHud();
     this.launch();
   }
 
@@ -131,6 +141,7 @@ export class PinballGame {
     this.rampCooldown = Math.max(0, this.rampCooldown - dt);
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
+    if (this.toastTimer === 0) document.querySelector('#launch-hint')?.classList.remove('visible');
     this.leftAnim += ((this.left ? 1 : 0) - this.leftAnim) * Math.min(1, dt * 20);
     this.rightAnim += ((this.right ? 1 : 0) - this.rightAnim) * Math.min(1, dt * 20);
 
@@ -254,7 +265,7 @@ export class PinballGame {
     const specialist=(this.character==='lera'&&b.type==='attack')||(this.character==='nika'&&b.type==='save');
     const base=b.type==='combo'?520:280;
     this.addScore(Math.round(base*this.rally*(specialist?1.85:1)));
-    this.rally=Math.min(9,this.rally+(specialist?.28:.14));
+    this.rally=Math.min(9,this.rally+(specialist ? .28 : .14));
     this.power=Math.min(100,this.power+(specialist?19:10));
     const color=b.type==='attack'?this.colors.pink:b.type==='save'?this.colors.cyan:this.colors.gold;
     this.burst(b.x,b.y,color,22);
