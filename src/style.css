@@ -56,3 +56,15 @@ footer{display:flex;justify-content:space-between;border-top:1px solid #ffffff16
 @media(min-width:850px){.machine-wrap{gap:22px}.machine-side{width:50px}.character-card{min-height:160px}.canvas-frame{max-height:700px}}
 @media(max-width:600px){.shell{padding:15px 12px 14px}.topbar{padding-bottom:13px}.brand-mark{width:36px;height:36px}.top-meta{font-size:7px;letter-spacing:1px}.intro{padding:26px 0 17px}.intro p{font-size:10px}.character-select{gap:9px;margin-bottom:25px}.character-card{min-height:125px;padding:12px}.card-number{font-size:82px}.card-bottom b{font-size:23px}.card-bottom small{font-size:7px;letter-spacing:.7px}.selected-label{font-size:6px;right:8px;bottom:12px}.machine-wrap{gap:5px}.machine-side{width:17px;font-size:6px;letter-spacing:1px}.machine-side i{font-size:13px}.machine{padding:8px;border-radius:15px}.game-heading h2{font-size:26px}.arena-tag{font-size:6px}.machine-hud strong{font-size:15px}.mechanic-strip{gap:6px}.mechanic-strip>div{padding:8px 6px;gap:6px}.mechanic-strip b{font-size:6px}.mechanic-strip small{font-size:6px}.mechanic-icon{font-size:15px}footer{font-size:6px;letter-spacing:1px}}
 @media(max-width:360px){.machine-side{display:none}.character-card{min-height:116px}.card-bottom small{font-size:6px}.mechanic-strip>div{display:block;text-align:center}.mechanic-icon{display:block;margin-bottom:5px}}
+
+.record-line{display:flex;justify-content:space-between;padding:0 10px 8px;color:#8294b8;font-size:7px;letter-spacing:1.6px}
+.record-line b{color:#d9e7ff;font:800 10px 'Barlow Condensed';letter-spacing:1px}
+.special-button{width:100%;margin-top:8px;padding:10px 12px;border:1px solid #ffffff20;border-radius:9px;background:linear-gradient(100deg,#ffffff0b,#ffffff05);display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aab8d1;font-size:8px;letter-spacing:1.1px;font-weight:800;transition:.2s}
+.special-button b{color:#f5f7ff;font-size:8px}
+.special-button kbd{font:800 8px 'Manrope';padding:4px 6px;border-radius:4px;background:#ffffff12;color:#b9c9e6}
+.special-button:disabled{opacity:.42;cursor:not-allowed}
+.special-button.ready{border-color:#ffd77a99;color:#ffe4a3;background:linear-gradient(100deg,#ffd77a20,#ff527d12);box-shadow:0 0 22px #ffd77a24;animation:specialPulse 1.2s ease-in-out infinite}
+.special-button.ready b{color:#fff1c8}
+@keyframes specialPulse{50%{box-shadow:0 0 28px #ffd77a55}}
+.launch-hint{pointer-events:none}
+@media(max-width:600px){.record-line{padding:0 7px 7px;font-size:6px}.special-button{padding:9px 10px}.special-button b{font-size:7px}}
