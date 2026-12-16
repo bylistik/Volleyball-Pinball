@@ -19,10 +19,10 @@
 <path d="M58 245H362L374 600Q374 628 344 640H76Q46 628 46 600Z" fill="url(#planks)"/>
 <path d="M70 260H350L360 594Q360 615 339 624H81Q60 615 60 594Z" fill="none" stroke="#fff1d2" stroke-width="2" opacity=".8"/>
 <path d="M68 440H352M210 260V624M68 352H352" stroke="#fff1d2" stroke-width="2" opacity=".55"/>
-<path d="M45 355H375" stroke="#c6f7ff" stroke-width="10" opacity=".25"/><path d="M45 355H375" stroke="#e8fbff" stroke-width="5"/>
-<path d="M52 361H368V393H52Z" fill="#a6e8f4" fill-opacity=".08" stroke="#bceff9" stroke-opacity=".6"/>
-<path d="M52 361L368 393M52 393L368 361" stroke="#bceff9" stroke-opacity=".28"/>
-<path d="M68 361V393M84 361V393M100 361V393M116 361V393M132 361V393M148 361V393M164 361V393M180 361V393M196 361V393M212 361V393M228 361V393M244 361V393M260 361V393M276 361V393M292 361V393M308 361V393M324 361V393M340 361V393M356 361V393" stroke="#bceff9" stroke-opacity=".32"/>
+<path d="M45 274H375" stroke="#c6f7ff" stroke-width="10" opacity=".25"/><path d="M45 274H375" stroke="#e8fbff" stroke-width="5"/>
+<path d="M52 280H368V310H52Z" fill="#a6e8f4" fill-opacity=".08" stroke="#bceff9" stroke-opacity=".6"/>
+<path d="M52 280L368 310M52 310L368 280" stroke="#bceff9" stroke-opacity=".28"/>
+<path d="M68 361V310M84 361V310M100 361V310M116 361V310M132 361V310M148 361V310M164 361V310M180 361V310M196 361V310M212 361V310M228 361V310M244 361V310M260 361V310M276 361V310M292 361V310M308 361V310M324 361V310M340 361V310M356 361V310" stroke="#bceff9" stroke-opacity=".32"/>
 <path d="M32 248V585Q32 665 105 670H315Q388 665 388 585V248" fill="none" stroke="#1b416c" stroke-width="12"/><path d="M32 248V585Q32 665 105 670H315Q388 665 388 585V248" fill="none" stroke="url(#metal)" stroke-width="3"/>
 <g fill="#0b1934" stroke="#70dff2" stroke-width="2"><circle cx="116" cy="198" r="41"/><circle cx="304" cy="198" r="41"/><circle cx="210" cy="322" r="47"/><circle cx="104" cy="420" r="30"/><circle cx="316" cy="420" r="30"/></g>
 <path d="M65 515L146 615L207 605L274 615L355 515" fill="none" stroke="#5ceaff" stroke-opacity=".5" stroke-width="8"/>
