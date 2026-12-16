@@ -228,8 +228,10 @@ export class PinballGame {
     }
 
     // Flipper collision uses segment distance and only scores on a real impact.
-    this.collideFlipper(146,620,207,605,this.left,this.leftHitCooldown,'left');
-    this.collideFlipper(274,620,213,605,this.right,this.rightHitCooldown,'right');
+    const leftBlade = this.flipperGeometry('left', this.leftAnim);
+    const rightBlade = this.flipperGeometry('right', this.rightAnim);
+    this.collideFlipper(146,620,leftBlade.x,leftBlade.y,this.left,this.leftHitCooldown,'left');
+    this.collideFlipper(274,620,rightBlade.x,rightBlade.y,this.right,this.rightHitCooldown,'right');
 
     // Slingshots at the lower side lanes.
     if (this.ball.y > 500 && this.ball.y < 610) {
@@ -436,8 +438,8 @@ export class PinballGame {
     c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();
     c.strokeStyle=this.accent();c.lineWidth=3;c.shadowBlur=12;c.shadowColor=this.accent();
     c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();c.restore();
-    this.drawFlipper(146,620,207,605,this.leftAnim,'left');
-    this.drawFlipper(274,620,213,605,this.rightAnim,'right');
+    this.drawFlipper(146,620,this.leftAnim,'left');
+    this.drawFlipper(274,620,this.rightAnim,'right');
 
     // Drain channel.
     c.fillStyle='rgba(4,8,19,.88)';c.fillRect(170,645,80,30);
@@ -479,12 +481,39 @@ export class PinballGame {
     c.restore();
   }
 
-  private drawFlipper(x1:number,y1:number,x2:number,y2:number,activation:number,side:string) {
-    const c=this.ctx,sign=side==='left'?1:-1,angle=activation*.48*sign;
-    c.save();c.translate(x1,y1);c.rotate(angle);
-    c.shadowBlur=18;c.shadowColor=this.accent();
-    const grad=c.createLinearGradient(0,-8,x2-x1,8);
-    grad.addColorStop(0,'#fff');grad.addColorStop(.2,this.character==='lera'?'#ff7296':'#73f2f7');grad.addColorStop(1,'#34466f');
-    c.fillStyle=grad;c.beginPath();c.roundRect(-5,-8,Math.hypot(x2-x1,y2-y1),16,8);c.fill();c.restore();
+  private flipperGeometry(side:'left'|'right', activation:number) {
+    const pivot = side === 'left' ? {x:146,y:620} : {x:274,y:620};
+    const rest = side === 'left' ? -0.24 : Math.PI + 0.24;
+    const raised = side === 'left' ? -0.78 : Math.PI + 0.78;
+    const angle = rest + (raised - rest) * activation;
+    return {x:pivot.x + Math.cos(angle)*66, y:pivot.y + Math.sin(angle)*66, angle};
+  }
+
+  private drawFlipper(x:number,y:number,activation:number,side:'left'|'right') {
+    const c=this.ctx;
+    const blade=this.flipperGeometry(side,activation);
+    const angle=blade.angle;
+    c.save();c.translate(x,y);c.rotate(angle);
+    const length=66;
+    c.shadowColor=this.accent();c.shadowBlur=activation>0.15?22:10;
+    const body=c.createLinearGradient(0,-10,0,10);
+    body.addColorStop(0,'#f8fdff');
+    body.addColorStop(.18,side==='left'?'#ff8ab4':'#7ef4ff');
+    body.addColorStop(.52,side==='left'?'#a83779':'#176f9d');
+    body.addColorStop(1,'#111d3a');
+    c.fillStyle=body;
+    c.beginPath();
+    c.moveTo(-5,-8);c.lineTo(length-13,-11);c.quadraticCurveTo(length+1,-9,length+1,0);
+    c.quadraticCurveTo(length+1,9,length-13,11);c.lineTo(-5,8);c.closePath();c.fill();
+    c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='rgba(255,255,255,.38)';c.fillRect(7,-3,length-22,2);
+    c.restore();
+    // Exposed metal pivot and mounting plate, like a real pinball flipper assembly.
+    c.save();c.shadowColor=this.accent();c.shadowBlur=12;
+    c.fillStyle='#101b35';c.strokeStyle='#c9f8ff';c.lineWidth=2;
+    c.beginPath();c.arc(x,y,13,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle=side==='left'?'#ff8ab4':'#7ef4ff';
+    c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fill();
+    c.restore();
   }
 }
