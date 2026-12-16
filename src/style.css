@@ -68,3 +68,11 @@ footer{display:flex;justify-content:space-between;border-top:1px solid #ffffff16
 @keyframes specialPulse{50%{box-shadow:0 0 28px #ffd77a55}}
 .launch-hint{pointer-events:none}
 @media(max-width:600px){.record-line{padding:0 7px 7px;font-size:6px}.special-button{padding:9px 10px}.special-button b{font-size:7px}}
+
+/* Mobile browser interaction lock: preserve vertical page scrolling, disable
+   browser gestures on game controls and suppress selection/long-press UI. */
+html,body,#root{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,a,canvas,.machine,.canvas-frame,.character-card,.machine-controls,.special-button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,.canvas-frame,canvas,.machine-controls,.special-button{touch-action:none}
+img,svg{-webkit-user-drag:none;user-drag:none}
