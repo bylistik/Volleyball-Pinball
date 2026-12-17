@@ -78,6 +78,8 @@ export class PinballGame {
   private specialFlashColor = '#ff527d';
   private characterReact = 0;
   private characterReactSide = 0;
+  private leraReact = 0;
+  private nikaReact = 0;
   private soundEnabled = readStored('vp-sound','on') !== 'off';
   private volume = Math.max(0,Math.min(1,storedNumber('vp-volume',0.65)));
   private reducedMotion = readStored('vp-reduced-motion','off') === 'on';
@@ -352,6 +354,8 @@ export class PinballGame {
     this.toastTimer = Math.max(0, this.toastTimer - dt);
     this.specialFlash = Math.max(0,this.specialFlash-dt*1.7);
     this.characterReact = Math.max(0,this.characterReact-dt*2.8);
+    this.leraReact = Math.max(0,this.leraReact-dt*2.6);
+    this.nikaReact = Math.max(0,this.nikaReact-dt*2.6);
     if(this.guidedLaunch){
       this.ball.x=365;
       this.ball.y-=this.guidedLaunchSpeed*dt;
@@ -615,13 +619,15 @@ export class PinballGame {
 
   private hitBumper(b:Bumper) {
     b.pulse=1; b.lock=.34;
-    const specialist=(this.character==='lera'&&b.type==='attack')||(this.character==='nika'&&b.type==='save');
+    // Upper attack bumpers belong to Lera; lower defensive bumpers belong to Nika.
+    const specialist=(b.type==='attack'&&b.y<300)||(b.type==='save'&&b.y>=300);
     const base=b.type==='combo'?520:280;
     this.addScore(Math.round(base*this.rally*(specialist?1.85:1)));
     this.rally=Math.min(9,this.rally+(specialist ? .28 : .14));
     this.power=Math.min(100,this.power+(specialist?19:10));
     const color=b.type==='attack'?this.colors.pink:b.type==='save'?this.colors.cyan:this.colors.gold;
     this.characterReact=1;this.characterReactSide=b.type==='attack'?-1:b.type==='save'?1:0;
+    if(b.type==='attack')this.leraReact=1;else if(b.type==='save')this.nikaReact=1;
     this.specialFlash=Math.max(this.specialFlash,this.reducedMotion?.08:.2);this.specialFlashColor=color;
     this.burst(b.x,b.y,color,22);
     this.tone(specialist?740:440,.11,'triangle',.04);
@@ -634,7 +640,7 @@ export class PinballGame {
         this.addScore(1400);
         this.toast('3 TARGET COMBO!');
         this.specialFlash=this.reducedMotion?.12:.38;this.specialFlashColor=this.colors.gold;
-        this.characterReact=1;this.characterReactSide=0;
+        this.characterReact=1;this.characterReactSide=0;this.leraReact=Math.max(this.leraReact,.7);this.nikaReact=Math.max(this.nikaReact,.7);
         this.burst(210,310,this.colors.gold,34);
         this.signatureBurst(210,310,this.colors.gold,1);
       }
@@ -860,11 +866,14 @@ export class PinballGame {
       if(this.poseBlend<1&&activePose!==previousPose){
         drawAthlete(poses[previousPose],x,y,w,h,opacity*(1-this.poseBlend));
       }
-      const react=this.characterReact*(who===this.character?1:.22);
+      const react=who==='lera'?this.leraReact:this.nikaReact;
+      const rolePose: 'idle'|'run'|'receive'|'jump'=who==='lera'
+        ? (this.ball.y<300?'jump':Math.abs(this.velocity.x)>300?'run':'idle')
+        : (this.ball.y>390?'receive':Math.abs(this.velocity.x)>300?'run':'idle');
       const bob=this.reducedMotion?0:Math.sin(performance.now()*.025)*react*3;
       const squash=this.reducedMotion?1:1+react*.045;
       c.save();c.translate(px,baseY-h*.46+bob);c.scale(1/squash,squash);c.translate(-px,-(baseY-h*.46));
-      drawAthlete(poses[activePose],x+(this.reducedMotion?0:this.characterReactSide*react*2),y,w,h,opacity*(activePose===previousPose?1:this.poseBlend));
+      drawAthlete(poses[rolePose],x+(this.reducedMotion?0:(who==='lera'?-1:1)*react*3),y,w,h,opacity);
       c.restore();
       if(chosen){
         c.save();c.globalAlpha=.38+Math.sin(performance.now()*.003)*.12;
