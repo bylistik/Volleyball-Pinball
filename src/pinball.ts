@@ -762,6 +762,8 @@ export class PinballGame {
     c.font='800 10px sans-serif';c.textAlign='center';c.fillStyle='rgba(132,204,226,.48)';
     c.fillText('ATTACK ZONE',210,145);c.fillText('DEFENSE ZONE',210,535);
 
+    this.drawShooterLane();
+
     // Professional tensioned net: padded posts, braided top tape, woven mesh and floor anchors.
     c.save();
     const post=(x:number)=>{
@@ -924,8 +926,6 @@ export class PinballGame {
     c.strokeStyle='rgba(143,197,225,.42)';c.lineWidth=2;c.strokeRect(170,645,80,30);
     c.fillStyle='rgba(143,197,225,.35)';c.font='700 7px sans-serif';c.textAlign='center';c.fillText('DRAIN',210,663);
 
-    this.drawShooterLane();
-
     // Speed-responsive volleyball trail: a soft outer glow and a narrow luminous core.
     if(this.active){
       const speed=Math.hypot(this.velocity.x,this.velocity.y);
@@ -986,7 +986,7 @@ export class PinballGame {
     const c=this.ctx;
     const charge=this.plungerCharge;
     c.save();
-    c.translate(365,638);
+    c.translate(365,620);
     c.shadowColor='#5ae9f5';c.shadowBlur=9;
     c.fillStyle='#0c1930';c.strokeStyle='#d7faff';c.lineWidth=1.5;
     c.beginPath();c.roundRect(-12,5,24,28,5);c.fill();c.stroke();
