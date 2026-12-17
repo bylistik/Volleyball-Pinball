@@ -143,6 +143,7 @@ export class PinballGame {
     this.running = true;
     this.paused = false;
     this.active = false;
+    this.rampRide = 0;
     this.plungerHeld = false;
     this.ball = {x:367,y:602};
     this.velocity = {x:0,y:0};
@@ -509,6 +510,7 @@ export class PinballGame {
   private loseBall() {
     this.active=false;
     this.paused=false;
+    this.rampRide=0;
     this.balls--;
     this.rally=1;
     this.targets=0;
