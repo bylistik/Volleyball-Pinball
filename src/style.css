@@ -131,3 +131,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #8ff8ff;outline-offse
 .flipper-key,.serve-key,.special-button,.pause-button{touch-action:none;user-select:none;-webkit-user-select:none}
 @media(max-width:600px){.character-art{right:0;width:61%;height:160px;bottom:-13px}.character-card.nika .character-art{height:166px;width:63%}.settings-panel{margin-bottom:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+@keyframes portrait-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.character-card.selected .character-art{animation:portrait-idle 3.8s ease-in-out infinite}
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
