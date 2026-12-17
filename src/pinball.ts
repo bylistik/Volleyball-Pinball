@@ -35,6 +35,8 @@ export class PinballGame {
   private accumulator = 0;
   private leftAngularVelocity = 0;
   private rightAngularVelocity = 0;
+  private plungerHeld = false;
+  private plungerCharge = 0;
   private particles: Particle[] = [];
   private trail: Vec[] = [];
   private toastTimer = 0;
@@ -109,23 +111,40 @@ export class PinballGame {
       for (const bumper of this.bumpers) { bumper.pulse = 0; bumper.lock = 0; }
     }
     this.running = true;
+    this.active = false;
+    this.ball = {x:378,y:602};
+    this.velocity = {x:0,y:0};
+    this.plungerCharge = 0;
     this.updateHud();
+    this.showHint(true);
+    this.toast('PULL THE PLUNGER');
+  }
+
+  setPlunger(down:boolean) {
+    if (!this.running || this.active) return;
+    if (down) {
+      this.plungerHeld = true;
+      return;
+    }
+    if (!this.plungerHeld) return;
+    this.plungerHeld = false;
     this.launch();
   }
 
   launch() {
-    if (this.active) return;
-    this.running = true;
+    if (this.active || !this.running) return;
     this.active = true;
     this.ball = { x: 378, y: 602 };
-    const angle = -Math.PI * (0.60 + Math.random() * 0.12);
-    const speed = this.character === 'lera' ? 610 : 555;
+    const charge = Math.max(0,Math.min(1,this.plungerCharge));
+    const speed = 520 + charge * 480;
+    const angle = -Math.PI * (0.49 + Math.random() * 0.035);
     this.velocity = { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
+    this.plungerCharge = 0;
     this.trail = [];
     this.burst(this.ball.x, this.ball.y, this.accent(), 18);
-    this.tone(520,.16,'triangle',.045);
+    this.tone(520 + charge*180,.16,'triangle',.045);
     this.showHint(false);
-    this.toast('SERVE!');
+    this.toast(charge>.75?'FULL POWER SERVE!':'BALL IN PLAY!');
   }
 
   activateSpecial() {
@@ -190,6 +209,7 @@ export class PinballGame {
     this.rampCooldown = Math.max(0, this.rampCooldown - dt);
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
+    if(this.plungerHeld && !this.active) this.plungerCharge=Math.min(1,this.plungerCharge+dt*0.72);
     if (this.toastTimer === 0) document.querySelector('#launch-hint')?.classList.remove('visible');
     const previousLeft = this.leftAnim;
     const previousRight = this.rightAnim;
@@ -497,7 +517,7 @@ export class PinballGame {
         c.beginPath();c.arc(p.x,p.y,2+i*.55,0,Math.PI*2);c.fill();c.restore();
       }
       this.drawBall(this.ball.x,this.ball.y);
-    }else this.drawBall(378,602);
+    }else { this.drawBall(378,602); if(this.running) this.drawPlunger(); }
 
     for(const p of this.particles){
       c.save();c.globalAlpha=Math.max(0,p.life/p.max);c.fillStyle=p.color;c.shadowBlur=9;c.shadowColor=p.color;
@@ -508,6 +528,23 @@ export class PinballGame {
     const vignette=c.createRadialGradient(210,330,190,210,330,450);
     vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.46)');
     c.fillStyle=vignette;c.fillRect(0,0,this.width,this.height);
+  }
+
+  private drawPlunger() {
+    const c=this.ctx;
+    const charge=this.plungerCharge;
+    c.save();
+    c.translate(378,620);
+    c.strokeStyle='rgba(220,244,255,.55)';c.lineWidth=3;
+    c.beginPath();c.moveTo(0,34);c.lineTo(0,8+charge*17);c.stroke();
+    c.strokeStyle='#d7faff';c.lineWidth=2;
+    c.beginPath();
+    const top=8+charge*17;
+    for(let i=0;i<8;i++){const y=top+i*2.2;c.lineTo(i%2===0?-5:5,y);}
+    c.stroke();
+    c.shadowColor='#69eaff';c.shadowBlur=10;c.fillStyle='#b8f7ff';
+    c.fillRect(-7,top-5,14,7);
+    c.restore();
   }
 
   private drawBall(x:number,y:number) {
