@@ -13,9 +13,8 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(html,/manifest\.webmanifest/);
   assert.match(main,/\.\/assets\/characters\/lera\/idle\.png/);
   assert.match(main,/\.\/assets\/characters\/nika\/idle\.png/);
-  for(const asset of ['arena-bg.svg','volleyball.svg','assets/characters/lera/idle.png','assets/characters/nika/idle.png',
-    'assets/characters/lera/run.png','assets/characters/lera/receive-wide.png','assets/characters/lera/jump-block.png',
-    'assets/characters/nika/run.png','assets/characters/nika/receive-wide.png','assets/characters/nika/jump-block.png'])assert.ok(pinball.includes('./'+asset));
+  for(const asset of ['arena-bg.svg','volleyball.svg','assets/characters/lera/idle.png','assets/characters/nika/idle.png'])assert.ok(pinball.includes('./'+asset));
+  for(const pose of ['run.png','receive-wide.png','jump-block.png'])assert.ok(pinball.includes("folder+'"+pose+"'"));
   assert.match(pinball,/imageSmoothingQuality='high'/);
   assert.match(pinball,/activePose/);
   const parsed=JSON.parse(manifest);
