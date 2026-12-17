@@ -23,6 +23,7 @@ export class PinballGame {
   };
   private arenaReady = false;
   private ctx: CanvasRenderingContext2D;
+  private resizeObserver: ResizeObserver | null = null;
   private width = 420;
   private height = 720;
   private ball: Vec = { x: 378, y: 602 };
@@ -123,6 +124,10 @@ export class PinballGame {
     }
     this.resize();
     window.addEventListener('resize', this.resize);
+    if(typeof ResizeObserver!=='undefined'){
+      this.resizeObserver=new ResizeObserver(()=>this.resize());
+      this.resizeObserver.observe(this.canvas);
+    }
     this.updateHud();
     this.draw();
     requestAnimationFrame(this.loop);
@@ -295,10 +300,17 @@ export class PinballGame {
 
   private resize = () => {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    this.ctx.setTransform(this.canvas.width / 420, 0, 0, this.canvas.height / 720, 0, 0);
+    // The game is created while its parent is hidden in the start menu.
+    // Wait until it has real dimensions instead of stretching a 1×1 canvas.
+    if(rect.width<2||rect.height<2)return;
+    const dpr=Math.min(window.devicePixelRatio||1,3);
+    const pixelWidth=Math.max(1,Math.floor(rect.width*dpr));
+    const pixelHeight=Math.max(1,Math.floor(rect.height*dpr));
+    if(this.canvas.width!==pixelWidth||this.canvas.height!==pixelHeight){
+      this.canvas.width=pixelWidth;
+      this.canvas.height=pixelHeight;
+    }
+    this.ctx.setTransform(pixelWidth/420,0,0,pixelHeight/720,0,0);
     this.draw();
   };
 
