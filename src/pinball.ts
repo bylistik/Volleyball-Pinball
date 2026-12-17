@@ -30,6 +30,16 @@ export class PinballGame {
   private balls = 3;
   private targets = 0;
   private bankProgress = 0;
+  private careerMode = false;
+  private careerLevel = Number(localStorage.getItem('vp-career-level')||1);
+  private careerBanks = 0;
+  private readonly careerGoals = [
+    {score:6500,banks:1,name:'FIRST RALLY'},
+    {score:12000,banks:1,name:'TARGET HUNTER'},
+    {score:19000,banks:2,name:'ORBIT MASTER'},
+    {score:28000,banks:2,name:'ACE MACHINE'},
+    {score:40000,banks:3,name:'CHAMPION COURT'}
+  ];
   private nikaRescueReady = true;
   private rampCooldown = 0;
   private rampRide = 0;
@@ -121,6 +131,7 @@ export class PinballGame {
       this.balls = 3;
       this.targets = 0;
       this.bankProgress = 0;
+      this.careerBanks=0;
       this.nikaRescueReady = true;
       for (const bumper of this.bumpers) { bumper.pulse = 0; bumper.lock = 0; }
       for (const target of this.bankTargets) {target.down=0;target.cooldown=0;}
@@ -142,6 +153,12 @@ export class PinballGame {
     this.paused=!this.paused;
     if(this.paused){this.left=false;this.right=false;this.plungerHeld=false;}
     return this.paused;
+  }
+
+  setCareerMode(enabled:boolean) {
+    this.careerMode=enabled;
+    this.careerBanks=0;
+    this.updateHud();
   }
 
   setPlunger(down:boolean) {
@@ -330,7 +347,7 @@ export class PinballGame {
         this.rally=Math.min(9,this.rally+.22);this.bankProgress++;
         this.burst(target.x,target.y,this.colors.gold,18);this.tone(820,.12,'triangle',.04);
         this.toast(target.label+' TARGET!');
-        if(this.bankProgress>=3){this.bankProgress=0;this.addScore(1800);this.power=Math.min(100,this.power+18);this.rally=Math.min(9,this.rally+.5);this.toast('TARGET BANK COMPLETE!');}
+        if(this.bankProgress>=3){this.bankProgress=0;this.careerBanks++;this.addScore(1800);this.power=Math.min(100,this.power+18);this.rally=Math.min(9,this.rally+.5);this.toast('TARGET BANK COMPLETE!');}
       }
     }
 
@@ -497,12 +514,21 @@ export class PinballGame {
       this.balls=3;
       this.best=Math.max(this.best,this.score);
       localStorage.setItem('vp-best',String(this.best));
-      this.toast('MATCH OVER');
+      let careerWon=false;
+      if(this.careerMode){
+        const goal=this.careerGoals[Math.max(0,Math.min(this.careerGoals.length-1,this.careerLevel-1))];
+        careerWon=this.score>=goal.score&&this.careerBanks>=goal.banks;
+        if(careerWon){
+          this.careerLevel=Math.min(this.careerGoals.length+1,this.careerLevel+1);
+          localStorage.setItem('vp-career-level',String(this.careerLevel));
+        }
+      }
+      this.toast(careerWon?'CAREER STAGE CLEARED!':'MATCH OVER');
       document.querySelector('#game-overlay')?.classList.remove('hidden');
       const title=document.querySelector('#game-overlay h3');
       const copy=document.querySelector('#game-overlay p');
       if(title)title.innerHTML='MATCH <em>OVER.</em>';
-      if(copy)copy.textContent='Final score: '+this.score.toLocaleString()+' points. Ready for another rally?';
+      if(copy)copy.textContent=careerWon?'Stage cleared! Final score: '+this.score.toLocaleString()+'. The next career challenge is unlocked.':'Final score: '+this.score.toLocaleString()+' points.'+(this.careerMode?' Career objective not yet complete.':' Ready for another rally?');
       const pause=document.querySelector<HTMLButtonElement>('#pause-game');
       if(pause)pause.disabled=true;
       const start=document.querySelector<HTMLButtonElement>('#start-game');
@@ -526,6 +552,10 @@ export class PinballGame {
     const fill=document.querySelector<HTMLElement>('#power-fill');
     if(fill)fill.style.width=this.power+'%';
     set('#best-score',String(this.best).padStart(6,'0'));
+    const stage=Math.max(1,Math.min(this.careerGoals.length,this.careerLevel));
+    const goal=this.careerGoals[stage-1];
+    set('#career-stage',this.careerMode?'STAGE '+String(stage).padStart(2,'0')+' · '+goal.name:(this.careerLevel>this.careerGoals.length?'CAREER COMPLETE':'EXHIBITION MATCH'));
+    set('#career-objective',this.careerMode?'Score '+goal.score.toLocaleString()+' pts · complete '+goal.banks+' target bank'+(goal.banks===1?'':'s'):'Play freely and set a new high score.');
     set('#target-count',String(this.bankProgress)+' / 3');
     for(let i=1;i<=3;i++)document.querySelector('#target-lamp-'+i)?.classList.toggle('lit',i<=this.bankProgress);
     const special=document.querySelector<HTMLButtonElement>('#special');
