@@ -844,34 +844,37 @@ export class PinballGame {
     const activePose=this.active?this.poseCurrent:'idle';
     const previousPose=this.active?this.posePrevious:'idle';
     const selected=this.character;
-    const drawCharacter=(who:Character,x:number)=>{
+    const drawCharacter=(who:Character,x:number,y:number,h:number)=>{
       const chosen=who===selected;
-      const opacity=chosen ? .98 : .58;
-      const tint=who==='lera'?'#ff6c9c':'#5ae9f5';
+      const opacity=chosen ? .98 : .78;
+      const tint=who==='lera'?'#ff4bb8':'#43dfff';
       const poses=this.poseImages[who];
-      const px=x+39;
+      const w=78;
+      const px=x+w/2;
+      const baseY=y+h;
       const plinth=this.pinballAssets.plinth;
       if(plinth.complete&&plinth.naturalWidth>0){
-        c.save();c.globalAlpha=opacity;c.shadowColor=tint;c.shadowBlur=chosen?10:3;
-        c.drawImage(plinth,x-12,438,102,41);c.restore();
+        c.save();c.globalAlpha=opacity;c.shadowColor=tint;c.shadowBlur=chosen?13:6;
+        c.drawImage(plinth,x-12,baseY-17,102,34);c.restore();
       }
       if(this.poseBlend<1&&activePose!==previousPose){
-        drawAthlete(poses[previousPose],x,304,78,151,opacity*(1-this.poseBlend));
+        drawAthlete(poses[previousPose],x,y,w,h,opacity*(1-this.poseBlend));
       }
       const react=this.characterReact*(who===this.character?1:.22);
       const bob=this.reducedMotion?0:Math.sin(performance.now()*.025)*react*3;
       const squash=this.reducedMotion?1:1+react*.045;
-      c.save();c.translate(px,379+bob);c.scale(1/squash,squash);c.translate(-px,-379);
-      drawAthlete(poses[activePose],x+(this.reducedMotion?0:this.characterReactSide*react*2),304,78,151,opacity*(activePose===previousPose?1:this.poseBlend));
+      c.save();c.translate(px,baseY-h*.46+bob);c.scale(1/squash,squash);c.translate(-px,-(baseY-h*.46));
+      drawAthlete(poses[activePose],x+(this.reducedMotion?0:this.characterReactSide*react*2),y,w,h,opacity*(activePose===previousPose?1:this.poseBlend));
       c.restore();
       if(chosen){
-        c.save();c.globalAlpha=.35+Math.sin(performance.now()*.003)*.12;
-        c.strokeStyle=tint;c.lineWidth=1.2;c.shadowColor=tint;c.shadowBlur=12;
-        c.beginPath();c.ellipse(px,449,35,5,0,0,Math.PI*2);c.stroke();c.restore();
+        c.save();c.globalAlpha=.38+Math.sin(performance.now()*.003)*.12;
+        c.strokeStyle=tint;c.lineWidth=1.4;c.shadowColor=tint;c.shadowBlur=14;
+        c.beginPath();c.ellipse(px,baseY-3,35,5,0,0,Math.PI*2);c.stroke();c.restore();
       }
     };
-    drawCharacter('lera',34);
-    drawCharacter('nika',308);
+    // Lera guards the upper attack/bonus zone; Nika anchors the lower defensive court.
+    drawCharacter('lera',28,208,112);
+    drawCharacter('nika',310,480,112);
 
     // Authored cabinet rails and etched court markings; gameplay geometry remains unchanged.
     const sideRails=this.pinballAssets.sideRails;
