@@ -158,7 +158,10 @@ export class PinballGame {
     this.running = true;
     this.paused = false;
     this.active = false;
-    this.rampRide = 0;
+    this.rampRide = 0;this.rampCooldown=0;this.netCooldown=0;
+    this.leftHitCooldown=0;this.rightHitCooldown=0;this.leftSlingCooldown=0;this.rightSlingCooldown=0;
+    this.left=false;this.right=false;this.leftAnim=0;this.rightAnim=0;
+    this.accumulator=0;this.trail=[];this.particles=[];
     this.plungerHeld = false;
     this.ball = {x:367,y:602};
     this.velocity = {x:0,y:0};
@@ -182,7 +185,7 @@ export class PinballGame {
   }
 
   setPlunger(down:boolean) {
-    if (!this.running || this.active) return;
+    if (!this.running || this.active || this.paused) return;
     if (down) {
       this.plungerHeld = true;
       return;
@@ -209,7 +212,7 @@ export class PinballGame {
   }
 
   activateSpecial() {
-    if (!this.active || this.power < 100) return;
+    if (!this.active || this.paused || this.power < 100) return;
     this.power = 0;
     this.rally = Math.min(9, this.rally + 1);
     if (this.character === 'lera') {
@@ -233,6 +236,7 @@ export class PinballGame {
   }
 
   setFlipper(side: 'left'|'right', down: boolean) {
+    if(this.paused&&down)return;
     if (side === 'left') this.left = down;
     else this.right = down;
   }
