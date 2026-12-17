@@ -695,20 +695,52 @@ export class PinballGame {
     c.font='800 10px sans-serif';c.textAlign='center';c.fillStyle='rgba(132,204,226,.48)';
     c.fillText('ATTACK ZONE',210,145);c.fillText('DEFENSE ZONE',210,535);
 
-    // Net mesh and animated tape.
-    c.save();c.shadowBlur=18;c.shadowColor='#65d9ed';c.strokeStyle='#75cfe1';c.lineWidth=5;
-    c.beginPath();c.moveTo(64,274);c.lineTo(356,274);c.stroke();
-    c.shadowBlur=0;c.strokeStyle='rgba(120,214,231,.28)';c.lineWidth=1;
-    for(let x=72;x<356;x+=13){c.beginPath();c.moveTo(x,278);c.lineTo(x,309);c.stroke();}
-    for(let y=284;y<310;y+=8){c.beginPath();c.moveTo(64,y);c.lineTo(356,y);c.stroke();}
+    // Professional tensioned net: padded posts, braided top tape, woven mesh and floor anchors.
+    c.save();
+    const post=(x:number)=>{
+      const metal=c.createLinearGradient(x-5,0,x+5,0);
+      metal.addColorStop(0,'#15283d');metal.addColorStop(.28,'#e5f7ff');metal.addColorStop(.55,'#7898ae');metal.addColorStop(1,'#101c30');
+      c.fillStyle=metal;c.strokeStyle='rgba(226,249,255,.8)';c.lineWidth=1;
+      c.beginPath();c.roundRect(x-4,267,8,48,3);c.fill();c.stroke();
+      c.fillStyle='#c9e8f4';c.beginPath();c.ellipse(x,316,8,3,0,0,Math.PI*2);c.fill();
+      c.fillStyle='#314c66';c.fillRect(x-7,318,14,4);
+    };
+    post(64);post(356);
+    c.shadowBlur=18;c.shadowColor='#65d9ed';
+    const tape=c.createLinearGradient(0,267,0,281);
+    tape.addColorStop(0,'#f4ffff');tape.addColorStop(.35,'#65cfe1');tape.addColorStop(.7,'#1d617c');tape.addColorStop(1,'#d7faff');
+    c.fillStyle=tape;c.beginPath();c.roundRect(64,267,292,11,4);c.fill();
+    c.shadowBlur=0;c.strokeStyle='rgba(9,30,50,.8)';c.lineWidth=1;c.stroke();
+    c.strokeStyle='rgba(160,239,250,.52)';c.lineWidth=.85;
+    for(let x=69;x<356;x+=8){
+      c.beginPath();c.moveTo(x,280);c.lineTo(x+7,310);c.stroke();
+      c.beginPath();c.moveTo(x+7,280);c.lineTo(x,310);c.stroke();
+    }
+    c.strokeStyle='rgba(210,249,255,.42)';c.lineWidth=.8;
+    for(let y=284;y<310;y+=6){c.beginPath();c.moveTo(68,y);c.lineTo(352,y);c.stroke();}
+    c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;
+    c.beginPath();c.moveTo(68,311);c.quadraticCurveTo(210,316,352,311);c.stroke();
     c.restore();
 
-    // Orbit ramp lane.
-    c.save();c.lineWidth=12;c.lineCap='round';c.strokeStyle='rgba(255,215,122,.10)';
-    c.beginPath();c.moveTo(355,492);c.bezierCurveTo(398,430,393,330,348,298);c.stroke();
-    c.strokeStyle='#ffd77a';c.lineWidth=2;c.shadowBlur=12;c.shadowColor='#ffd77a';
-    c.beginPath();c.moveTo(355,492);c.bezierCurveTo(398,430,393,330,348,298);c.stroke();
-    c.fillStyle='#ffe5a0';c.font='800 8px sans-serif';c.textAlign='center';c.fillText('ORBIT',365,390);c.restore();
+    // Twin-rail stainless orbit wireform with cross-braces and illuminated entry switch.
+    c.save();
+    const ramp=(offset:number)=>{
+      c.beginPath();c.moveTo(355+offset,492);
+      c.bezierCurveTo(398+offset,430,393+offset,330,348+offset,298);
+    };
+    c.lineCap='round';c.lineWidth=10;c.strokeStyle='rgba(4,10,23,.82)';ramp(0);c.stroke();
+    c.lineWidth=3.4;c.strokeStyle='#d5e5ee';ramp(-5);c.stroke();ramp(5);c.stroke();
+    c.lineWidth=1.2;c.strokeStyle='#fff4c9';c.shadowBlur=11;c.shadowColor='#ffd77a';ramp(-5);c.stroke();ramp(5);c.stroke();
+    c.shadowBlur=0;
+    for(let i=0;i<7;i++){
+      const t=i/8,u=1-t;
+      const x=u*u*u*355+3*u*u*t*398+3*u*t*t*393+t*t*t*348;
+      const y=u*u*u*492+3*u*u*t*430+3*u*t*t*330+t*t*t*298;
+      c.strokeStyle='#8198a9';c.lineWidth=2;c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);c.stroke();
+      c.fillStyle='#e6f4f8';c.beginPath();c.arc(x-5,y,1.3,0,Math.PI*2);c.fill();c.beginPath();c.arc(x+5,y,1.3,0,Math.PI*2);c.fill();
+    }
+    c.fillStyle='#ffe5a0';c.font='800 8px sans-serif';c.textAlign='center';c.fillText('ORBIT',365,390);
+    c.restore();
 
     // Three illuminated stand-up targets mounted on a shared metal bank.
     c.save();
@@ -722,8 +754,12 @@ export class PinballGame {
       face.addColorStop(0,lowered?'#665c49':'#fff0b7');
       face.addColorStop(.3,lowered?'#8a713e':'#ffd77a');
       face.addColorStop(1,'#533e25');
-      c.fillStyle=face;c.fillRect(t.x-13,y-10,26,20);
-      c.shadowBlur=0;c.strokeStyle='#f8e6b2';c.lineWidth=1.5;c.strokeRect(t.x-13,y-10,26,20);
+      // Hinged target face, steel hinge bar, side pins and recessed label window.
+      c.fillStyle='#17263b';c.fillRect(t.x-16,y-13,32,26);
+      c.fillStyle=face;c.fillRect(t.x-12,y-9,24,18);
+      c.shadowBlur=0;c.strokeStyle='#f8e6b2';c.lineWidth=1.5;c.strokeRect(t.x-12,y-9,24,18);
+      c.fillStyle='#dceaf2';c.fillRect(t.x-17,y-13,3,26);c.fillRect(t.x+14,y-13,3,26);
+      c.fillStyle='#718ba2';for(const sy of [y-10,y+10]){c.beginPath();c.arc(t.x,sy,1.5,0,Math.PI*2);c.fill();}
       c.fillStyle='#10182b';c.font='900 6px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t.label,t.x,y);
     }
     c.restore();
