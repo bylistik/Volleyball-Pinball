@@ -30,12 +30,12 @@ root.innerHTML = `
 
     <section class="character-select" aria-label="Choose your player">
       <button class="character-card lera selected" data-character="lera" aria-pressed="true">
-        <img class="character-art" src="/lera-portrait.svg" alt="Anime portrait of Lera, number 11" loading="eager" /><span class="card-number">11</span><span class="character-symbol">✦</span>
+        <img class="character-art" src="./lera-portrait.svg" alt="Anime portrait of Lera, number 11" loading="eager" /><span class="card-number">11</span><span class="character-symbol">✦</span>
         <span class="card-bottom"><b>LERA</b><small>MIDDLE BLOCKER · ATTACK</small></span>
         <span class="selected-label">SELECTED</span>
       </button>
       <button class="character-card nika" data-character="nika" aria-pressed="false">
-        <img class="character-art" src="/nika-portrait.svg" alt="Anime portrait of Nika, number 14" loading="eager" /><span class="card-number">14</span><span class="character-symbol">◈</span>
+        <img class="character-art" src="./nika-portrait.svg" alt="Anime portrait of Nika, number 14" loading="eager" /><span class="card-number">14</span><span class="character-symbol">◈</span>
         <span class="card-bottom"><b>NIKA</b><small>LIBERO · DEFENSE</small></span>
         <span class="selected-label">SELECTED</span>
       </button>
