@@ -159,3 +159,116 @@ body.match-mode .game-layout.game-active .canvas-frame canvas{
   body.match-mode .game-layout.game-active .special-button{min-height:38px}
   body.match-mode .game-layout.game-active .pause-button{min-height:32px}
 }
+
+
+/* v34 — mobile cabinet composition: give the playfield the full device width
+   and remove low-priority side labels/record clutter from the match view. */
+body.match-mode .game-layout.game-active .machine-wrap{
+  width:100%;
+  max-width:560px;
+  margin-inline:auto;
+  gap:0;
+}
+body.match-mode .game-layout.game-active .machine-side{
+  display:none;
+}
+body.match-mode .game-layout.game-active .machine{
+  width:100%;
+  max-width:560px;
+}
+body.match-mode .game-layout.game-active .record-line{
+  display:none;
+}
+body.match-mode .game-layout.game-active .career-bar{
+  min-height:34px;
+  flex-basis:34px;
+  border-radius:9px;
+  background:linear-gradient(100deg,#15253f,#0e192e);
+  box-shadow:inset 0 1px #ffffff10;
+}
+body.match-mode .game-layout.game-active .career-copy b{
+  font-size:13px;
+  letter-spacing:1.2px;
+}
+body.match-mode .game-layout.game-active #career-toggle{
+  min-height:28px;
+  padding:6px 10px;
+  font-size:8px;
+}
+body.match-mode .game-layout.game-active .machine-hud{
+  padding:2px 7px 5px;
+}
+body.match-mode .game-layout.game-active .machine-hud small{
+  font-size:8px;
+  letter-spacing:1.5px;
+}
+body.match-mode .game-layout.game-active .machine-hud strong{
+  font-size:18px;
+}
+body.match-mode .game-layout.game-active .target-progress{
+  padding:0 7px 6px;
+}
+body.match-mode .game-layout.game-active .canvas-frame{
+  border-radius:14px;
+  border-width:2px;
+}
+body.match-mode .game-layout.game-active .machine-controls{
+  gap:7px;
+  padding:5px 0 2px;
+}
+body.match-mode .game-layout.game-active .machine-controls button{
+  min-height:50px;
+  border-radius:12px;
+  font-size:9px;
+  letter-spacing:1.1px;
+}
+body.match-mode .game-layout.game-active .machine-controls .serve-key{
+  flex:1.25;
+}
+body.match-mode .game-layout.game-active .special-button{
+  min-height:42px;
+  border-radius:11px;
+  font-size:9px;
+}
+body.match-mode .game-layout.game-active .pause-button{
+  min-height:36px;
+  border-radius:10px;
+}
+@media(max-width:600px){
+  body.match-mode .shell{
+    padding-left:7px;
+    padding-right:7px;
+    gap:6px;
+  }
+  body.match-mode .topbar{
+    flex-basis:40px;
+    height:40px;
+  }
+  body.match-mode .brand-mark{
+    width:32px;
+    height:32px;
+    border-radius:10px;
+  }
+  body.match-mode .brand b{font-size:13px}
+  body.match-mode .brand small{font-size:7px}
+  body.match-mode .top-meta{display:none}
+  body.match-mode .top-actions{gap:5px}
+  body.match-mode .icon-button{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+  }
+  body.match-mode .game-layout.game-active .machine{
+    padding:6px;
+    gap:5px;
+  }
+  body.match-mode .game-layout.game-active .machine-controls button{
+    min-height:48px;
+    padding:8px 3px;
+  }
+}
+@media(max-width:360px){
+  body.match-mode .game-layout.game-active .machine-hud strong{font-size:16px}
+  body.match-mode .game-layout.game-active .machine-controls button{font-size:8px}
+  body.match-mode .game-layout.game-active .target-caption{font-size:6px}
+}
