@@ -176,12 +176,16 @@ document.querySelector<HTMLButtonElement>('#menu-play')!.addEventListener('click
   document.querySelector('.character-select')?.classList.add('menu-hidden');
   document.querySelector('.game-layout')?.classList.add('game-active');
   document.querySelector('#game-overlay')?.classList.add('hidden');
-  if(selectedMode==='career')document.querySelector<HTMLButtonElement>('#career-toggle')?.click();
+  const careerEnabled=selectedMode==='career';
+  careerToggle.setAttribute('aria-pressed',String(careerEnabled));
+  careerToggle.textContent=careerEnabled?'CAREER ACTIVE':'START CAREER';
+  careerToggle.classList.toggle('active',careerEnabled);
+  game.setCareerMode(careerEnabled);
   game.start();
   document.querySelector<HTMLButtonElement>('#pause-game')!.disabled=false;
 });
 document.querySelector<HTMLButtonElement>('#back-menu')!.addEventListener('click',()=>{
-  if(game.togglePause())paused=true;
+  game.stop();paused=false;
   document.body.classList.remove('match-mode');
   menuScreen.classList.remove('menu-hidden');
   document.querySelector('.intro')?.classList.remove('menu-hidden');
