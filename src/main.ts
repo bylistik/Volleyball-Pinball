@@ -1,3 +1,4 @@
+import { readStored } from './storage.mjs';
 import './style.css';
 import { PinballGame } from './pinball';
 
@@ -105,9 +106,9 @@ const settingsPanel=document.querySelector<HTMLElement>('#settings-panel')!;
 const volumeControl=document.querySelector<HTMLInputElement>('#volume-control')!;
 const volumeValue=document.querySelector<HTMLOutputElement>('#volume-value')!;
 const reducedMotionControl=document.querySelector<HTMLInputElement>('#reduced-motion')!;
-const savedVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('vp-volume')??65)));
+const savedVolume=Math.max(0,Math.min(100,Number(readStored('vp-volume','65'))));
 volumeControl.value=String(savedVolume);volumeValue.value=savedVolume+'%';
-reducedMotionControl.checked=localStorage.getItem('vp-reduced-motion')==='on';
+reducedMotionControl.checked=readStored('vp-reduced-motion','off')==='on';
 game.setVolume(savedVolume/100);game.setReducedMotion(reducedMotionControl.checked);
 settingsToggle.addEventListener('click',()=>{
   const open=settingsPanel.hidden;
