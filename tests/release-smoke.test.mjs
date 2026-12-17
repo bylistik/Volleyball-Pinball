@@ -25,11 +25,14 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(pinball,/drawCabinetHardware/);
   assert.match(pinball,/drawArenaArchitecture/);
   assert.match(css,/canvas-frame::after/);
+  assert.match(css,/aspect-ratio:420 \/ 720/);
+  assert.match(css,/overflow-y:auto/);
+  assert.match(css,/flex:0 0 auto/);
   assert.match(pinball,/activePose/);
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v32'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v33'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
