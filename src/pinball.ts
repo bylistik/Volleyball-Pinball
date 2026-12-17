@@ -13,7 +13,7 @@ export class PinballGame {
   private volleyballImage = new Image();
   private leraImage = new Image();
   private nikaImage = new Image();
-  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image()};
+  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter'|'net'|'orbit'|'sling',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image(),net:new Image(),orbit:new Image(),sling:new Image()};
   private poseCurrent: 'idle'|'run'|'receive'|'jump' = 'idle';
   private posePrevious: 'idle'|'run'|'receive'|'jump' = 'idle';
   private poseBlend = 1;
@@ -103,7 +103,7 @@ export class PinballGame {
     this.volleyballImage.src = './volleyball.svg';
     const assetRoot='./assets/pinball/';
     this.pinballAssets.attack.src=assetRoot+'bumper-attack.svg';this.pinballAssets.save.src=assetRoot+'bumper-save.svg';this.pinballAssets.combo.src=assetRoot+'bumper-combo.svg';
-    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';
+    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';
     for(const asset of Object.values(this.pinballAssets))asset.onload=()=>this.draw();
     this.leraImage.onload=()=>this.draw();this.leraImage.src='./assets/characters/lera/idle.png';
     this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./assets/characters/nika/idle.png';
@@ -835,54 +835,21 @@ export class PinballGame {
 
     this.drawShooterLane();
 
-    // Professional tensioned net: padded posts, braided top tape, woven mesh and floor anchors.
+    // High-detail authored net artwork; only the slight impact displacement is animated.
     c.save();
-    const post=(x:number)=>{
-      const metal=c.createLinearGradient(x-5,0,x+5,0);
-      metal.addColorStop(0,'#15283d');metal.addColorStop(.28,'#e5f7ff');metal.addColorStop(.55,'#7898ae');metal.addColorStop(1,'#101c30');
-      c.fillStyle=metal;c.strokeStyle='rgba(226,249,255,.8)';c.lineWidth=1;
-      c.beginPath();c.roundRect(x-4,267,8,48,3);c.fill();c.stroke();
-      c.fillStyle='#c9e8f4';c.beginPath();c.ellipse(x,316,8,3,0,0,Math.PI*2);c.fill();
-      c.fillStyle='#314c66';c.fillRect(x-7,318,14,4);
-    };
-    post(64);post(356);
-    c.shadowBlur=18;c.shadowColor='#65d9ed';
-    const tape=c.createLinearGradient(0,267,0,281);
-    tape.addColorStop(0,'#f4ffff');tape.addColorStop(.35,'#65cfe1');tape.addColorStop(.7,'#1d617c');tape.addColorStop(1,'#d7faff');
-    c.fillStyle=tape;c.beginPath();c.roundRect(64,267,292,11,4);c.fill();
-    c.shadowBlur=0;c.strokeStyle='rgba(9,30,50,.8)';c.lineWidth=1;c.stroke();
-    const shake=this.reducedMotion?0:this.netShake;
-    const wave=(x:number)=>Math.sin((x-64)*.035+performance.now()*.012)*shake*3.2;
-    c.strokeStyle='rgba(160,239,250,.52)';c.lineWidth=.85;
-    for(let x=69;x<356;x+=8){
-      c.beginPath();c.moveTo(x,280);c.lineTo(x+7,310+wave(x+7));c.stroke();
-      c.beginPath();c.moveTo(x+7,280);c.lineTo(x,310+wave(x));c.stroke();
+    const netAsset=this.pinballAssets.net;
+    if(netAsset.complete&&netAsset.naturalWidth>0){
+      c.translate(0,this.reducedMotion?0:Math.sin(performance.now()*.012)*this.netShake*2);
+      c.drawImage(netAsset,58,258,304,62);
     }
-    c.strokeStyle='rgba(210,249,255,.42)';c.lineWidth=.8;
-    for(let y=284;y<310;y+=6){c.beginPath();c.moveTo(68,y);c.quadraticCurveTo(210,y+wave(210)*.45,352,y);c.stroke();}
-    c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;
-    c.beginPath();c.moveTo(68,311+wave(68));c.quadraticCurveTo(210,316+wave(210),352,311+wave(352));c.stroke();
     c.restore();
 
-    // Twin-rail stainless orbit wireform with cross-braces and illuminated entry switch.
-    c.save();
-    const ramp=(offset:number)=>{
-      c.beginPath();c.moveTo(355+offset,492);
-      c.bezierCurveTo(398+offset,430,393+offset,330,348+offset,298);
-    };
-    c.lineCap='round';c.lineWidth=10;c.strokeStyle='rgba(4,10,23,.82)';ramp(0);c.stroke();
-    c.lineWidth=3.4;c.strokeStyle='#d5e5ee';ramp(-5);c.stroke();ramp(5);c.stroke();
-    c.lineWidth=1.2;c.strokeStyle='#fff4c9';c.shadowBlur=11;c.shadowColor='#ffd77a';ramp(-5);c.stroke();ramp(5);c.stroke();
-    c.shadowBlur=0;
-    for(let i=0;i<7;i++){
-      const t=i/8,u=1-t;
-      const x=u*u*u*355+3*u*u*t*398+3*u*t*t*393+t*t*t*348;
-      const y=u*u*u*492+3*u*u*t*430+3*u*t*t*330+t*t*t*298;
-      c.strokeStyle='#8198a9';c.lineWidth=2;c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);c.stroke();
-      c.fillStyle='#e6f4f8';c.beginPath();c.arc(x-5,y,1.3,0,Math.PI*2);c.fill();c.beginPath();c.arc(x+5,y,1.3,0,Math.PI*2);c.fill();
+    // Stainless orbit wireform is a dedicated high-resolution vector asset.
+    const orbitAsset=this.pinballAssets.orbit;
+    if(orbitAsset.complete&&orbitAsset.naturalWidth>0){
+      c.save();c.shadowColor='#69eaff';c.shadowBlur=8;
+      c.drawImage(orbitAsset,318,286,92,220);c.restore();
     }
-    c.fillStyle='#ffe5a0';c.font='800 8px sans-serif';c.textAlign='center';c.fillText('ORBIT',365,390);
-    c.restore();
 
     // Authored target illustrations with live recoil and state labels.
     c.save();c.fillStyle='rgba(4,12,27,.88)';c.strokeStyle='#9cc6dc';c.lineWidth=2;c.beginPath();c.roundRect(111,91,198,69,8);c.fill();c.stroke();
@@ -902,25 +869,12 @@ export class PinballGame {
       c.shadowBlur=0;c.fillStyle='#fff';c.font='900 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(bumper.label,bumper.x,bumper.y+1);c.restore();
     }
 
-    // Slingshot rubber assemblies and triangular kick plates.
-    for(const side of ['left','right'] as const){
-      const points=side==='left'?[[54,505],[112,505],[132,590],[54,548]]:[[366,505],[308,505],[288,590],[366,548]];
-      c.save();c.shadowColor=this.accent();c.shadowBlur=14;
-      const plate=c.createLinearGradient(0,500,0,592);
-      plate.addColorStop(0,'#506a83');plate.addColorStop(.18,'#1c2d46');plate.addColorStop(.72,'#0b1428');plate.addColorStop(1,'#344e68');
-      c.fillStyle=plate;c.strokeStyle='#c2dce9';c.lineWidth=2;
-      c.beginPath();c.moveTo(points[0][0],points[0][1]);c.lineTo(points[1][0],points[1][1]);c.lineTo(points[2][0],points[2][1]);c.lineTo(points[3][0],points[3][1]);c.closePath();c.fill();c.stroke();
-      c.shadowBlur=0;c.strokeStyle='rgba(225,246,255,.3)';c.lineWidth=1;
-      c.beginPath();c.moveTo(points[0][0]+7,points[0][1]+18);c.lineTo(points[2][0]-12,points[2][1]-18);c.stroke();
-      // Replaceable rubber cushion with a layered luminous core and molded ribs.
-      c.strokeStyle='#07101d';c.lineWidth=13;c.lineCap='round';
-      c.beginPath();c.moveTo(points[0][0]+8,points[0][1]+8);c.lineTo(points[2][0]-5,points[2][1]-8);c.stroke();
-      c.strokeStyle=this.accent();c.lineWidth=8;c.shadowBlur=11;c.shadowColor=this.accent();
-      c.beginPath();c.moveTo(points[0][0]+8,points[0][1]+8);c.lineTo(points[2][0]-5,points[2][1]-8);c.stroke();
-      c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.3;c.shadowBlur=0;
-      c.beginPath();c.moveTo(points[0][0]+10,points[0][1]+8);c.lineTo(points[2][0]-7,points[2][1]-8);c.stroke();
-      c.fillStyle='#dff7ff';c.strokeStyle='#425b72';c.lineWidth=1;
-      for(const p of [points[0],points[1],points[2],points[3]]){c.beginPath();c.arc(p[0],p[1],3.2,0,Math.PI*2);c.fill();c.stroke();}
+    // Mirrored high-detail slingshot assemblies replace the old polygon-and-stroke construction.
+    const slingAsset=this.pinballAssets.sling;
+    if(slingAsset.complete&&slingAsset.naturalWidth>0){
+      c.save();c.shadowColor=this.accent();c.shadowBlur=8;
+      c.drawImage(slingAsset,38,494,106,100);
+      c.translate(420,0);c.scale(-1,1);c.drawImage(slingAsset,38,494,106,100);
       c.restore();
     }
     // Machined inlane guide rails with polished inner lips and mounting studs.
