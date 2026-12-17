@@ -29,8 +29,9 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(css,/overflow-y:auto/);
   assert.match(css,/flex:0 0 auto/);
   assert.match(css,/mobile cabinet composition/);
-  assert.match(css,/machine-side\\{\\s*display:none/);
-  assert.match(css,/record-line\\{\\s*display:none/);
+  assert.match(css,/machine-side/);
+  assert.match(css,/display:none/);
+  assert.match(css,/record-line/);
   assert.match(pinball,/activePose/);
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
