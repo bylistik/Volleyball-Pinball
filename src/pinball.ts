@@ -1,3 +1,4 @@
+import { closestPointOnSegment, clampVectorMagnitude } from './physics-core.mjs';
 type Character = 'lera' | 'nika';
 type Vec = { x: number; y: number };
 type Bumper = { x: number; y: number; r: number; label: string; type: 'attack'|'save'|'combo'; pulse: number; lock: number };
@@ -392,12 +393,8 @@ export class PinballGame {
     }
 
     // Global speed governor keeps high-energy pinball shots controllable and prevents tunnelling.
-    const ballSpeed=Math.hypot(this.velocity.x,this.velocity.y);
-    const maxBallSpeed=1050;
-    if(ballSpeed>maxBallSpeed){
-      const scale=maxBallSpeed/ballSpeed;
-      this.velocity.x*=scale;this.velocity.y*=scale;
-    }
+    const limited=clampVectorMagnitude(this.velocity.x,this.velocity.y,1050);
+    this.velocity.x=limited.x;this.velocity.y=limited.y;
 
     for (const p of this.particles) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt; p.life -= dt;
@@ -411,9 +408,8 @@ export class PinballGame {
   }
 
   private collideSling(x1:number,y1:number,x2:number,y2:number,side:'left'|'right') {
-    const dx=x2-x1,dy=y2-y1,lenSq=dx*dx+dy*dy;
-    const t=Math.max(0,Math.min(1,((this.ball.x-x1)*dx+(this.ball.y-y1)*dy)/lenSq));
-    const px=x1+t*dx,py=y1+t*dy,ox=this.ball.x-px,oy=this.ball.y-py;
+    const closest=closestPointOnSegment(this.ball.x,this.ball.y,x1,y1,x2,y2);
+    const px=closest.x,py=closest.y,ox=this.ball.x-px,oy=this.ball.y-py;
     const dist=Math.hypot(ox,oy),radius=12;
     const cooldown=side==='left'?this.leftSlingCooldown:this.rightSlingCooldown;
     if(dist>=radius||dist===0||cooldown>0)return;
@@ -437,10 +433,8 @@ export class PinballGame {
     x1:number,y1:number,x2:number,y2:number,angle:number,angularVelocity:number,
     cooldown:number,side:'left'|'right'
   ) {
-    const dx=x2-x1, dy=y2-y1;
-    const lengthSq=dx*dx+dy*dy;
-    const t=Math.max(0,Math.min(1,((this.ball.x-x1)*dx+(this.ball.y-y1)*dy)/lengthSq));
-    const px=x1+t*dx, py=y1+t*dy;
+    const closest=closestPointOnSegment(this.ball.x,this.ball.y,x1,y1,x2,y2);
+    const px=closest.x, py=closest.y;
     const ox=this.ball.x-px, oy=this.ball.y-py;
     const distance=Math.hypot(ox,oy);
     const contactRadius=19;
