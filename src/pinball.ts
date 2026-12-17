@@ -75,6 +75,8 @@ export class PinballGame {
   private toastTimer = 0;
   private specialFlash = 0;
   private specialFlashColor = '#ff527d';
+  private characterReact = 0;
+  private characterReactSide = 0;
   private soundEnabled = readStored('vp-sound','on') !== 'off';
   private volume = Math.max(0,Math.min(1,storedNumber('vp-volume',0.65)));
   private reducedMotion = readStored('vp-reduced-motion','off') === 'on';
@@ -323,6 +325,7 @@ export class PinballGame {
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
     this.specialFlash = Math.max(0,this.specialFlash-dt*1.7);
+    this.characterReact = Math.max(0,this.characterReact-dt*2.8);
     if(this.guidedLaunch){
       this.ball.x=365;
       this.ball.y-=this.guidedLaunchSpeed*dt;
@@ -590,6 +593,7 @@ export class PinballGame {
     this.rally=Math.min(9,this.rally+(specialist ? .28 : .14));
     this.power=Math.min(100,this.power+(specialist?19:10));
     const color=b.type==='attack'?this.colors.pink:b.type==='save'?this.colors.cyan:this.colors.gold;
+    this.characterReact=1;this.characterReactSide=b.type==='attack'?-1:b.type==='save'?1:0;
     this.burst(b.x,b.y,color,22);
     this.tone(specialist?740:440,.11,'triangle',.04);
     if(b.type!=='combo') {
@@ -766,7 +770,12 @@ export class PinballGame {
       if(this.poseBlend<1&&activePose!==previousPose){
         drawAthlete(poses[previousPose],x,304,78,151,opacity*(1-this.poseBlend));
       }
-      drawAthlete(poses[activePose],x,304,78,151,opacity*(activePose===previousPose?1:this.poseBlend));
+      const react=this.characterReact*(who===this.character?1:.22);
+      const bob=this.reducedMotion?0:Math.sin(performance.now()*.025)*react*3;
+      const squash=this.reducedMotion?1:1+react*.045;
+      c.save();c.translate(px,379+bob);c.scale(1/squash,squash);c.translate(-px,-379);
+      drawAthlete(poses[activePose],x+(this.reducedMotion?0:this.characterReactSide*react*2),304,78,151,opacity*(activePose===previousPose?1:this.poseBlend));
+      c.restore();
       if(chosen){
         c.save();c.globalAlpha=.35+Math.sin(performance.now()*.003)*.12;
         c.strokeStyle=tint;c.lineWidth=1.2;c.shadowColor=tint;c.shadowBlur=12;
