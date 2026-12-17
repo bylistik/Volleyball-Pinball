@@ -197,12 +197,18 @@ const bindFlipper = (id: string, side: 'left'|'right') => {
 bindFlipper('#left-flipper', 'left');
 bindFlipper('#right-flipper', 'right');
 
-document.querySelector('#sound-toggle')!.addEventListener('click', e => {
+const soundButton=document.querySelector<HTMLButtonElement>('#sound-toggle')!;
+const initiallyMuted=readStored('vp-sound','on')==='off';
+soundButton.classList.toggle('muted',initiallyMuted);
+soundButton.textContent=initiallyMuted?'♪':'♫';
+soundButton.setAttribute('aria-pressed',String(!initiallyMuted));
+soundButton.addEventListener('click', e => {
   const button = e.currentTarget as HTMLButtonElement;
   const enabled = game.toggleSound();
   button.classList.toggle('muted', !enabled);
   button.textContent = enabled ? '♫' : '♪';
   button.setAttribute('aria-label', enabled ? 'Mute sound' : 'Enable sound');
+  button.setAttribute('aria-pressed',String(enabled));
 });
 window.addEventListener('keydown', e => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', true);
