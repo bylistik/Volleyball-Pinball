@@ -100,7 +100,16 @@ document.querySelector('#start-game')!.addEventListener('click', () => {
   document.querySelector('#game-overlay')!.classList.add('hidden');
   game.start();
 });
-document.querySelector('#serve')!.addEventListener('click', () => game.launch());
+const serveButton=document.querySelector<HTMLButtonElement>('#serve')!;
+serveButton.addEventListener('pointerdown',event=>{
+  event.preventDefault();
+  serveButton.setPointerCapture(event.pointerId);
+  game.setPlunger(true);
+});
+const releasePlunger=()=>game.setPlunger(false);
+serveButton.addEventListener('pointerup',releasePlunger);
+serveButton.addEventListener('pointercancel',releasePlunger);
+serveButton.addEventListener('lostpointercapture',releasePlunger);
 document.querySelector('#special')!.addEventListener('click', () => game.activateSpecial());
 
 const bindFlipper = (id: string, side: 'left'|'right') => {
@@ -128,16 +137,18 @@ document.querySelector('#sound-toggle')!.addEventListener('click', e => {
 window.addEventListener('keydown', e => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', true);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', true);
-  if (e.code === 'Space') { e.preventDefault(); game.launch(); }
+  if (e.code === 'Space') { e.preventDefault(); if(!e.repeat) game.setPlunger(true); }
   if (e.code === 'KeyE') game.activateSpecial();
 });
 window.addEventListener('keyup', e => {
+  if (e.code === 'Space') game.setPlunger(false);
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', false);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', false);
 });
 window.addEventListener('blur', () => {
   game.setFlipper('left', false);
   game.setFlipper('right', false);
+  game.setPlunger(false);
 });
 
 // Mobile browser gesture guard: keep the page/game from triggering browser zoom,
