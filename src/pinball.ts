@@ -479,6 +479,8 @@ export class PinballGame {
     const fill=document.querySelector<HTMLElement>('#power-fill');
     if(fill)fill.style.width=this.power+'%';
     set('#best-score',String(this.best).padStart(6,'0'));
+    set('#target-count',String(this.targets)+' / 3');
+    for(let i=1;i<=3;i++)document.querySelector('#target-lamp-'+i)?.classList.toggle('lit',i<=this.targets);
     const special=document.querySelector<HTMLButtonElement>('#special');
     if(special){special.disabled=this.power<100||!this.active;special.classList.toggle('ready',this.power>=100&&this.active);}
     set('#special-state',this.power>=100?'READY':this.character==='lera'?'SPIKE':'SAVE');
