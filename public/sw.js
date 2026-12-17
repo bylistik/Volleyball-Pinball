@@ -1,4 +1,4 @@
-const CACHE='volleyball-pinball-v4';
+const CACHE='volleyball-pinball-v5';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./arena-bg.svg','./volleyball.svg','./lera-portrait.svg','./nika-portrait.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
