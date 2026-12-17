@@ -13,7 +13,7 @@ root.innerHTML = `
         <span><b>VOLLEYBALL</b><small>PINBALL ARENA</small></span>
       </a>
       <div class="top-meta"><span class="live-dot"></span> ARCADE SEASON <b>01</b></div>
-      <div class="top-actions"><button class="icon-button" id="sound-toggle" aria-label="Toggle sound">♫</button><button class="icon-button" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel" aria-label="Open settings">⚙</button></div>
+      <div class="top-actions"><button class="icon-button back-menu" id="back-menu" aria-label="Return to menu">⌂</button><button class="icon-button" id="sound-toggle" aria-label="Toggle sound">♫</button><button class="icon-button" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel" aria-label="Open settings">⚙</button></div>
     </header>
 
     <section class="settings-panel" id="settings-panel" hidden aria-label="Game settings">
@@ -170,6 +170,7 @@ document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button=>butto
   document.querySelectorAll('.mode-card').forEach(item=>{const active=item===button;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));});
 }));
 document.querySelector<HTMLButtonElement>('#menu-play')!.addEventListener('click',()=>{
+  document.body.classList.add('match-mode');
   menuScreen.classList.add('menu-hidden');
   document.querySelector('.intro')?.classList.add('menu-hidden');
   document.querySelector('.character-select')?.classList.add('menu-hidden');
@@ -178,6 +179,16 @@ document.querySelector<HTMLButtonElement>('#menu-play')!.addEventListener('click
   if(selectedMode==='career')document.querySelector<HTMLButtonElement>('#career-toggle')?.click();
   game.start();
   document.querySelector<HTMLButtonElement>('#pause-game')!.disabled=false;
+});
+document.querySelector<HTMLButtonElement>('#back-menu')!.addEventListener('click',()=>{
+  if(game.togglePause())paused=true;
+  document.body.classList.remove('match-mode');
+  menuScreen.classList.remove('menu-hidden');
+  document.querySelector('.intro')?.classList.remove('menu-hidden');
+  document.querySelector('.character-select')?.classList.remove('menu-hidden');
+  document.querySelector('.game-layout')?.classList.remove('game-active');
+  document.querySelector('#game-overlay')?.classList.add('hidden');
+  pauseButton.disabled=true;
 });
 const overlay=document.querySelector<HTMLDivElement>('#game-overlay')!;
 const overlayTitle=overlay.querySelector('h3')!;
