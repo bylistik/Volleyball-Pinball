@@ -20,20 +20,20 @@
     <script>
       (() => {
         let failed = false;
-        const showError = () => {
+        const showError = (detail) => {
           if (failed) return;
           failed = true;
           const root = document.getElementById('root');
           if (!root) return;
-          root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#080d20;color:#eaf7ff;font:600 14px system-ui;text-align:center;padding:24px"><div><div style="font-size:22px;letter-spacing:3px">ARENA STARTUP ERROR</div><p style="color:#a8bad4;max-width:320px;line-height:1.6">Не удалось запустить игру. Обновите страницу. Если ошибка повторится, сообщите нам — мы уже предусмотрели экран диагностики вместо пустой страницы.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:8px;background:#5ae9f5;color:#071328;font-weight:800">ПЕРЕЗАГРУЗИТЬ</button></div></main>';
+          root.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#080d20;color:#eaf7ff;font:600 14px system-ui;text-align:center;padding:24px"><div><div style="font-size:22px;letter-spacing:3px">ARENA STARTUP ERROR</div><p style="color:#a8bad4;max-width:320px;line-height:1.6">Не удалось запустить игру. Подробности: ' + String(detail || 'неизвестная ошибка').replace(/[<>&]/g, '') + '. Пришлите этот экран разработчику.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:8px;background:#5ae9f5;color:#071328;font-weight:800">ПЕРЕЗАГРУЗИТЬ</button></div></main>';
         };
-        window.addEventListener('error', event => { if (event.target === window) showError(); }, true);
-        window.addEventListener('unhandledrejection', showError);
+        window.addEventListener('error', event => { showError(event.message || (event.target && event.target.src ? 'Не загрузился файл: ' + event.target.src : 'Ошибка JavaScript')); }, true);
+        window.addEventListener('unhandledrejection', event => { const reason = event.reason; showError('Ошибка запуска: ' + (reason && reason.message ? reason.message : String(reason || 'неизвестная ошибка'))); });
         window.setTimeout(() => {
           if (!document.querySelector('.shell')) showError();
         }, 12000);
       })();
     </script>
-    <script type="module" src="./src/main.ts"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
