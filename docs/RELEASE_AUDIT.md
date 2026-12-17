@@ -1,0 +1,70 @@
+# Volleyball Pinball — consolidated production audit
+
+Updated: 2026-12-17
+
+This audit separates implemented work from work that still needs production assets, engineering or physical-device verification. A successful CI build is not visual sign-off.
+
+## Completed in the current release batch
+
+- Consolidated the accumulated stylesheet into one coherent arcade design system.
+- Added Russian document locale and consistent app/share metadata.
+- Persisted the selected player (Lera #11 / Nika #14) and selected mode (Arcade / Career) across visits.
+- Added all eight character pose PNGs to the service-worker core cache so the illustrated players remain available after an initial online visit.
+- Extended release smoke tests to verify Russian locale, saved selections and offline character-pose caching.
+- Preserved the existing Canvas game, collision model, character art files and gameplay controls.
+
+## Remaining production work — in dependency order
+
+### 1. Final character art
+- Replace temporary/placeholder character illustrations with approved, high-resolution Lera and Nika artwork based on the supplied references.
+- Create consistent front / three-quarter / back character sheets and transparent full-body assets.
+- Verify Lera #11 and Nika #14 on every portrait, pose, uniform and results screen.
+- Keep the existing PNG pose pipeline; do not call rough SVG stand-ins finished models.
+- Add additional idle/blink/hair motion only after approved source art exists.
+
+### 2. Premium cabinet and arena art
+- Replace the current stylized arena base with a professionally authored high-resolution indoor volleyball arena and cabinet illustration.
+- Produce matching material-quality assets for wood, chrome, backglass, side rails, apron, target bank, bumpers, flippers, slingshots and wireform ramp.
+- Keep the playfield layered: background, hardware, characters, ball, particles and foreground.
+- Align every visible rail, ramp, target and flipper exactly with its collision geometry.
+- Preserve the live Canvas rendering; never flatten gameplay into a static screenshot.
+- Check every asset at native mobile size and high-DPI desktop size.
+
+### 3. Pinball physics and table completeness
+- Audit every collision surface against its visible counterpart.
+- Finish physically consistent flipper angular/tangential response and verify mirrored pivots.
+- Review bumper and slingshot impulses, rail rebounds, ramp entry/exit sensors and drain behavior.
+- Add missing pinball systems where they improve the table: inlanes/outlanes, rollover switches and a clearly explained ball-save rule.
+- Add a developer-only collision/debug overlay for hitboxes, velocity, sensors and ball state.
+- Test ball traps, high-speed tunneling, bumper overlaps, flipper gap, ramp transitions, resize and restart edge cases.
+- Tune launch reproducibility, difficulty and scoring so no switch can be farmed.
+
+### 4. Gameplay loop and progression
+- Make the first-launch tutorial unmissable and explain serve/plunger, both flippers and special.
+- Refine career stages with distinct objectives, stage-completion presentation and meaningful unlocks.
+- Add clear results and restart flow, plus a visible indication of remaining ball-save/rescue availability.
+- Balance Lera's attack specialty and Nika's libero rescue without bypassing the core pinball physics.
+- Add cosmetics only after the core match and progression are stable.
+
+### 5. Audio and feedback
+- Add distinct original/licensed-safe sounds for plunger, flipper, bumper, target, ramp, score and match result.
+- Verify volume/mute persistence and AudioContext recovery after tab suspension.
+- Keep reduced-motion mode effective across all new effects.
+
+### 6. Interface, accessibility and localization
+- Choose one product language for all visible copy and remove accidental Russian/English mixing.
+- Review menu, character selection, HUD, pause, help, settings and results as one visual system.
+- Check text hierarchy, contrast, safe-area spacing, focus states and screen-reader labels.
+- Ensure all touch controls have clear pressed/disabled/ready states and adequate hit areas.
+- Keep the playfield unobstructed on narrow phones.
+
+### 7. Device and release QA
+- Manually test current iPhone Safari and Android Chrome: start, launch hold/release, both flippers, special, pause/resume, background/foreground, game over/restart and settings.
+- Verify portrait and landscape behavior, safe areas, 60fps target, touch latency, memory use and no horizontal overflow.
+- Check console errors, all asset requests, offline revisit and stale service-worker recovery.
+- Confirm the deployed Pages commit SHA matches the tested source.
+- Do not mark the game fully released until device QA and final visual sign-off are complete.
+
+## Acceptance gate
+
+The project is a playable release candidate, not a finished premium production build, until all sections above are completed and the device/visual checks pass. Automated build and unit tests cannot verify likeness quality, arena art quality, touch feel or real-device layout.
