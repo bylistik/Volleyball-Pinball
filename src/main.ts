@@ -12,8 +12,14 @@ root.innerHTML = `
         <span><b>VOLLEYBALL</b><small>PINBALL ARENA</small></span>
       </a>
       <div class="top-meta"><span class="live-dot"></span> ARCADE SEASON <b>01</b></div>
-      <button class="icon-button" id="sound-toggle" aria-label="Toggle sound">♫</button>
+      <div class="top-actions"><button class="icon-button" id="sound-toggle" aria-label="Toggle sound">♫</button><button class="icon-button" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel" aria-label="Open settings">⚙</button></div>
     </header>
+
+    <section class="settings-panel" id="settings-panel" hidden aria-label="Game settings">
+      <label for="volume-control">MASTER VOLUME <output id="volume-value">65%</output></label>
+      <input id="volume-control" type="range" min="0" max="100" value="65" />
+      <label class="motion-setting"><input id="reduced-motion" type="checkbox" /> REDUCED MOTION</label>
+    </section>
 
     <section class="intro">
       <div class="eyebrow"><span>01</span> THE COURT IS YOURS</div>
@@ -94,6 +100,25 @@ root.innerHTML = `
 `;
 
 const game = new PinballGame(document.querySelector<HTMLCanvasElement>('#game')!);
+const settingsToggle=document.querySelector<HTMLButtonElement>('#settings-toggle')!;
+const settingsPanel=document.querySelector<HTMLElement>('#settings-panel')!;
+const volumeControl=document.querySelector<HTMLInputElement>('#volume-control')!;
+const volumeValue=document.querySelector<HTMLOutputElement>('#volume-value')!;
+const reducedMotionControl=document.querySelector<HTMLInputElement>('#reduced-motion')!;
+const savedVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('vp-volume')??65)));
+volumeControl.value=String(savedVolume);volumeValue.value=savedVolume+'%';
+reducedMotionControl.checked=localStorage.getItem('vp-reduced-motion')==='on';
+game.setVolume(savedVolume/100);game.setReducedMotion(reducedMotionControl.checked);
+settingsToggle.addEventListener('click',()=>{
+  const open=settingsPanel.hidden;
+  settingsPanel.hidden=!open;
+  settingsToggle.setAttribute('aria-expanded',String(open));
+});
+volumeControl.addEventListener('input',()=>{
+  const value=Number(volumeControl.value);
+  volumeValue.value=value+'%';game.setVolume(value/100);
+});
+reducedMotionControl.addEventListener('change',()=>game.setReducedMotion(reducedMotionControl.checked));
 const careerToggle=document.querySelector<HTMLButtonElement>('#career-toggle')!;
 careerToggle.addEventListener('click',()=>{
   const enabled=careerToggle.getAttribute('aria-pressed')!=='true';
