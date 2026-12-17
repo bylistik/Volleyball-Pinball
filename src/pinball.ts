@@ -852,12 +852,11 @@ export class PinballGame {
     }
 
     // Authored target illustrations with live recoil and state labels.
-    c.save();c.fillStyle='rgba(4,12,27,.88)';c.strokeStyle='#9cc6dc';c.lineWidth=2;c.beginPath();c.roundRect(111,91,198,69,8);c.fill();c.stroke();
+    c.save();
     const targetImage=this.pinballAssets.target;
     for(const t of this.bankTargets){
       const lowered=t.down>0;const recoil=lowered?Math.sin((1-t.down/.34)*Math.PI)*5:0;const y=t.y+(lowered?8-recoil:0);
       if(targetImage.complete&&targetImage.naturalWidth>0)c.drawImage(targetImage,t.x-32,y-27,64,54);
-      c.fillStyle='#17253a';c.font='900 6px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t.label,t.x,y+1);
     }
     c.restore();
 
