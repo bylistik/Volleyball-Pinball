@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
 
 test('release shell references local assets with project-safe relative paths',async()=>{
   const [html,main,pinball,manifest,sw]=await Promise.all([
@@ -33,4 +33,18 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(main,/pointercancel/);
   assert.match(main,/reduced-motion/);
   assert.match(pinball,/setReducedMotion/);
+});
+
+test('production assets contain no SVG files or runtime SVG references',async()=>{
+  const walk=async dir=>(await Promise.all((await readdir(dir,{withFileTypes:true})).map(async entry=>{
+    const path=new URL('../public/'+entry.name,import.meta.url);
+    return entry.isDirectory()?walkPath(path):[entry.name];
+  }))).flat();
+  const walkPath=async url=>(await readdir(url,{withFileTypes:true})).flatMap(entry=>entry.isDirectory()?[]:[entry.name]);
+  const publicFiles=await walk(new URL('../public/',import.meta.url));
+  assert.equal(publicFiles.some(name=>name.toLowerCase().endsWith('.svg')),false,'SVG asset remains in public/');
+  for(const path of ['../index.html','../src/main.ts','../src/pinball.ts','../src/style.css','../public/manifest.webmanifest','../public/sw.js']){
+    const source=await readFile(new URL(path,import.meta.url),'utf8');
+    assert.doesNotMatch(source,/\\.svg(?:['"\\s)]|$)/i, path+' still references SVG');
+  }
 });
