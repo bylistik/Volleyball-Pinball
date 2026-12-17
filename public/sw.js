@@ -1,5 +1,5 @@
-const CACHE='volleyball-pinball-v6';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./arena-bg.svg','./volleyball.svg','./lera-portrait.svg','./nika-portrait.svg'];
+const CACHE='volleyball-pinball-v7';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./arena-bg.svg','./volleyball.svg','./lera-portrait.svg','./nika-portrait.svg','./assets/pinball/bumper-attack.svg','./assets/pinball/bumper-save.svg','./assets/pinball/bumper-combo.svg','./assets/pinball/flipper.svg','./assets/pinball/target.svg','./assets/pinball/shooter-rail.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
   self.skipWaiting();
