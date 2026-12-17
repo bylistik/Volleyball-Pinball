@@ -13,7 +13,7 @@ export class PinballGame {
   private volleyballImage = new Image();
   private leraImage = new Image();
   private nikaImage = new Image();
-  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter'|'net'|'orbit'|'sling'|'inlane'|'plunger'|'apron'|'sideRails'|'court'|'targetBank',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image(),net:new Image(),orbit:new Image(),sling:new Image(),inlane:new Image(),plunger:new Image(),apron:new Image(),sideRails:new Image(),court:new Image(),targetBank:new Image()};
+  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter'|'net'|'orbit'|'sling'|'inlane'|'plunger'|'apron'|'sideRails'|'court'|'targetBank'|'plinth',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image(),net:new Image(),orbit:new Image(),sling:new Image(),inlane:new Image(),plunger:new Image(),apron:new Image(),sideRails:new Image(),court:new Image(),targetBank:new Image(),plinth:new Image()};
   private poseCurrent: 'idle'|'run'|'receive'|'jump' = 'idle';
   private posePrevious: 'idle'|'run'|'receive'|'jump' = 'idle';
   private poseBlend = 1;
@@ -103,7 +103,7 @@ export class PinballGame {
     this.volleyballImage.src = './volleyball.svg';
     const assetRoot='./assets/pinball/';
     this.pinballAssets.attack.src=assetRoot+'bumper-attack.svg';this.pinballAssets.save.src=assetRoot+'bumper-save.svg';this.pinballAssets.combo.src=assetRoot+'bumper-combo.svg';
-    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';this.pinballAssets.inlane.src=assetRoot+'inlane-rails-hd.svg';this.pinballAssets.plunger.src=assetRoot+'plunger-hd.svg';this.pinballAssets.apron.src=assetRoot+'drain-apron-hd.svg';this.pinballAssets.sideRails.src=assetRoot+'cabinet-side-rails-hd.svg';this.pinballAssets.court.src=assetRoot+'playfield-markings-hd.svg';this.pinballAssets.targetBank.src=assetRoot+'target-bank-hd.svg';
+    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';this.pinballAssets.inlane.src=assetRoot+'inlane-rails-hd.svg';this.pinballAssets.plunger.src=assetRoot+'plunger-hd.svg';this.pinballAssets.apron.src=assetRoot+'drain-apron-hd.svg';this.pinballAssets.sideRails.src=assetRoot+'cabinet-side-rails-hd.svg';this.pinballAssets.court.src=assetRoot+'playfield-markings-hd.svg';this.pinballAssets.targetBank.src=assetRoot+'target-bank-hd.svg';this.pinballAssets.plinth.src=assetRoot+'athlete-plinth-hd.svg';
     for(const asset of Object.values(this.pinballAssets))asset.onload=()=>this.draw();
     this.leraImage.onload=()=>this.draw();this.leraImage.src='./assets/characters/lera/idle.png';
     this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./assets/characters/nika/idle.png';
@@ -758,18 +758,11 @@ export class PinballGame {
       const tint=who==='lera'?'#ff6c9c':'#5ae9f5';
       const poses=this.poseImages[who];
       const px=x+39;
-      c.save();
-      const glow=c.createRadialGradient(px,466,5,px,466,57);
-      glow.addColorStop(0,who==='lera'?'rgba(255,91,151,.22)':'rgba(75,220,245,.22)');
-      glow.addColorStop(1,'rgba(3,10,26,0)');
-      c.fillStyle=glow;c.beginPath();c.ellipse(px,466,57,23,0,0,Math.PI*2);c.fill();
-      c.fillStyle='rgba(4,13,31,.88)';c.strokeStyle=tint;c.lineWidth=1.2;
-      c.beginPath();c.roundRect(x+3,454,72,17,5);c.fill();c.stroke();
-      c.strokeStyle='rgba(236,251,255,.55)';c.lineWidth=.7;
-      c.beginPath();c.moveTo(x+10,458);c.lineTo(x+68,458);c.stroke();
-      c.fillStyle=tint;c.font='900 7px sans-serif';c.textAlign='center';c.textBaseline='middle';
-      c.fillText(who==='lera'?'LERA  •  #11':'NIKA  •  #14',px,465);
-      c.restore();
+      const plinth=this.pinballAssets.plinth;
+      if(plinth.complete&&plinth.naturalWidth>0){
+        c.save();c.globalAlpha=opacity;c.shadowColor=tint;c.shadowBlur=chosen?10:3;
+        c.drawImage(plinth,x-12,438,102,41);c.restore();
+      }
       if(this.poseBlend<1&&activePose!==previousPose){
         drawAthlete(poses[previousPose],x,304,78,151,opacity*(1-this.poseBlend));
       }
