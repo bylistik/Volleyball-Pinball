@@ -201,9 +201,11 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 
 ## Remaining release sign-off
 
-- [ ] CI physics, storage and release-smoke tests pass on the final commit.
-- [ ] Vite production build passes on the final commit.
-- [ ] GitHub Pages deploy completes for the exact same final commit SHA.
+- [x] CI physics, storage and release-smoke tests pass on commit `999ccf0c`.
+- [x] Vite production build passes on commit `999ccf0c`.
+- [x] GitHub Pages deployment completed successfully for commit `999ccf0c`.
+- [x] Pages deployment workflow now runs the same test suite before publishing, using Node 22.
+- [ ] CI and Pages deployment pass again for the final release-hardening commit.
 - [ ] Manually test on iPhone Safari and Android Chrome: start, plunger hold/release, both flippers, special, pause/resume, background/foreground, game over/restart, settings and offline revisit.
 - [ ] Verify no console errors, missing SVG assets, horizontal overflow or blocked controls.
 - [ ] Verify portrait composition and safe-area spacing on narrow and tall screens.
