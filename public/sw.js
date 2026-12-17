@@ -1,5 +1,5 @@
-const CACHE='volleyball-pinball-v10';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./arena-bg.svg','./volleyball.svg','./lera-portrait.svg','./nika-portrait.svg','./assets/pinball/bumper-attack.svg','./assets/pinball/bumper-save.svg','./assets/pinball/bumper-combo.svg','./assets/pinball/flipper.svg','./assets/pinball/target.svg','./assets/pinball/shooter-rail.svg','./assets/pinball/net-hd.svg','./assets/pinball/orbit-ramp-hd.svg','./assets/pinball/slingshot-hd.svg','./assets/pinball/inlane-rails-hd.svg','./assets/pinball/plunger-hd.svg','./assets/pinball/drain-apron-hd.svg'];
+const CACHE='volleyball-pinball-v11';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./arena-bg.svg','./volleyball.svg','./lera-portrait.svg','./nika-portrait.svg','./assets/pinball/bumper-attack.svg','./assets/pinball/bumper-save.svg','./assets/pinball/bumper-combo.svg','./assets/pinball/flipper.svg','./assets/pinball/target.svg','./assets/pinball/shooter-rail.svg','./assets/pinball/net-hd.svg','./assets/pinball/orbit-ramp-hd.svg','./assets/pinball/slingshot-hd.svg','./assets/pinball/inlane-rails-hd.svg','./assets/pinball/plunger-hd.svg','./assets/pinball/drain-apron-hd.svg','./assets/pinball/cabinet-side-rails-hd.svg','./assets/pinball/playfield-markings-hd.svg','./assets/pinball/target-bank-hd.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
   self.skipWaiting();
