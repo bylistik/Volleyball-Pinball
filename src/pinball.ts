@@ -725,6 +725,29 @@ export class PinballGame {
       bg.addColorStop(0,'#101a37');bg.addColorStop(.55,'#0b1530');bg.addColorStop(1,'#101328');
       c.fillStyle=bg;c.fillRect(0,0,this.width,this.height);
     }
+    // Slow arena light sweeps add depth while keeping the authored court artwork intact.
+    if(!this.reducedMotion){
+      const time=performance.now()*.00022;
+      c.save();c.globalCompositeOperation='screen';
+      for(let i=0;i<2;i++){
+        const side=i===0?0:420;
+        const drift=Math.sin(time+i*Math.PI)*24;
+        const beam=c.createLinearGradient(side,90,210+drift,390);
+        beam.addColorStop(0,i===0?'rgba(75,190,255,.13)':'rgba(255,85,170,.13)');
+        beam.addColorStop(.55,'rgba(120,210,255,.035)');
+        beam.addColorStop(1,'rgba(120,210,255,0)');
+        c.fillStyle=beam;c.beginPath();
+        if(i===0){c.moveTo(0,86);c.lineTo(105+drift,86);c.lineTo(245+drift,390);c.lineTo(75,390);}
+        else{c.moveTo(420,86);c.lineTo(315+drift,86);c.lineTo(175+drift,390);c.lineTo(345,390);}
+        c.closePath();c.fill();
+      }
+      const sweepX=210+Math.sin(time*1.35)*112;
+      const glow=c.createRadialGradient(sweepX,220,4,sweepX,220,145);
+      glow.addColorStop(0,'rgba(225,248,255,.075)');glow.addColorStop(1,'rgba(120,205,255,0)');
+      c.fillStyle=glow;c.fillRect(40,100,340,300);
+      c.restore();
+    }
+
     // Stadium luminaires and ambient architecture are baked into the HD arena artwork.
     if(this.specialFlash>0){
       c.save();c.globalAlpha=this.specialFlash*.18;c.fillStyle=this.specialFlashColor;c.fillRect(0,0,this.width,this.height);c.restore();
