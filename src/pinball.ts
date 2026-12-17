@@ -482,12 +482,12 @@ export class PinballGame {
     // Flipper collision uses segment distance and only scores on a real impact.
     const leftBlade = this.flipperGeometry('left', this.leftAnim);
     const rightBlade = this.flipperGeometry('right', this.rightAnim);
-    this.collideFlipper(126,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
-    this.collideFlipper(294,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
+    this.collideFlipper(96,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
+    this.collideFlipper(324,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
 
     // Triangular rubber slingshots use segment collision, not a proximity score trigger.
-    this.collideSling(68,520,126,585,'left');
-    this.collideSling(352,520,294,585,'right');
+    this.collideSling(54,520,96,585,'left');
+    this.collideSling(366,520,324,585,'right');
 
     // Orbit ramp entry switch: only a genuine upward-moving lane shot can enter.
     // The ball then travels along the visible wireform before being returned to play.
@@ -985,8 +985,8 @@ export class PinballGame {
       c.translate(420,0);c.scale(-1,1);c.drawImage(inlane,66,503,92,122);c.restore();
     }
     this.drawFlipperMounts();
-    this.drawFlipper(126,620,this.leftAnim,'left');
-    this.drawFlipper(294,620,this.rightAnim,'right');
+    this.drawFlipper(96,620,this.leftAnim,'left');
+    this.drawFlipper(324,620,this.rightAnim,'right');
     const apron=this.pinballAssets.apron;
     if(apron.complete&&apron.naturalWidth>0)c.drawImage(apron,80,637,260,76);
 
@@ -1189,7 +1189,7 @@ export class PinballGame {
 
   private drawFlipperMounts() {
     const c=this.ctx;
-    for(const x of [126,294]){
+    for(const x of [96,324]){
       const y=620;
       c.save();
       c.shadowColor='#020817';c.shadowBlur=10;c.shadowOffsetY=4;
@@ -1296,17 +1296,17 @@ export class PinballGame {
   }
 
   private flipperGeometry(side:'left'|'right', activation:number) {
-    const pivot = side === 'left' ? {x:126,y:620} : {x:294,y:620};
+    const pivot = side === 'left' ? {x:96,y:620} : {x:324,y:620};
     const rest = side === 'left' ? -0.06 : Math.PI + 0.06;
     const raised = side === 'left' ? -0.88 : Math.PI + 0.88;
     const angle = rest + (raised - rest) * activation;
-    return {x:pivot.x + Math.cos(angle)*86, y:pivot.y + Math.sin(angle)*86, angle};
+    return {x:pivot.x + Math.cos(angle)*112, y:pivot.y + Math.sin(angle)*112, angle};
   }
 
   private drawFlipper(x:number,y:number,activation:number,side:'left'|'right') {
     const c=this.ctx;const blade=this.flipperGeometry(side,activation);const asset=this.pinballAssets.flipper;
     c.save();c.translate(x,y);c.rotate(blade.angle);
-    if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-25,-36,220,72);
+    if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-18,-29,142,58);
     c.restore();
   }
 }
