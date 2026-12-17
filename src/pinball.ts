@@ -881,6 +881,9 @@ export class PinballGame {
     const courtArt=this.pinballAssets.court;
     if(courtArt.complete&&courtArt.naturalWidth>0)c.drawImage(courtArt,0,0,this.width,this.height);
 
+    // Fine court enamel and lane inlays sit beneath every physical playfield component.
+    this.drawPlayfieldFinish();
+
     // Sculpted target-bank header artwork replaces the old Canvas plaque and text.
     const bankArt=this.pinballAssets.targetBank;
     if(bankArt.complete&&bankArt.naturalWidth>0)c.drawImage(bankArt,90,82,240,88);
@@ -1101,6 +1104,65 @@ export class PinballGame {
         c.fillRect(x-1,y+2,2,5);
       }
     }
+    c.restore();
+  }
+
+
+  private drawPlayfieldFinish() {
+    const c=this.ctx;
+    c.save();
+
+    // A restrained lacquer sheen separates the central playfield from the darker cabinet rails.
+    const lacquer=c.createLinearGradient(42,112,378,648);
+    lacquer.addColorStop(0,'rgba(151,221,238,.055)');
+    lacquer.addColorStop(.24,'rgba(18,55,83,.025)');
+    lacquer.addColorStop(.72,'rgba(3,14,34,.10)');
+    lacquer.addColorStop(1,'rgba(1,8,22,.20)');
+    c.fillStyle=lacquer;c.fillRect(42,112,336,536);
+
+    // Court service-zone geometry: thin enamel lines, intentionally low contrast under gameplay.
+    c.strokeStyle='rgba(222,246,255,.19)';c.lineWidth=1;
+    c.strokeRect(70,174,280,432);
+    c.strokeStyle='rgba(98,220,239,.16)';c.lineWidth=1.5;
+    c.beginPath();c.moveTo(70,390);c.lineTo(350,390);c.stroke();
+    c.strokeStyle='rgba(236,246,255,.12)';c.lineWidth=.8;
+    c.setLineDash([5,7]);
+    c.beginPath();c.moveTo(82,174);c.lineTo(82,606);c.moveTo(338,174);c.lineTo(338,606);c.stroke();
+    c.setLineDash([]);
+
+    // A subtle center-court medallion ties the volleyball identity into the pinball table.
+    const medallion=c.createRadialGradient(210,390,12,210,390,94);
+    medallion.addColorStop(0,'rgba(74,204,229,.055)');
+    medallion.addColorStop(.68,'rgba(29,100,139,.025)');
+    medallion.addColorStop(1,'rgba(29,100,139,0)');
+    c.fillStyle=medallion;c.beginPath();c.arc(210,390,94,0,Math.PI*2);c.fill();
+    c.strokeStyle='rgba(150,225,241,.13)';c.lineWidth=1;
+    c.beginPath();c.arc(210,390,76,0,Math.PI*2);c.stroke();
+    c.beginPath();c.arc(210,390,69,Math.PI,Math.PI*2);c.stroke();
+
+    // Short luminous lane ticks help read the two outer return channels.
+    for(const side of [0,1]){
+      const x=side===0?54:366;
+      for(let i=0;i<8;i++){
+        const y=188+i*51;
+        c.fillStyle='rgba(140,224,241,.18)';
+        c.fillRect(x-4,y,8,1);
+        c.fillStyle='rgba(140,224,241,.10)';
+        c.fillRect(x-2,y+2,4,1);
+      }
+    }
+
+    // Brushed-metal edge highlights frame the central court without obscuring collision art.
+    const edge=c.createLinearGradient(40,0,48,0);
+    edge.addColorStop(0,'rgba(1,8,20,0)');
+    edge.addColorStop(.5,'rgba(190,235,247,.16)');
+    edge.addColorStop(1,'rgba(1,8,20,0)');
+    c.fillStyle=edge;c.fillRect(40,116,8,520);
+    const edgeR=c.createLinearGradient(372,0,380,0);
+    edgeR.addColorStop(0,'rgba(1,8,20,0)');
+    edgeR.addColorStop(.5,'rgba(190,235,247,.16)');
+    edgeR.addColorStop(1,'rgba(1,8,20,0)');
+    c.fillStyle=edgeR;c.fillRect(372,116,8,520);
     c.restore();
   }
 
