@@ -211,6 +211,7 @@ soundButton.addEventListener('click', e => {
   button.setAttribute('aria-pressed',String(enabled));
 });
 window.addEventListener('keydown', e => {
+  if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', true);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', true);
   if (e.code === 'Space') { e.preventDefault(); if(!e.repeat) game.setPlunger(true); }
