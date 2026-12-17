@@ -12,6 +12,7 @@ export class PinballGame {
   private width = 420;
   private height = 720;
   private ball: Vec = { x: 378, y: 602 };
+  private ballAngle = 0;
   private velocity: Vec = { x: 0, y: 0 };
   private active = false;
   private running = false;
@@ -222,6 +223,7 @@ export class PinballGame {
     this.velocity.y += 880 * dt;
     this.ball.x += this.velocity.x * dt;
     this.ball.y += this.velocity.y * dt;
+    this.ballAngle += Math.hypot(this.velocity.x,this.velocity.y) * dt / 12;
 
     // Side rails and upper rail.
     if (this.ball.x < 42) { this.ball.x = 42; this.velocity.x = Math.abs(this.velocity.x) * .86; this.burst(42,this.ball.y,this.accent(),5); }
@@ -548,7 +550,7 @@ export class PinballGame {
   }
 
   private drawBall(x:number,y:number) {
-    const c=this.ctx;c.save();c.translate(x,y);
+    const c=this.ctx;c.save();c.translate(x,y);c.rotate(this.ballAngle);
     c.shadowColor='#65dff8';c.shadowBlur=18;
     if (this.volleyballImage.complete && this.volleyballImage.naturalWidth > 0) {
       c.drawImage(this.volleyballImage,-13,-13,26,26);
