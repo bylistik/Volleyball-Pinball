@@ -34,7 +34,7 @@ export class PinballGame {
   private targets = 0;
   private bankProgress = 0;
   private careerMode = false;
-  private careerLevel = Number(localStorage.getItem('vp-career-level')||1);
+  private careerLevel = Math.max(1,Math.min(6,Math.floor(Number(localStorage.getItem('vp-career-level'))||1)));
   private careerBanks = 0;
   private readonly careerGoals = [
     {score:6500,banks:1,name:'FIRST RALLY'},
@@ -273,15 +273,15 @@ export class PinballGame {
     this.toastTimer = Math.max(0, this.toastTimer - dt);
     if(this.rampRide>0){
       this.rampRide=Math.max(0,this.rampRide-dt);
-      const progress=1-this.rampRide/.62;
-      const t=Math.max(0,Math.min(1,progress));
-      this.ball.x=355-7*Math.sin(t*Math.PI*.85);
-      this.ball.y=492-194*t;
+      const t=Math.max(0,Math.min(1,1-this.rampRide/.62));
+      const u=1-t;
+      this.ball.x=u*u*u*355+3*u*u*t*398+3*u*t*t*393+t*t*t*348;
+      this.ball.y=u*u*u*492+3*u*u*t*430+3*u*t*t*330+t*t*t*298;
       this.ballAngle+=dt*8;
       this.velocity.x=0;this.velocity.y=0;
       if(this.rampRide===0){
-        this.ball.x=300;this.ball.y=154;
-        this.velocity.x=-210;this.velocity.y=390;
+        this.ball.x=348;this.ball.y=298;
+        this.velocity.x=-210;this.velocity.y=-330;
         this.addScore(900*this.rally);
         this.power=Math.min(100,this.power+18);
         this.rally=Math.min(9,this.rally+.35);
