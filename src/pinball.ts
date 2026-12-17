@@ -56,6 +56,7 @@ export class PinballGame {
   private rampCooldown = 0;
   private rampRide = 0;
   private netCooldown = 0;
+  private netShake = 0;
   private leftHitCooldown = 0;
   private rightHitCooldown = 0;
   private leftSlingCooldown = 0;
@@ -174,7 +175,7 @@ export class PinballGame {
     this.running = true;
     this.paused = false;
     this.active = false;
-    this.rampRide = 0;this.rampCooldown=0;this.netCooldown=0;
+    this.rampRide = 0;this.rampCooldown=0;this.netCooldown=0;this.netShake=0;
     this.leftHitCooldown=0;this.rightHitCooldown=0;this.leftSlingCooldown=0;this.rightSlingCooldown=0;
     this.left=false;this.right=false;this.leftAnim=0;this.rightAnim=0;
     this.accumulator=0;this.trail=[];this.particles=[];
@@ -323,6 +324,7 @@ export class PinballGame {
     this.leftAngularVelocity = (-0.54 * (this.leftAnim - previousLeft)) / dt;
     this.rightAngularVelocity = (0.54 * (this.rightAnim - previousRight)) / dt;
 
+    this.netShake=Math.max(0,this.netShake-dt*2.8);
     this.velocity.y += 880 * dt;
     this.ball.x += this.velocity.x * dt;
     // Smoothly crossfade authored character poses instead of popping between sprites.
@@ -346,6 +348,7 @@ export class PinballGame {
       this.velocity.y = -this.velocity.y * (this.character === 'lera' ? 1.18 : .96);
       this.velocity.x += (this.ball.x - 210) * .7;
       this.netCooldown = .42;
+      this.netShake = 1;
       this.addScore(this.character === 'lera' ? 320 : 180);
       this.power = Math.min(100, this.power + (this.character === 'lera' ? 13 : 8));
       this.rally = Math.min(9, this.rally + .18);
@@ -389,7 +392,7 @@ export class PinballGame {
         }else{
           this.ball.x=target.x+(dx<0?-17:17);this.velocity.x=-this.velocity.x*.88;
         }
-        target.down=.22;target.cooldown=1.1;
+        target.down=.34;target.cooldown=1.1;
         this.addScore(650*this.rally);this.power=Math.min(100,this.power+12);
         this.rally=Math.min(9,this.rally+.22);this.bankProgress++;
         this.burst(target.x,target.y,this.colors.gold,18);this.tone(820,.12,'triangle',.04);
@@ -734,15 +737,17 @@ export class PinballGame {
     tape.addColorStop(0,'#f4ffff');tape.addColorStop(.35,'#65cfe1');tape.addColorStop(.7,'#1d617c');tape.addColorStop(1,'#d7faff');
     c.fillStyle=tape;c.beginPath();c.roundRect(64,267,292,11,4);c.fill();
     c.shadowBlur=0;c.strokeStyle='rgba(9,30,50,.8)';c.lineWidth=1;c.stroke();
+    const shake=this.reducedMotion?0:this.netShake;
+    const wave=(x:number)=>Math.sin((x-64)*.035+performance.now()*.012)*shake*3.2;
     c.strokeStyle='rgba(160,239,250,.52)';c.lineWidth=.85;
     for(let x=69;x<356;x+=8){
-      c.beginPath();c.moveTo(x,280);c.lineTo(x+7,310);c.stroke();
-      c.beginPath();c.moveTo(x+7,280);c.lineTo(x,310);c.stroke();
+      c.beginPath();c.moveTo(x,280);c.lineTo(x+7,310+wave(x+7));c.stroke();
+      c.beginPath();c.moveTo(x+7,280);c.lineTo(x,310+wave(x));c.stroke();
     }
     c.strokeStyle='rgba(210,249,255,.42)';c.lineWidth=.8;
-    for(let y=284;y<310;y+=6){c.beginPath();c.moveTo(68,y);c.lineTo(352,y);c.stroke();}
+    for(let y=284;y<310;y+=6){c.beginPath();c.moveTo(68,y);c.quadraticCurveTo(210,y+wave(210)*.45,352,y);c.stroke();}
     c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;
-    c.beginPath();c.moveTo(68,311);c.quadraticCurveTo(210,316,352,311);c.stroke();
+    c.beginPath();c.moveTo(68,311+wave(68));c.quadraticCurveTo(210,316+wave(210),352,311+wave(352));c.stroke();
     c.restore();
 
     // Twin-rail stainless orbit wireform with cross-braces and illuminated entry switch.
@@ -771,7 +776,8 @@ export class PinballGame {
     c.beginPath();c.roundRect(111,91,198,69,8);c.fill();c.stroke();
     for(const t of this.bankTargets){
       const lowered=t.down>0;
-      const y=t.y+(lowered?8:0);
+      const recoil=lowered?Math.sin((1-t.down/.34)*Math.PI)*5:0;
+      const y=t.y+(lowered?8-recoil:0);
       c.shadowColor='#ffd77a';c.shadowBlur=lowered?2:13;
       const face=c.createLinearGradient(t.x-14,y-12,t.x+14,y+12);
       face.addColorStop(0,lowered?'#665c49':'#fff0b7');
@@ -970,6 +976,12 @@ export class PinballGame {
     c.beginPath();c.moveTo(4,-3);c.lineTo(length-15,-4);c.stroke();
     c.strokeStyle=side==='left'?'#ffb4d1':'#a4fbff';c.lineWidth=2.2;
     c.beginPath();c.moveTo(10,4);c.lineTo(length-18,4);c.stroke();
+    // Visible return spring and solenoid housing react to the flipper stroke.
+    c.shadowBlur=0;c.fillStyle='#101b2e';c.strokeStyle='#9bb7ca';c.lineWidth=1;
+    c.beginPath();c.roundRect(7,-17,17,34,4);c.fill();c.stroke();
+    c.strokeStyle='#d9f4ff';c.lineWidth=1.6;c.beginPath();
+    for(let i=0;i<7;i++){const sx=10+i*2.1,sy=(i%2===0?-1:1)*(5+activation*2);if(i===0)c.moveTo(sx,sy);else c.lineTo(sx,sy);}
+    c.stroke();c.fillStyle='#718da5';c.fillRect(22,-12,7,24);
     c.restore();
     // Exposed pivot cap and polished central axle.
     c.save();c.shadowColor=this.accent();c.shadowBlur=14;
