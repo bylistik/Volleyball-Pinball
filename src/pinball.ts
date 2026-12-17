@@ -730,15 +730,35 @@ export class PinballGame {
     const previousPose=this.active?this.posePrevious:'idle';
     const selected=this.character;
     const drawCharacter=(who:Character,x:number)=>{
-      const opacity=who===selected ? .94 : .48;
+      const chosen=who===selected;
+      const opacity=chosen ? .98 : .58;
+      const tint=who==='lera'?'#ff6c9c':'#5ae9f5';
       const poses=this.poseImages[who];
+      const px=x+39;
+      c.save();
+      const glow=c.createRadialGradient(px,466,5,px,466,57);
+      glow.addColorStop(0,who==='lera'?'rgba(255,91,151,.22)':'rgba(75,220,245,.22)');
+      glow.addColorStop(1,'rgba(3,10,26,0)');
+      c.fillStyle=glow;c.beginPath();c.ellipse(px,466,57,23,0,0,Math.PI*2);c.fill();
+      c.fillStyle='rgba(4,13,31,.88)';c.strokeStyle=tint;c.lineWidth=1.2;
+      c.beginPath();c.roundRect(x+3,454,72,17,5);c.fill();c.stroke();
+      c.strokeStyle='rgba(236,251,255,.55)';c.lineWidth=.7;
+      c.beginPath();c.moveTo(x+10,458);c.lineTo(x+68,458);c.stroke();
+      c.fillStyle=tint;c.font='900 7px sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillText(who==='lera'?'LERA  •  #11':'NIKA  •  #14',px,465);
+      c.restore();
       if(this.poseBlend<1&&activePose!==previousPose){
-        drawAthlete(poses[previousPose],x,316,68,132,opacity*(1-this.poseBlend));
+        drawAthlete(poses[previousPose],x,304,78,151,opacity*(1-this.poseBlend));
       }
-      drawAthlete(poses[activePose],x,316,68,132,opacity*(activePose===previousPose?1:this.poseBlend));
+      drawAthlete(poses[activePose],x,304,78,151,opacity*(activePose===previousPose?1:this.poseBlend));
+      if(chosen){
+        c.save();c.globalAlpha=.35+Math.sin(performance.now()*.003)*.12;
+        c.strokeStyle=tint;c.lineWidth=1.2;c.shadowColor=tint;c.shadowBlur=12;
+        c.beginPath();c.ellipse(px,449,35,5,0,0,Math.PI*2);c.stroke();c.restore();
+      }
     };
-    drawCharacter('lera',43);
-    drawCharacter('nika',309);
+    drawCharacter('lera',34);
+    drawCharacter('nika',308);
 
     // Layered cabinet side rails: dark steel chassis, brushed-metal lips and recessed fasteners.
     c.save();
@@ -950,9 +970,9 @@ export class PinballGame {
         for(let i=1;i<this.trail.length;i++){
           const a=this.trail[i-1],b=this.trail[i];
           const age=i/this.trail.length;
-          c.globalAlpha=age*(.10+energy*.22);
-          c.strokeStyle=this.accent();c.lineWidth=(2+energy*5)*age;
-          c.shadowColor=this.accent();c.shadowBlur=5+energy*13;
+          c.globalAlpha=age*(.08+energy*.19);
+          c.strokeStyle=this.accent();c.lineWidth=(1.6+energy*4.2)*age;
+          c.shadowColor=this.accent();c.shadowBlur=4+energy*10;
           c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
           if(i>this.trail.length-4){
             c.globalAlpha=age*(.12+energy*.2);
@@ -1031,6 +1051,16 @@ export class PinballGame {
     c.fillStyle='rgba(2,8,20,.28)';c.beginPath();c.ellipse(3,10,10+Math.min(4,speed/260),4,0,0,Math.PI*2);c.fill();
     if (this.volleyballImage.complete && this.volleyballImage.naturalWidth > 0) {
       c.drawImage(this.volleyballImage,-16,-16,32,32);
+      c.save();
+      c.globalAlpha=.28+energy*.22;
+      const sheen=c.createRadialGradient(-5,-7,0,-5,-7,12);
+      sheen.addColorStop(0,'rgba(255,255,255,.92)');
+      sheen.addColorStop(.28,'rgba(255,255,255,.28)');
+      sheen.addColorStop(1,'rgba(255,255,255,0)');
+      c.fillStyle=sheen;c.beginPath();c.arc(-5,-7,12,0,Math.PI*2);c.fill();
+      c.strokeStyle='rgba(255,255,255,.62)';c.lineWidth=.75;
+      c.beginPath();c.arc(0,0,14.4,-2.5,-1.15);c.stroke();
+      c.restore();
     } else {
       const shell=c.createRadialGradient(-4,-5,1,0,0,13);
       shell.addColorStop(0,'#fff');shell.addColorStop(.7,'#f4f4ed');shell.addColorStop(1,'#8796a7');
