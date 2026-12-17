@@ -232,3 +232,10 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 5. Verify the complete build and tests on the final source revision, then verify the Pages deployment and perform manual iPhone Safari / Android Chrome checks.
 
 **Release rule:** the current changes are a gameplay / styling foundation, not a finished visual match. Do not mark the arena-art replacement, complete sprite pass, character-art pass or device sign-off as complete until each is actually delivered and verified.
+
+
+### Follow-up physics hardening — 2026-12-17
+- Increased fixed-step collision sampling from 120 Hz to 240 Hz to reduce tunnelling through narrow target faces and rail edges.
+- Retained a global 860 px/s speed governor to keep shots controllable and collision sampling effective.
+- Added release smoke assertions for the simulation step, speed governor, and Lera/Nika role zones.
+- CI physics unit tests have passed for commit `0c87cd662ff4dd59c18edc93623d233489a6db67`; production build is still being checked.
