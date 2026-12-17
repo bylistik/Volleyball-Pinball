@@ -13,6 +13,9 @@ export class PinballGame {
   private volleyballImage = new Image();
   private leraImage = new Image();
   private nikaImage = new Image();
+  private poseCurrent: 'idle'|'run'|'receive'|'jump' = 'idle';
+  private posePrevious: 'idle'|'run'|'receive'|'jump' = 'idle';
+  private poseBlend = 1;
   private poseImages: Record<Character, Record<'idle'|'run'|'receive'|'jump', HTMLImageElement>> = {
     lera: {idle:new Image(),run:new Image(),receive:new Image(),jump:new Image()},
     nika: {idle:new Image(),run:new Image(),receive:new Image(),jump:new Image()}
@@ -322,6 +325,13 @@ export class PinballGame {
 
     this.velocity.y += 880 * dt;
     this.ball.x += this.velocity.x * dt;
+    // Smoothly crossfade authored character poses instead of popping between sprites.
+    let nextPose:'idle'|'run'|'receive'|'jump'='idle';
+    if(this.ball.y>470)nextPose='receive';
+    else if(this.ball.y>245&&this.ball.y<355&&this.velocity.y<80)nextPose='jump';
+    else if(Math.abs(this.velocity.x)>260)nextPose='run';
+    if(nextPose!==this.poseCurrent){this.posePrevious=this.poseCurrent;this.poseCurrent=nextPose;this.poseBlend=0;}
+    this.poseBlend=Math.min(1,this.poseBlend+dt*9);
     this.ball.y += this.velocity.y * dt;
     this.ballAngle += Math.hypot(this.velocity.x,this.velocity.y) * dt / 12;
 
@@ -656,18 +666,20 @@ export class PinballGame {
       c.save();c.globalAlpha=alpha;c.shadowColor='#65dff8';c.shadowBlur=12;
       c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore();
     };
-    // Select a real authored pose from the ball's live position and trajectory.
-    // The animation is contextual: approach -> run, low ball -> receive, net attack -> jump.
-    let activePose:'idle'|'run'|'receive'|'jump'='idle';
-    if(this.active){
-      if(this.ball.y>470)activePose='receive';
-      else if(this.ball.y>245&&this.ball.y<355&&this.velocity.y<80)activePose='jump';
-      else if(Math.abs(this.velocity.x)>260)activePose='run';
-    }
-    const leraPose=this.poseImages.lera[ this.character==='lera'?activePose:'idle' ];
-    const nikaPose=this.poseImages.nika[ this.character==='nika'?activePose:'idle' ];
-    drawAthlete(leraPose,43,316,68,132,this.character==='lera'?.92:.48);
-    drawAthlete(nikaPose,309,316,68,132,this.character==='nika'?.92:.48);
+    // Crossfade between the original HD pose drawings for fluid animation.
+    const activePose=this.active?this.poseCurrent:'idle';
+    const previousPose=this.active?this.posePrevious:'idle';
+    const selected=this.character;
+    const drawCharacter=(who:Character,x:number)=>{
+      const opacity=who===selected?.94:.48;
+      const poses=this.poseImages[who];
+      if(this.poseBlend<1&&activePose!==previousPose){
+        drawAthlete(poses[previousPose],x,316,68,132,opacity*(1-this.poseBlend));
+      }
+      drawAthlete(poses[activePose],x,316,68,132,opacity*(activePose===previousPose?1:this.poseBlend));
+    };
+    drawCharacter('lera',43);
+    drawCharacter('nika',309);
 
     // Accent glow follows the inner cabinet rails exactly where the ball collides.
     c.save();c.shadowBlur=15;c.shadowColor=this.accent();c.strokeStyle=this.accent();c.globalAlpha=.48;c.lineWidth=2;
