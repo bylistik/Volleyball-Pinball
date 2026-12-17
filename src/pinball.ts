@@ -8,6 +8,8 @@ export class PinballGame {
   private canvas: HTMLCanvasElement;
   private arenaImage = new Image();
   private volleyballImage = new Image();
+  private leraImage = new Image();
+  private nikaImage = new Image();
   private arenaReady = false;
   private ctx: CanvasRenderingContext2D;
   private width = 420;
@@ -81,6 +83,8 @@ export class PinballGame {
     this.arenaImage.onload = () => { this.arenaReady = true; this.draw(); };
     this.arenaImage.src = '/arena-bg.svg';
     this.volleyballImage.src = '/volleyball.svg';
+    this.leraImage.onload=()=>this.draw();this.leraImage.src='/lera-portrait.svg';
+    this.nikaImage.onload=()=>this.draw();this.nikaImage.src='/nika-portrait.svg';
     this.resize();
     window.addEventListener('resize', this.resize);
     this.updateHud();
@@ -592,6 +596,21 @@ export class PinballGame {
       bg.addColorStop(0,'#101a37');bg.addColorStop(.55,'#0b1530');bg.addColorStop(1,'#101328');
       c.fillStyle=bg;c.fillRect(0,0,this.width,this.height);
     }
+
+    // Backglass character portraits and match identity.
+    c.save();
+    c.fillStyle='rgba(4,10,26,.76)';c.strokeStyle='rgba(117,220,245,.5)';c.lineWidth=1;
+    c.beginPath();c.roundRect(7,5,406,88,10);c.fill();c.stroke();
+    if(this.leraImage.complete&&this.leraImage.naturalWidth>0)c.drawImage(this.leraImage,13,5,58,68);
+    if(this.nikaImage.complete&&this.nikaImage.naturalWidth>0)c.drawImage(this.nikaImage,349,5,58,68);
+    c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#ff9ab7';c.font='900 9px sans-serif';c.fillText('LERA',78,31);
+    c.fillStyle='#f6fbff';c.font='900 17px sans-serif';c.fillText('11',78,54);
+    c.textAlign='right';c.fillStyle='#83f2f6';c.font='900 9px sans-serif';c.fillText('NIKA',342,31);
+    c.fillStyle='#f6fbff';c.font='900 17px sans-serif';c.fillText('14',342,54);
+    c.textAlign='center';c.fillStyle='#80eaf4';c.font='900 8px sans-serif';c.fillText('VOLLEYBALL PINBALL',210,27);
+    c.fillStyle='#ffffff';c.font='900 13px sans-serif';c.fillText(String(this.score).padStart(6,'0'),210,47);
+    c.fillStyle='#a9b9d1';c.font='700 7px sans-serif';c.fillText('BALL '+Math.max(0,4-this.balls)+' / 3',210,62);
+    c.restore();
 
     // Accent glow follows the inner cabinet rails exactly where the ball collides.
     c.save();c.shadowBlur=15;c.shadowColor=this.accent();c.strokeStyle=this.accent();c.globalAlpha=.48;c.lineWidth=2;
