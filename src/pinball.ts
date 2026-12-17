@@ -1,3 +1,4 @@
+import { readStored, writeStored } from './storage.mjs';
 import { closestPointOnSegment, clampVectorMagnitude } from './physics-core.mjs';
 type Character = 'lera' | 'nika';
 type Vec = { x: number; y: number };
@@ -27,14 +28,14 @@ export class PinballGame {
   private leftAnim = 0;
   private rightAnim = 0;
   private score = 0;
-  private best = Number(localStorage.getItem('vp-best') || 0);
+  private best = Number(readStored('vp-best','0'));
   private power = 0;
   private rally = 1;
   private balls = 3;
   private targets = 0;
   private bankProgress = 0;
   private careerMode = false;
-  private careerLevel = Math.max(1,Math.min(6,Math.floor(Number(localStorage.getItem('vp-career-level'))||1)));
+  private careerLevel = Math.max(1,Math.min(6,Math.floor(Number(readStored('vp-career-level','1'))||1)));
   private careerBanks = 0;
   private readonly careerGoals = [
     {score:6500,banks:1,name:'FIRST RALLY'},
@@ -60,9 +61,9 @@ export class PinballGame {
   private particles: Particle[] = [];
   private trail: Vec[] = [];
   private toastTimer = 0;
-  private soundEnabled = localStorage.getItem('vp-sound') !== 'off';
-  private volume = Math.max(0,Math.min(1,Number(localStorage.getItem('vp-volume')??0.65)));
-  private reducedMotion = localStorage.getItem('vp-reduced-motion') === 'on';
+  private soundEnabled = readStored('vp-sound','on') !== 'off';
+  private volume = Math.max(0,Math.min(1,Number(readStored('vp-volume','0.65'))));
+  private reducedMotion = readStored('vp-reduced-motion','off') === 'on';
   private audio: AudioContext | null = null;
   private readonly colors = { pink:'#ff527d', cyan:'#5ae9f5', gold:'#ffd77a' };
   private bankTargets: StandupTarget[] = [
@@ -97,17 +98,17 @@ export class PinballGame {
 
   setVolume(value:number) {
     this.volume=Math.max(0,Math.min(1,value));
-    localStorage.setItem('vp-volume',String(this.volume));
+    writeStored('vp-volume',this.volume);
   }
 
   setReducedMotion(enabled:boolean) {
     this.reducedMotion=enabled;
-    localStorage.setItem('vp-reduced-motion',enabled?'on':'off');
+    writeStored('vp-reduced-motion',enabled?'on':'off');
   }
 
   toggleSound() {
     this.soundEnabled = !this.soundEnabled;
-    localStorage.setItem('vp-sound',this.soundEnabled?'on':'off');
+    writeStored('vp-sound',this.soundEnabled?'on':'off');
     if (this.soundEnabled && !this.audio) {
       const AudioContextClass = window.AudioContext;
       if (AudioContextClass) this.audio = new AudioContextClass();
@@ -525,14 +526,14 @@ export class PinballGame {
       this.running=false;
       this.balls=3;
       this.best=Math.max(this.best,this.score);
-      localStorage.setItem('vp-best',String(this.best));
+      writeStored('vp-best',this.best);
       let careerWon=false;
       if(this.careerMode){
         const goal=this.careerGoals[Math.max(0,Math.min(this.careerGoals.length-1,this.careerLevel-1))];
         careerWon=this.score>=goal.score&&this.careerBanks>=goal.banks;
         if(careerWon){
           this.careerLevel=Math.min(this.careerGoals.length+1,this.careerLevel+1);
-          localStorage.setItem('vp-career-level',String(this.careerLevel));
+          writeStored('vp-career-level',this.careerLevel);
         }
       }
       this.toast(careerWon?'CAREER STAGE CLEARED!':'MATCH OVER');
