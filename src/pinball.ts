@@ -318,11 +318,11 @@ export class PinballGame {
     if (this.toastTimer === 0) document.querySelector('#launch-hint')?.classList.remove('visible');
     const previousLeft = this.leftAnim;
     const previousRight = this.rightAnim;
-    this.leftAnim += ((this.left ? 1 : 0) - this.leftAnim) * Math.min(1, dt * 20);
-    this.rightAnim += ((this.right ? 1 : 0) - this.rightAnim) * Math.min(1, dt * 20);
+    this.leftAnim += ((this.left ? 1 : 0) - this.leftAnim) * Math.min(1, dt * 14);
+    this.rightAnim += ((this.right ? 1 : 0) - this.rightAnim) * Math.min(1, dt * 14);
     // Convert flipper animation into angular velocity for physically meaningful hits.
-    this.leftAngularVelocity = (-0.54 * (this.leftAnim - previousLeft)) / dt;
-    this.rightAngularVelocity = (0.54 * (this.rightAnim - previousRight)) / dt;
+    this.leftAngularVelocity = (-0.42 * (this.leftAnim - previousLeft)) / dt;
+    this.rightAngularVelocity = (0.42 * (this.rightAnim - previousRight)) / dt;
 
     this.netShake=Math.max(0,this.netShake-dt*2.8);
     this.velocity.y += 880 * dt;
@@ -404,8 +404,8 @@ export class PinballGame {
     // Flipper collision uses segment distance and only scores on a real impact.
     const leftBlade = this.flipperGeometry('left', this.leftAnim);
     const rightBlade = this.flipperGeometry('right', this.rightAnim);
-    this.collideFlipper(146,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
-    this.collideFlipper(274,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
+    this.collideFlipper(140,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
+    this.collideFlipper(280,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
 
     // Triangular rubber slingshots use segment collision, not a proximity score trigger.
     this.collideSling(68,520,126,585,'left');
@@ -448,7 +448,20 @@ export class PinballGame {
     this.trail.push({x:this.ball.x,y:this.ball.y});
     if (this.trail.length > 10) this.trail.shift();
 
-    if (this.ball.y > 690) this.loseBall();
+    // Lower return guides funnel side-lane shots back toward the flippers.
+    // Only the narrow center drain between the flipper tips can consume a ball.
+    if(this.ball.y>648){
+      if(this.ball.x<174){
+        this.ball.x=174;
+        this.velocity.x=Math.max(110,Math.abs(this.velocity.x)*.72);
+        this.velocity.y*=.9;
+      }else if(this.ball.x>246){
+        this.ball.x=246;
+        this.velocity.x=-Math.max(110,Math.abs(this.velocity.x)*.72);
+        this.velocity.y*=.9;
+      }
+    }
+    if(this.ball.y>690 && this.ball.x>=174 && this.ball.x<=246) this.loseBall();
     this.updateHud();
   }
 
@@ -482,7 +495,7 @@ export class PinballGame {
     const px=closest.x, py=closest.y;
     const ox=this.ball.x-px, oy=this.ball.y-py;
     const distance=Math.hypot(ox,oy);
-    const contactRadius=19;
+    const contactRadius=17;
     if(distance>=contactRadius || distance===0 || cooldown>0) return;
 
     const nx=ox/distance, ny=oy/distance;
@@ -498,7 +511,7 @@ export class PinballGame {
     if(normalSpeed>=0) return;
 
     const pressed=side==='left'?this.left:this.right;
-    const restitution=pressed?0.92:0.78;
+    const restitution=pressed?0.78:0.68;
     const impulse=-(1+restitution)*normalSpeed;
     this.velocity.x+=impulse*nx;
     this.velocity.y+=impulse*ny;
@@ -506,7 +519,7 @@ export class PinballGame {
     // A small tangential transfer makes the rising bat impart a real pinball-style kick.
     const tangentX=-ny, tangentY=nx;
     const tangentSpeed=relativeVx*tangentX+relativeVy*tangentY;
-    const tangentImpulse=Math.max(-95,Math.min(95,-tangentSpeed*0.12));
+    const tangentImpulse=Math.max(-55,Math.min(55,-tangentSpeed*0.07));
     this.velocity.x+=tangentImpulse*tangentX;
     this.velocity.y+=tangentImpulse*tangentY;
     const speed=Math.hypot(this.velocity.x,this.velocity.y);
@@ -881,8 +894,8 @@ export class PinballGame {
     c.shadowBlur=0;c.fillStyle='#d7eaf4';
     for(const [x,y] of [[78,520],[146,614],[342,520],[274,614]]){c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();}
     c.restore();
-    this.drawFlipper(146,620,this.leftAnim,'left');
-    this.drawFlipper(274,620,this.rightAnim,'right');
+    this.drawFlipper(140,620,this.leftAnim,'left');
+    this.drawFlipper(280,620,this.rightAnim,'right');
 
     // Drain channel.
     c.fillStyle='rgba(4,8,19,.88)';c.fillRect(170,645,80,30);
@@ -967,11 +980,11 @@ export class PinballGame {
   }
 
   private flipperGeometry(side:'left'|'right', activation:number) {
-    const pivot = side === 'left' ? {x:146,y:620} : {x:274,y:620};
-    const rest = side === 'left' ? -0.24 : Math.PI + 0.24;
-    const raised = side === 'left' ? -0.78 : Math.PI + 0.78;
+    const pivot = side === 'left' ? {x:140,y:620} : {x:280,y:620};
+    const rest = side === 'left' ? -0.25 : Math.PI + 0.25;
+    const raised = side === 'left' ? -0.76 : Math.PI + 0.76;
     const angle = rest + (raised - rest) * activation;
-    return {x:pivot.x + Math.cos(angle)*66, y:pivot.y + Math.sin(angle)*66, angle};
+    return {x:pivot.x + Math.cos(angle)*64, y:pivot.y + Math.sin(angle)*64, angle};
   }
 
   private drawFlipper(x:number,y:number,activation:number,side:'left'|'right') {
@@ -988,7 +1001,7 @@ export class PinballGame {
       c.fillStyle='#dceaf4';c.beginPath();c.arc(0,sy,2.4,0,Math.PI*2);c.fill();
       c.strokeStyle='#536a82';c.lineWidth=.8;c.beginPath();c.moveTo(-1.2,sy);c.lineTo(1.2,sy);c.stroke();
     }
-    const length=66;
+    const length=64;
     c.shadowColor=this.accent();c.shadowBlur=activation>0.15?22:10;
     const body=c.createLinearGradient(0,-11,0,11);
     body.addColorStop(0,'#f8fdff');
