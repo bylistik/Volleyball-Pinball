@@ -272,3 +272,38 @@ body.match-mode .game-layout.game-active .pause-button{
   body.match-mode .game-layout.game-active .machine-controls button{font-size:8px}
   body.match-mode .game-layout.game-active .target-caption{font-size:6px}
 }
+
+
+/* Premium cabinet pass — chrome, glass and restrained neon from the approved arena reference. */
+:root{--cyan:#62e8ff;--pink:#ff3fb8;--gold:#ffd49a;--panel:#07152d}
+body{background:radial-gradient(ellipse at 50% 5%,#1d3f72 0,#09172f 45%,#030815 100%)}
+.shell{max-width:1120px}
+.topbar{border-bottom-color:#72cfff30}
+.brand-mark{border-radius:50%;border:1px solid #9af4ff;background:linear-gradient(145deg,#193c67,#071328);box-shadow:0 0 22px #36cfff55,inset 0 0 12px #fff2}
+.game-heading h2{letter-spacing:1.5px;text-shadow:0 3px 20px #000}
+.machine{position:relative;padding:10px;border:2px solid #9bbbd4;border-radius:22px;background:linear-gradient(135deg,#d9f6ff 0,#425d7c 5%,#0a1831 14%,#101e3a 84%,#9bdcff 100%);box-shadow:0 24px 70px #000c,inset 0 0 0 2px #071329,inset 0 0 30px #4bdcff25,0 0 34px #218bff25}
+.machine:before{content:"";position:absolute;inset:4px;border:1px solid #d5f7ff70;border-radius:16px;pointer-events:none}
+.machine-hud{padding:7px 10px 9px}
+.machine-hud strong{font-size:22px;text-shadow:0 0 14px #65dfff30}
+.canvas-frame{border:2px solid #9dddf5;border-radius:7px;background:#061329;box-shadow:0 0 0 3px #142b4c,inset 0 0 22px #42cfff35,0 0 26px #159dff22}
+.canvas-frame canvas{touch-action:none}
+.machine-controls button{border-radius:7px;border-color:#a6d9f455;background:linear-gradient(180deg,#29466b,#0b1932);box-shadow:inset 0 1px #fff3,0 4px 12px #0007}
+.machine-controls .serve-key{background:linear-gradient(110deg,#ff4bb8,#8b68ff 52%,#39dfff);color:#061329;box-shadow:0 0 20px #ff4bb844}
+.special-button,.pause-button{border-radius:7px;border-color:#81dfff55;background:linear-gradient(110deg,#162d50,#08162e)}
+.mode-card,.menu-player,.overlay-panel,.career-bar{border-radius:7px;border-color:#78cfff55;box-shadow:0 12px 30px #0008,inset 0 1px #fff2}
+.menu-play,.primary-button{border-radius:6px;background:linear-gradient(105deg,#ff4db9,#9b72ff 48%,#43dfff);box-shadow:0 0 26px #5adfff38}
+@media(max-width:600px){
+ .shell{padding:8px 8px 14px}
+ .game-layout{margin:8px auto}
+ .game-heading{margin-bottom:7px}
+ .machine-wrap{gap:0}
+ .machine-side{display:none}
+ .machine{width:100%;padding:7px;border-radius:14px}
+ .machine-hud{padding:3px 6px 6px}
+ .record-line{padding-bottom:4px}
+ .target-progress{padding-bottom:5px}
+ .machine-controls{gap:5px}
+ .machine-controls .flipper-key{display:none}
+ .machine-controls .serve-key{min-height:48px;flex:1}
+ .special-button{min-height:42px}
+}
