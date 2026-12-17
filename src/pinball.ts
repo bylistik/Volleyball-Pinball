@@ -95,7 +95,7 @@ export class PinballGame {
     {x:116,y:198,r:37,label:'SPIKE',type:'attack',pulse:0,lock:0},
     {x:304,y:198,r:37,label:'SAVE',type:'save',pulse:0,lock:0},
     {x:210,y:322,r:43,label:'RALLY',type:'combo',pulse:0,lock:0},
-    {x:104,y:420,r:26,label:'ACE',type:'attack',pulse:0,lock:0},
+    {x:104,y:420,r:26,label:'RECEIVE',type:'save',pulse:0,lock:0},
     {x:316,y:420,r:26,label:'DIVE',type:'save',pulse:0,lock:0}
   ];
 
@@ -613,12 +613,12 @@ export class PinballGame {
 
     if(side==='left') this.leftHitCooldown=.14; else this.rightHitCooldown=.14;
     this.addScore(pressed?180:90);
-    this.power=Math.min(100,this.power+(this.character==='lera'?9:12));
+    this.power=Math.min(100,this.power+12);
+    this.nikaReact=Math.max(this.nikaReact,.55);
     this.rally=Math.min(9,this.rally+.12);
     this.burst(this.ball.x,this.ball.y,this.accent(),pressed?16:9);
     this.tone(pressed?480:340,.07,'square',.025);
-    if(this.character==='lera' && pressed) this.toast('ATTACK FLIP!');
-    else if(this.character==='nika' && pressed) this.toast('CONTROL PASS!');
+    if(pressed) this.toast('NIKA SAVE!');
   }
 
   private hitBumper(b:Bumper) {
