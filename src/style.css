@@ -98,3 +98,5 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .character-card.nika:before{right:4%;top:-12px;width:154px;height:190px;border-radius:0;background:url('/nika-portrait.svg') center bottom/contain no-repeat;filter:drop-shadow(0 0 15px #53e9ff66);transform:none}
 .character-card:after{background:linear-gradient(90deg,#0b1026 0%,#0b1026b8 38%,transparent 100%)}
 @media(max-width:600px){.character-card:before,.character-card.nika:before{right:0;top:-7px;width:122px;height:158px}}
+
+.pause-button{width:100%;margin-top:7px;padding:9px 12px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff08;color:#9fb3d2;font:800 8px 'Barlow Condensed';letter-spacing:1.6px;transition:background .16s,border-color .16s,color .16s}.pause-button:not(:disabled):active{background:#5ae9f51a;border-color:#5ae9f577;color:#e8fdff}.pause-button:disabled{opacity:.35;cursor:not-allowed}
