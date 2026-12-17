@@ -11,9 +11,9 @@ test('release shell references local assets with project-safe relative paths',as
     readFile(new URL('../public/sw.js',import.meta.url),'utf8')
   ]);
   assert.match(html,/manifest\.webmanifest/);
-  assert.match(main,/\.\/lera-portrait\.svg/);
-  assert.match(main,/\.\/nika-portrait\.svg/);
-  for(const asset of ['arena-bg.svg','volleyball.svg','lera-portrait.svg','nika-portrait.svg'])assert.ok(pinball.includes('./'+asset));
+  assert.match(main,/\.\/assets\/characters\/lera\/idle\.png/);
+  assert.match(main,/\.\/assets\/characters\/nika\/idle\.png/);
+  for(const asset of ['arena-bg.svg','volleyball.svg','assets/characters/lera/idle.png','assets/characters/nika/idle.png'])assert.ok(pinball.includes('./'+asset));
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
