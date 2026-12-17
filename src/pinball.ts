@@ -320,7 +320,8 @@ export class PinballGame {
     this.ball.y=py+ny*contactRadius;
     if(normalSpeed>=0) return;
 
-    const restitution=this.left||this.right?0.92:0.78;
+    const pressed=side==='left'?this.left:this.right;
+    const restitution=pressed?0.92:0.78;
     const impulse=-(1+restitution)*normalSpeed;
     this.velocity.x+=impulse*nx;
     this.velocity.y+=impulse*ny;
@@ -335,13 +336,13 @@ export class PinballGame {
     if(speed>1050){this.velocity.x*=1050/speed;this.velocity.y*=1050/speed;}
 
     if(side==='left') this.leftHitCooldown=.14; else this.rightHitCooldown=.14;
-    this.addScore(this.left||this.right?180:90);
+    this.addScore(pressed?180:90);
     this.power=Math.min(100,this.power+(this.character==='lera'?9:12));
     this.rally=Math.min(9,this.rally+.12);
-    this.burst(this.ball.x,this.ball.y,this.accent(),this.left||this.right?16:9);
-    this.tone(this.left||this.right?480:340,.07,'square',.025);
-    if(this.character==='lera' && (this.left||this.right)) this.toast('ATTACK FLIP!');
-    else if(this.character==='nika' && (this.left||this.right)) this.toast('CONTROL PASS!');
+    this.burst(this.ball.x,this.ball.y,this.accent(),pressed?16:9);
+    this.tone(pressed?480:340,.07,'square',.025);
+    if(this.character==='lera' && pressed) this.toast('ATTACK FLIP!');
+    else if(this.character==='nika' && pressed) this.toast('CONTROL PASS!');
   }
 
   private hitBumper(b:Bumper) {
