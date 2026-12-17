@@ -32,6 +32,8 @@ export class PinballGame {
   private netCooldown = 0;
   private leftHitCooldown = 0;
   private rightHitCooldown = 0;
+  private leftSlingCooldown = 0;
+  private rightSlingCooldown = 0;
   private lastTime = 0;
   private accumulator = 0;
   private leftAngularVelocity = 0;
@@ -208,6 +210,8 @@ export class PinballGame {
   private update(dt: number) {
     this.leftHitCooldown = Math.max(0, this.leftHitCooldown - dt);
     this.rightHitCooldown = Math.max(0, this.rightHitCooldown - dt);
+    this.leftSlingCooldown = Math.max(0,this.leftSlingCooldown-dt);
+    this.rightSlingCooldown = Math.max(0,this.rightSlingCooldown-dt);
     this.rampCooldown = Math.max(0, this.rampCooldown - dt);
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
@@ -273,11 +277,9 @@ export class PinballGame {
     this.collideFlipper(146,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
     this.collideFlipper(274,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
 
-    // Slingshots at the lower side lanes.
-    if (this.ball.y > 500 && this.ball.y < 610) {
-      if (this.ball.x < 88 && this.velocity.x < 0) { this.velocity.x = Math.abs(this.velocity.x) * 1.12; this.addScore(35); }
-      if (this.ball.x > 332 && this.velocity.x > 0) { this.velocity.x = -Math.abs(this.velocity.x) * 1.12; this.addScore(35); }
-    }
+    // Triangular rubber slingshots use segment collision, not a proximity score trigger.
+    this.collideSling(68,520,126,585,'left');
+    this.collideSling(352,520,294,585,'right');
 
     // Right orbit ramp: a successful lane entry loops the ball back into the upper court.
     if (this.rampCooldown <= 0 && this.ball.x > 345 && this.ball.y > 330 && this.ball.y < 505 && this.velocity.y < 180) {
@@ -315,6 +317,29 @@ export class PinballGame {
 
     if (this.ball.y > 690) this.loseBall();
     this.updateHud();
+  }
+
+  private collideSling(x1:number,y1:number,x2:number,y2:number,side:'left'|'right') {
+    const dx=x2-x1,dy=y2-y1,lenSq=dx*dx+dy*dy;
+    const t=Math.max(0,Math.min(1,((this.ball.x-x1)*dx+(this.ball.y-y1)*dy)/lenSq));
+    const px=x1+t*dx,py=y1+t*dy,ox=this.ball.x-px,oy=this.ball.y-py;
+    const dist=Math.hypot(ox,oy),radius=12;
+    const cooldown=side==='left'?this.leftSlingCooldown:this.rightSlingCooldown;
+    if(dist>=radius||dist===0||cooldown>0)return;
+    let nx=ox/dist,ny=oy/dist;
+    // Orient the normal toward the playfield so the rubber cannot pull the ball outward.
+    if(side==='left'&&nx<0){nx=-nx;ny=-ny;}
+    if(side==='right'&&nx>0){nx=-nx;ny=-ny;}
+    this.ball.x=px+nx*radius;this.ball.y=py+ny*radius;
+    const approach=this.velocity.x*nx+this.velocity.y*ny;
+    if(approach>=0)return;
+    const kick=-(1+1.12)*approach;
+    this.velocity.x+=kick*nx;this.velocity.y+=kick*ny;
+    this.velocity.x*=1.04;this.velocity.y*=1.04;
+    if(side==='left')this.leftSlingCooldown=.22;else this.rightSlingCooldown=.22;
+    this.addScore(180);this.power=Math.min(100,this.power+5);
+    this.burst(px,py,this.accent(),13);this.tone(390,.08,'square',.03);
+    this.toast('SLINGSHOT!');
   }
 
   private collideFlipper(
@@ -518,10 +543,22 @@ export class PinballGame {
       c.restore();
     }
 
-    // Target gates and flipper lanes.
+    // Slingshot rubber assemblies and triangular kick plates.
+    for(const side of ['left','right'] as const){
+      const points=side==='left'?[[54,505],[112,505],[132,590],[54,548]]:[[366,505],[308,505],[288,590],[366,548]];
+      c.save();c.shadowColor=this.accent();c.shadowBlur=14;
+      c.fillStyle='#111c34';c.strokeStyle='#91b5cc';c.lineWidth=2;
+      c.beginPath();c.moveTo(points[0][0],points[0][1]);c.lineTo(points[1][0],points[1][1]);c.lineTo(points[2][0],points[2][1]);c.lineTo(points[3][0],points[3][1]);c.closePath();c.fill();c.stroke();
+      c.strokeStyle=this.accent();c.lineWidth=7;c.lineCap='round';
+      c.beginPath();c.moveTo(points[0][0]+8,points[0][1]+8);c.lineTo(points[2][0]-5,points[2][1]-8);c.stroke();
+      c.shadowBlur=0;c.fillStyle='#dff7ff';
+      for(const p of [points[0],points[1],points[2]]){c.beginPath();c.arc(p[0],p[1],2.5,0,Math.PI*2);c.fill();}
+      c.restore();
+    }
+    // Inlane guides leading to the flipper bats.
     c.save();c.lineWidth=8;c.lineCap='round';c.strokeStyle='rgba(255,255,255,.1)';
     c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();
-    c.strokeStyle=this.accent();c.lineWidth=3;c.shadowBlur=12;c.shadowColor=this.accent();
+    c.strokeStyle=this.accent();c.lineWidth=2.5;c.shadowBlur=12;c.shadowColor=this.accent();
     c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();c.restore();
     this.drawFlipper(146,620,this.leftAnim,'left');
     this.drawFlipper(274,620,this.rightAnim,'right');
