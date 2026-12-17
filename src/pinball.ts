@@ -67,6 +67,8 @@ export class PinballGame {
   private rightAngularVelocity = 0;
   private plungerHeld = false;
   private plungerCharge = 0;
+  private guidedLaunch = false;
+  private guidedLaunchSpeed = 0;
   private particles: Particle[] = [];
   private trail: Vec[] = [];
   private toastTimer = 0;
@@ -180,7 +182,9 @@ export class PinballGame {
     this.left=false;this.right=false;this.leftAnim=0;this.rightAnim=0;
     this.accumulator=0;this.trail=[];this.particles=[];
     this.plungerHeld = false;
-    this.ball = {x:367,y:602};
+    this.ball = {x:365,y:604};
+    this.guidedLaunch=false;
+    this.guidedLaunchSpeed=0;
     this.velocity = {x:0,y:0};
     this.plungerCharge = 0;
     this.updateHud();
@@ -214,13 +218,13 @@ export class PinballGame {
 
   launch() {
     if (this.active || !this.running) return;
-    this.active = true;
-    this.ball = { x: 367, y: 602 };
     const charge = Math.max(0,Math.min(1,this.plungerCharge));
-    const speed = 520 + charge * 480;
-    const angle = -Math.PI * (0.49 + Math.random() * 0.035);
-    this.velocity = { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
-    this.plungerCharge = 0;
+    this.active = true;
+    this.ball = {x:365,y:604};
+    this.guidedLaunch=true;
+    this.guidedLaunchSpeed=520+charge*240;
+    this.velocity={x:0,y:0};
+    this.plungerCharge=0;
     this.trail = [];
     this.burst(this.ball.x, this.ball.y, this.accent(), 18);
     this.tone(520 + charge*180,.16,'triangle',.045);
@@ -294,6 +298,24 @@ export class PinballGame {
     this.rampCooldown = Math.max(0, this.rampCooldown - dt);
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
+    if(this.guidedLaunch){
+      this.ball.x=365;
+      this.ball.y-=this.guidedLaunchSpeed*dt;
+      this.ballAngle+=dt*7;
+      this.trail.push({x:this.ball.x,y:this.ball.y});
+      if(this.trail.length>10)this.trail.shift();
+      if(this.ball.y<=142){
+        this.ball.y=142;
+        this.guidedLaunch=false;
+        this.velocity.x=-210;
+        this.velocity.y=-Math.max(300,this.guidedLaunchSpeed*.55);
+        this.burst(this.ball.x,this.ball.y,this.colors.gold,16);
+        this.tone(760,.12,'triangle',.04);
+        this.toast('BALL IN PLAY!');
+      }
+      this.updateHud();
+      return;
+    }
     if(this.rampRide>0){
       this.rampRide=Math.max(0,this.rampRide-dt);
       const t=Math.max(0,Math.min(1,1-this.rampRide/.62));
@@ -325,7 +347,7 @@ export class PinballGame {
     this.rightAngularVelocity = (0.42 * (this.rightAnim - previousRight)) / dt;
 
     this.netShake=Math.max(0,this.netShake-dt*2.8);
-    this.velocity.y += 790 * dt;
+    this.velocity.y += 690 * dt;
     this.ball.x += this.velocity.x * dt;
     // Smoothly crossfade authored character poses instead of popping between sprites.
     let nextPose:'idle'|'run'|'receive'|'jump'='idle';
@@ -902,6 +924,8 @@ export class PinballGame {
     c.strokeStyle='rgba(143,197,225,.42)';c.lineWidth=2;c.strokeRect(170,645,80,30);
     c.fillStyle='rgba(143,197,225,.35)';c.font='700 7px sans-serif';c.textAlign='center';c.fillText('DRAIN',210,663);
 
+    this.drawShooterLane();
+
     // Speed-responsive volleyball trail: a soft outer glow and a narrow luminous core.
     if(this.active){
       const speed=Math.hypot(this.velocity.x,this.velocity.y);
@@ -939,20 +963,43 @@ export class PinballGame {
     c.fillStyle=vignette;c.fillRect(0,0,this.width,this.height);
   }
 
+  private drawShooterLane() {
+    const c=this.ctx;
+    c.save();
+    const drawRail=(x:number)=>{
+      const metal=c.createLinearGradient(x-4,0,x+4,0);
+      metal.addColorStop(0,'#071329');metal.addColorStop(.24,'#55758f');
+      metal.addColorStop(.48,'#f1ffff');metal.addColorStop(.7,'#52738c');metal.addColorStop(1,'#071329');
+      c.strokeStyle=metal;c.lineWidth=5;c.beginPath();c.moveTo(x,124);c.lineTo(x,650);c.stroke();
+      c.strokeStyle='rgba(225,251,255,.72)';c.lineWidth=1;c.beginPath();c.moveTo(x-1,128);c.lineTo(x-1,646);c.stroke();
+    };
+    c.shadowColor='#5ae9f5';c.shadowBlur=8;
+    drawRail(345);drawRail(385);
+    c.shadowBlur=0;
+    c.fillStyle='rgba(4,13,31,.82)';c.strokeStyle='#7edce9';c.lineWidth=1.5;
+    c.beginPath();c.roundRect(349,616,32,38,5);c.fill();c.stroke();
+    c.fillStyle='rgba(90,233,245,.13)';c.fillRect(351,620,28,25);
+    c.restore();
+  }
+
   private drawPlunger() {
     const c=this.ctx;
     const charge=this.plungerCharge;
     c.save();
-    c.translate(378,620);
-    c.strokeStyle='rgba(220,244,255,.55)';c.lineWidth=3;
-    c.beginPath();c.moveTo(0,34);c.lineTo(0,8+charge*17);c.stroke();
-    c.strokeStyle='#d7faff';c.lineWidth=2;
+    c.translate(365,638);
+    c.shadowColor='#5ae9f5';c.shadowBlur=9;
+    c.fillStyle='#0c1930';c.strokeStyle='#d7faff';c.lineWidth=1.5;
+    c.beginPath();c.roundRect(-12,5,24,28,5);c.fill();c.stroke();
+    c.shadowBlur=0;
+    c.strokeStyle='#b9eefa';c.lineWidth=3;
+    c.beginPath();c.moveTo(0,30);c.lineTo(0,3+charge*12);c.stroke();
+    const top=3+charge*12;
+    c.strokeStyle='#e7fcff';c.lineWidth=2;
     c.beginPath();
-    const top=8+charge*17;
-    for(let i=0;i<8;i++){const y=top+i*2.2;c.lineTo(i%2===0?-5:5,y);}
+    for(let i=0;i<8;i++){const y=top+i*2.1;if(i===0)c.moveTo(-5,y);else c.lineTo(i%2===0?-5:5,y);}
     c.stroke();
-    c.shadowColor='#69eaff';c.shadowBlur=10;c.fillStyle='#b8f7ff';
-    c.fillRect(-7,top-5,14,7);
+    c.fillStyle='#d9fbff';c.shadowColor='#69eaff';c.shadowBlur=12;
+    c.fillRect(-9,top-5,18,7);
     c.restore();
   }
 
