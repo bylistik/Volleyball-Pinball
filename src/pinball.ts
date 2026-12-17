@@ -4,7 +4,7 @@ type Character = 'lera' | 'nika';
 const storedNumber=(key:string,fallback:number)=>{const value=Number(readStored(key,String(fallback)));return Number.isFinite(value)?value:fallback;};
 type Vec = { x: number; y: number };
 type Bumper = { x: number; y: number; r: number; label: string; type: 'attack'|'save'|'combo'; pulse: number; lock: number };
-type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string;ring?:boolean};
+type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string;ring?:boolean;streak?:boolean};
 type StandupTarget = {x:number;y:number;label:string;down:number;cooldown:number};
 
 export class PinballGame {
@@ -686,7 +686,7 @@ export class PinballGame {
     const particleCount=this.reducedMotion?Math.max(3,Math.round(count*.28)):count;
     for(let i=0;i<particleCount;i++){
       const a=Math.random()*Math.PI*2,speed=65+Math.random()*240;
-      this.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.35+Math.random()*.55,max:.9,size:1.5+Math.random()*3.5,color});
+      this.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.35+Math.random()*.55,max:.9,size:1.5+Math.random()*3.5,color,streak:!this.reducedMotion&&i%3===0});
     }
     // Expanding impact halo makes hard hits readable without changing collision physics.
     if(!this.reducedMotion){
