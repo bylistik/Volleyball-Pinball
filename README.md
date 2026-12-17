@@ -20,7 +20,10 @@ A mobile-first anime volleyball pinball arcade game starring Lera (#11) and Nika
 - Side rails, reactive volleyball net, orbit route, drain and three-ball match loop.
 - Rally multiplier, target-bank bonus, special meter and character abilities.
 - Nika's one-use clutch rescue per ball, rechargeable by her special.
-- Personal-best score and sound preference saved locally.
+- Personal-best score, sound preference and career unlock progress saved locally.
+- Five-stage career mode with score targets, stand-up target-bank objectives and persistent stage unlocks.
+- Illustrated Lera #11 and Nika #14 portraits integrated into player selection and the animated backglass.
+- Installable progressive web app shell with app icon, portrait orientation and an offline cache for the core game shell.
 - Procedural impact particles, rolling volleyball rotation, ball trail and synthesized arcade effects.
 - Responsive touch and keyboard controls.
 - Pause/resume without resetting the current ball or score.
@@ -36,6 +39,10 @@ A mobile-first anime volleyball pinball arcade game starring Lera (#11) and Nika
 | Pause / resume | PAUSE MATCH | — |
 
 Start a match first. After the start screen closes, hold SERVE/Space to pull the spring plunger; release it to launch. Each subsequent ball uses the same launcher.
+
+## Install on mobile
+
+Open the published game in a supported mobile browser and use the browser's Add to Home Screen / Install option. The app manifest requests a portrait standalone layout. The service worker caches the core shell and game art; the first visit still requires an internet connection to load the initial build.
 
 ## Run locally
 
