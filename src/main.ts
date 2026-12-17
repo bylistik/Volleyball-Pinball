@@ -250,6 +250,17 @@ const bindFlipper = (id: string, side: 'left'|'right') => {
 bindFlipper('#left-flipper', 'left');
 bindFlipper('#right-flipper', 'right');
 
+// Never leave a flipper or plunger held if iOS interrupts the page or app focus.
+const releaseAllControls=()=>{
+  game.setFlipper('left',false);
+  game.setFlipper('right',false);
+  game.setPlunger(false);
+};
+window.addEventListener('blur',releaseAllControls);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)releaseAllControls();
+});
+
 const soundButton=document.querySelector<HTMLButtonElement>('#sound-toggle')!;
 const initiallyMuted=readStored('vp-sound','on')==='off';
 soundButton.classList.toggle('muted',initiallyMuted);
