@@ -86,10 +86,10 @@ export class PinballGame {
     if (!context) throw new Error('Canvas 2D is not supported');
     this.ctx = context;
     this.arenaImage.onload = () => { this.arenaReady = true; this.draw(); };
-    this.arenaImage.src = '/arena-bg.svg';
-    this.volleyballImage.src = '/volleyball.svg';
-    this.leraImage.onload=()=>this.draw();this.leraImage.src='/lera-portrait.svg';
-    this.nikaImage.onload=()=>this.draw();this.nikaImage.src='/nika-portrait.svg';
+    this.arenaImage.src = './arena-bg.svg';
+    this.volleyballImage.src = './volleyball.svg';
+    this.leraImage.onload=()=>this.draw();this.leraImage.src='./lera-portrait.svg';
+    this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./nika-portrait.svg';
     this.resize();
     window.addEventListener('resize', this.resize);
     this.updateHud();
