@@ -209,7 +209,7 @@ const startButton=document.querySelector<HTMLButtonElement>('#start-game')!;
 const pauseButton=document.querySelector<HTMLButtonElement>('#pause-game')!;
 document.querySelector('#start-game')!.addEventListener('click', () => {
   overlay.classList.add('hidden');
-  if(paused){game.togglePause();paused=false;pauseButton.textContent='Ⅱ  PAUSE MATCH';overlayTitle.innerHTML='FIRST <em>SERVE.</em>';overlayCopy.textContent='Hold SERVE to pull back the spring plunger, release to launch, then use LEFT and RIGHT flippers.';startButton.textContent='START MATCH →';}
+  if(paused){game.togglePause();paused=false;pauseButton.textContent='Ⅱ  PAUSE MATCH';overlayTitle.innerHTML='FIRST <em>SERVE.</em>';overlayCopy.textContent='Hold SERVE to launch. Touch the left half of the playfield for the left flipper and the right half for the right flipper.';startButton.textContent='START MATCH →';}
   else {
     overlayTitle.innerHTML='FIRST <em>SERVE.</em>';
     overlayCopy.textContent='Hold SERVE to pull back the spring plunger, release to launch, then use LEFT and RIGHT flippers.';
@@ -257,6 +257,30 @@ const bindFlipper = (id: string, side: 'left'|'right') => {
 };
 bindFlipper('#left-flipper', 'left');
 bindFlipper('#right-flipper', 'right');
+
+// Direct touch controls on the playfield: left half = left flipper,
+// right half = right flipper. Pointer IDs allow both flippers to be held
+// simultaneously and ensure a finger leaving the canvas releases cleanly.
+const playfield = document.querySelector<HTMLCanvasElement>('#game')!;
+const screenTouches = new Map<number, 'left'|'right'>();
+const releaseScreenTouch = (pointerId:number) => {
+  const side=screenTouches.get(pointerId);
+  if(!side)return;
+  screenTouches.delete(pointerId);
+  game.setFlipper(side,[...screenTouches.values()].includes(side));
+};
+playfield.addEventListener('pointerdown', event => {
+  if(event.pointerType==='mouse' && event.button!==0)return;
+  event.preventDefault();
+  const rect=playfield.getBoundingClientRect();
+  const side: 'left'|'right'=event.clientX<rect.left+rect.width/2?'left':'right';
+  screenTouches.set(event.pointerId,side);
+  try{playfield.setPointerCapture(event.pointerId);}catch{/* Pointer may already be cancelled. */}
+  game.setFlipper(side,true);
+});
+playfield.addEventListener('pointerup', event => releaseScreenTouch(event.pointerId));
+playfield.addEventListener('pointercancel', event => releaseScreenTouch(event.pointerId));
+playfield.addEventListener('lostpointercapture', event => releaseScreenTouch(event.pointerId));
 
 // Never leave a flipper or plunger held if iOS interrupts the page or app focus.
 const releaseAllControls=()=>{
