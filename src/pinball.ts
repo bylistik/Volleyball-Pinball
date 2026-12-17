@@ -463,6 +463,7 @@ export class PinballGame {
     this.balls--;
     this.rally=1;
     this.targets=0;
+    this.bankProgress=0;
     if(this.balls<=0) {
       this.running=false;
       this.balls=3;
