@@ -74,6 +74,7 @@ root.innerHTML = `
             <button class="flipper-key right-key" id="right-flipper">RIGHT <span>▶</span></button>
           </div>
           <button class="special-button" id="special" disabled><span id="special-state">SPIKE</span> <b>USE SPECIAL</b> <kbd>E</kbd></button>
+          <button class="pause-button" id="pause-game" type="button" disabled>Ⅱ &nbsp; PAUSE MATCH</button>
         </div>
         <div class="machine-side side-right"><span>COMBO</span><i>✧</i><span>BOOST</span></div>
       </div>
@@ -101,9 +102,30 @@ cards.forEach(card => card.addEventListener('click', () => {
   game.setCharacter(selected);
   document.querySelector('#power-name')!.textContent = selected === 'lera' ? 'SPIKE DRIVE' : 'LIBERO SAVE';
 }));
+let paused=false;
+const overlay=document.querySelector<HTMLDivElement>('#game-overlay')!;
+const overlayTitle=overlay.querySelector('h3')!;
+const overlayCopy=overlay.querySelector('p')!;
+const startButton=document.querySelector<HTMLButtonElement>('#start-game')!;
+const pauseButton=document.querySelector<HTMLButtonElement>('#pause-game')!;
 document.querySelector('#start-game')!.addEventListener('click', () => {
-  document.querySelector('#game-overlay')!.classList.add('hidden');
-  game.start();
+  overlay.classList.add('hidden');
+  if(paused){game.togglePause();paused=false;pauseButton.textContent='Ⅱ  PAUSE MATCH';}
+  else {game.start();pauseButton.disabled=false;}
+});
+pauseButton.addEventListener('click',()=>{
+  if(pauseButton.disabled)return;
+  paused=game.togglePause();
+  if(paused){
+    overlayTitle.innerHTML='MATCH <em>PAUSED.</em>';
+    overlayCopy.textContent='Your table is waiting. Resume when you are ready.';
+    startButton.textContent='RESUME MATCH →';
+    overlay.classList.remove('hidden');
+    pauseButton.textContent='▶  RESUME';
+  }else{
+    overlay.classList.add('hidden');
+    pauseButton.textContent='Ⅱ  PAUSE MATCH';
+  }
 });
 const serveButton=document.querySelector<HTMLButtonElement>('#serve')!;
 serveButton.addEventListener('pointerdown',event=>{
