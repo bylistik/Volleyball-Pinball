@@ -2,6 +2,7 @@ import { readStored, writeStored } from './storage.mjs';
 import { closestPointOnSegment, clampVectorMagnitude } from './physics-core.mjs';
 type Character = 'lera' | 'nika';
 const storedNumber=(key:string,fallback:number)=>{const value=Number(readStored(key,String(fallback)));return Number.isFinite(value)?value:fallback;};
+const reactSafeGlow=(who:Character,lera:number,nika:number)=>who==='lera'?8+lera*12:8+nika*12;
 type Vec = { x: number; y: number };
 type Bumper = { x: number; y: number; r: number; label: string; type: 'attack'|'save'|'combo'; pulse: number; lock: number };
 type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string;ring?:boolean;streak?:boolean;ray?:boolean};
@@ -478,6 +479,7 @@ export class PinballGame {
         this.specialFlash=Math.max(this.specialFlash,this.reducedMotion?.06:.14);this.specialFlashColor=this.colors.gold;
         this.signatureBurst(target.x,target.y,this.colors.gold,.68);
         this.addScore(650*this.rally);this.power=Math.min(100,this.power+12);
+        this.leraReact=1;
         this.rally=Math.min(9,this.rally+.22);this.bankProgress++;
         this.burst(target.x,target.y,this.colors.gold,18);this.tone(820,.12,'triangle',.04);
         this.toast(target.label+' TARGET!');
@@ -861,10 +863,26 @@ export class PinballGame {
       const px=x+w/2;
       const baseY=y+h;
       const plinth=this.pinballAssets.plinth;
+      // Dedicated stage light and engraved role plate make each half read as a separate court zone.
+      c.save();
+      const stage=c.createRadialGradient(px,baseY-48,5,px,baseY-48,74);
+      stage.addColorStop(0,who==='lera'?'rgba(255,66,181,.18)':'rgba(67,223,255,.18)');
+      stage.addColorStop(.52,who==='lera'?'rgba(255,66,181,.07)':'rgba(67,223,255,.07)');
+      stage.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=stage;c.fillRect(x-48,baseY-126,174,150);
+      c.restore();
       if(plinth.complete&&plinth.naturalWidth>0){
         c.save();c.globalAlpha=opacity;c.shadowColor=tint;c.shadowBlur=chosen?13:6;
         c.drawImage(plinth,x-12,baseY-17,102,34);c.restore();
       }
+      c.save();
+      const plate=c.createLinearGradient(x,baseY-138,x+78,baseY-138);
+      plate.addColorStop(0,'#061329');plate.addColorStop(.5,'#183554');plate.addColorStop(1,'#061329');
+      c.fillStyle=plate;c.strokeStyle=tint;c.lineWidth=.8;c.shadowColor=tint;c.shadowBlur=reactSafeGlow(who,this.leraReact,this.nikaReact);
+      c.beginPath();c.roundRect(x+1,baseY-140,76,13,3);c.fill();c.stroke();
+      c.shadowBlur=0;c.fillStyle='#eafaff';c.font='800 6px sans-serif';c.textAlign='center';
+      c.fillText(who==='lera'?'LERA  /  ATTACK':'NIKA  /  LIBERO',px,baseY-131);
+      c.restore();
       if(this.poseBlend<1&&activePose!==previousPose){
         drawAthlete(poses[previousPose],x,y,w,h,opacity*(1-this.poseBlend));
       }
