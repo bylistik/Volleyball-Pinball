@@ -54,7 +54,7 @@ root.innerHTML = `
               <div class="overlay-panel">
                 <span class="eyebrow">READY TO PLAY?</span>
                 <h3>FIRST <em>SERVE.</em></h3>
-                <p>Hit the attack targets, ride the orbit ramp and build your rally.</p>
+                <p>Hold SERVE to pull back the spring plunger, release to launch, then use LEFT and RIGHT flippers.</p>
                 <button class="primary-button" id="start-game">START MATCH <span>→</span></button>
               </div>
             </div>
@@ -65,7 +65,7 @@ root.innerHTML = `
           </div>
           <div class="machine-controls">
             <button class="flipper-key left-key" id="left-flipper"><span>◀</span> LEFT</button>
-            <button class="serve-key" id="serve">SERVE <span>↗</span></button>
+            <button class="serve-key" id="serve">HOLD TO LAUNCH <span>↗</span></button>
             <button class="flipper-key right-key" id="right-flipper">RIGHT <span>▶</span></button>
           </div>
           <button class="special-button" id="special" disabled><span id="special-state">SPIKE</span> <b>USE SPECIAL</b> <kbd>E</kbd></button>
