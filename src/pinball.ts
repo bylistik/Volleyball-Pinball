@@ -4,7 +4,7 @@ type Character = 'lera' | 'nika';
 const storedNumber=(key:string,fallback:number)=>{const value=Number(readStored(key,String(fallback)));return Number.isFinite(value)?value:fallback;};
 type Vec = { x: number; y: number };
 type Bumper = { x: number; y: number; r: number; label: string; type: 'attack'|'save'|'combo'; pulse: number; lock: number };
-type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string};
+type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string;ring?:boolean};
 type StandupTarget = {x:number;y:number;label:string;down:number;cooldown:number};
 
 export class PinballGame {
@@ -441,7 +441,8 @@ export class PinballGame {
     this.velocity.x=limited.x;this.velocity.y=limited.y;
 
     for (const p of this.particles) {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt; p.life -= dt; if(this.reducedMotion)p.life-=dt*.7;
+      if(p.ring){p.size+=dt*175;}else{p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt;}
+      p.life -= dt; if(this.reducedMotion)p.life-=dt*.7;
     }
     this.particles = this.particles.filter(p => p.life > 0);
     this.trail.push({x:this.ball.x,y:this.ball.y});
@@ -622,6 +623,11 @@ export class PinballGame {
     for(let i=0;i<particleCount;i++){
       const a=Math.random()*Math.PI*2,speed=65+Math.random()*240;
       this.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.35+Math.random()*.55,max:.9,size:1.5+Math.random()*3.5,color});
+    }
+    // Expanding impact halo makes hard hits readable without changing collision physics.
+    if(!this.reducedMotion){
+      this.particles.push({x,y,vx:0,vy:0,life:.34,max:.34,size:7,color,ring:true});
+      this.particles.push({x,y,vx:0,vy:0,life:.22,max:.22,size:3,color:'#ffffff',ring:true});
     }
   }
 
@@ -893,8 +899,10 @@ export class PinballGame {
     }else { this.drawBall(367,602); if(this.running) this.drawPlunger(); }
 
     for(const p of this.particles){
-      c.save();c.globalAlpha=Math.max(0,p.life/p.max);c.fillStyle=p.color;c.shadowBlur=9;c.shadowColor=p.color;
-      c.beginPath();c.arc(p.x,p.y,p.size,0,Math.PI*2);c.fill();c.restore();
+      c.save();c.globalAlpha=Math.max(0,p.life/p.max);c.shadowBlur=p.ring?15:9;c.shadowColor=p.color;c.strokeStyle=p.color;c.fillStyle=p.color;
+      if(p.ring){c.lineWidth=p.color==='#ffffff'?1.5:2.4;c.beginPath();c.arc(p.x,p.y,p.size,0,Math.PI*2);c.stroke();}
+      else{c.beginPath();c.arc(p.x,p.y,p.size,0,Math.PI*2);c.fill();}
+      c.restore();
     }
 
     // Character-tinted arena light.
