@@ -818,19 +818,34 @@ export class PinballGame {
     for(const side of ['left','right'] as const){
       const points=side==='left'?[[54,505],[112,505],[132,590],[54,548]]:[[366,505],[308,505],[288,590],[366,548]];
       c.save();c.shadowColor=this.accent();c.shadowBlur=14;
-      c.fillStyle='#111c34';c.strokeStyle='#91b5cc';c.lineWidth=2;
+      const plate=c.createLinearGradient(0,500,0,592);
+      plate.addColorStop(0,'#506a83');plate.addColorStop(.18,'#1c2d46');plate.addColorStop(.72,'#0b1428');plate.addColorStop(1,'#344e68');
+      c.fillStyle=plate;c.strokeStyle='#c2dce9';c.lineWidth=2;
       c.beginPath();c.moveTo(points[0][0],points[0][1]);c.lineTo(points[1][0],points[1][1]);c.lineTo(points[2][0],points[2][1]);c.lineTo(points[3][0],points[3][1]);c.closePath();c.fill();c.stroke();
-      c.strokeStyle=this.accent();c.lineWidth=7;c.lineCap='round';
+      c.shadowBlur=0;c.strokeStyle='rgba(225,246,255,.3)';c.lineWidth=1;
+      c.beginPath();c.moveTo(points[0][0]+7,points[0][1]+18);c.lineTo(points[2][0]-12,points[2][1]-18);c.stroke();
+      // Replaceable rubber cushion with a layered luminous core and molded ribs.
+      c.strokeStyle='#07101d';c.lineWidth=13;c.lineCap='round';
       c.beginPath();c.moveTo(points[0][0]+8,points[0][1]+8);c.lineTo(points[2][0]-5,points[2][1]-8);c.stroke();
-      c.shadowBlur=0;c.fillStyle='#dff7ff';
-      for(const p of [points[0],points[1],points[2]]){c.beginPath();c.arc(p[0],p[1],2.5,0,Math.PI*2);c.fill();}
+      c.strokeStyle=this.accent();c.lineWidth=8;c.shadowBlur=11;c.shadowColor=this.accent();
+      c.beginPath();c.moveTo(points[0][0]+8,points[0][1]+8);c.lineTo(points[2][0]-5,points[2][1]-8);c.stroke();
+      c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.3;c.shadowBlur=0;
+      c.beginPath();c.moveTo(points[0][0]+10,points[0][1]+8);c.lineTo(points[2][0]-7,points[2][1]-8);c.stroke();
+      c.fillStyle='#dff7ff';c.strokeStyle='#425b72';c.lineWidth=1;
+      for(const p of [points[0],points[1],points[2],points[3]]){c.beginPath();c.arc(p[0],p[1],3.2,0,Math.PI*2);c.fill();c.stroke();}
       c.restore();
     }
-    // Inlane guides leading to the flipper bats.
-    c.save();c.lineWidth=8;c.lineCap='round';c.strokeStyle='rgba(255,255,255,.1)';
+    // Machined inlane guide rails with polished inner lips and mounting studs.
+    c.save();c.lineCap='round';
+    c.strokeStyle='rgba(2,8,19,.9)';c.lineWidth=11;
     c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();
-    c.strokeStyle=this.accent();c.lineWidth=2.5;c.shadowBlur=12;c.shadowColor=this.accent();
-    c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();c.restore();
+    c.strokeStyle='#8fa9bb';c.lineWidth=6;
+    c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();
+    c.strokeStyle='#e5f7ff';c.lineWidth=1.5;c.shadowBlur=7;c.shadowColor='#9ceeff';
+    c.beginPath();c.moveTo(75,520);c.lineTo(143,614);c.moveTo(345,520);c.lineTo(277,614);c.stroke();
+    c.shadowBlur=0;c.fillStyle='#d7eaf4';
+    for(const [x,y] of [[78,520],[146,614],[342,520],[274,614]]){c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();}
+    c.restore();
     this.drawFlipper(146,620,this.leftAnim,'left');
     this.drawFlipper(274,620,this.rightAnim,'right');
 
