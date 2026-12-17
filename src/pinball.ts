@@ -101,7 +101,10 @@ export class PinballGame {
     if (!context) throw new Error('Canvas 2D is not supported');
     this.ctx = context;
     this.arenaImage.onload = () => { this.arenaReady = true; this.draw(); };
+    this.arenaImage.onerror = () => { this.arenaReady = false; this.draw(); };
     this.arenaImage.src = './arena-bg.svg';
+    this.volleyballImage.onload = () => this.draw();
+    this.volleyballImage.onerror = () => this.draw(); 
     this.volleyballImage.src = './volleyball.svg';
     const assetRoot='./assets/pinball/';
     this.pinballAssets.attack.src=assetRoot+'bumper-attack.svg';this.pinballAssets.save.src=assetRoot+'bumper-save.svg';this.pinballAssets.combo.src=assetRoot+'bumper-combo.svg';
@@ -721,9 +724,30 @@ export class PinballGame {
     if (this.arenaReady) {
       c.drawImage(this.arenaImage, 0, 0, this.width, this.height);
     } else {
+      // Self-contained court fallback: the table remains recognizable if an SVG
+      // fails to load (for example after an interrupted mobile cache update).
       const bg=c.createLinearGradient(0,0,0,this.height);
-      bg.addColorStop(0,'#101a37');bg.addColorStop(.55,'#0b1530');bg.addColorStop(1,'#101328');
+      bg.addColorStop(0,'#07152e');bg.addColorStop(.38,'#17345a');bg.addColorStop(1,'#03091a');
       c.fillStyle=bg;c.fillRect(0,0,this.width,this.height);
+      c.fillStyle='#071329';c.fillRect(0,0,420,78);
+      c.strokeStyle='#69e9f4';c.lineWidth=3;c.strokeRect(12,82,396,620);
+      c.fillStyle='#b97850';c.fillRect(34,101,352,548);
+      const wood=c.createLinearGradient(34,101,386,649);
+      wood.addColorStop(0,'#8e513e');wood.addColorStop(.5,'#e6aa70');wood.addColorStop(1,'#78423e');
+      c.fillStyle=wood;c.fillRect(42,108,336,536);
+      c.strokeStyle='rgba(255,239,210,.48)';c.lineWidth=2;c.strokeRect(52,118,316,516);
+      c.strokeStyle='rgba(255,245,220,.3)';c.lineWidth=1;
+      for(let y=145;y<625;y+=38){c.beginPath();c.moveTo(48,y);c.lineTo(372,y);c.stroke();}
+      c.fillStyle='#0a1934';c.fillRect(58,250,304,70);
+      c.strokeStyle='#a5f7ff';c.lineWidth=3;
+      for(let x=64;x<=356;x+=16){c.beginPath();c.moveTo(x,258);c.lineTo(x,314);c.stroke();}
+      for(let y=260;y<=314;y+=12){c.beginPath();c.moveTo(60,y);c.lineTo(360,y);c.stroke();}
+      c.strokeStyle='#ffdc9a';c.lineWidth=2;c.strokeRect(72,130,276,90);
+      c.fillStyle='rgba(7,17,39,.7)';c.fillRect(84,140,252,68);
+      c.fillStyle='#f7fbff';c.font='900 14px sans-serif';c.textAlign='center';c.fillText('VOLLEYBALL PINBALL',210,169);
+      c.fillStyle='#6feaf2';c.font='700 8px sans-serif';c.fillText('ARENA 01',210,188);
+      c.strokeStyle='#9ceff7';c.lineWidth=4;
+      c.beginPath();c.moveTo(44,110);c.lineTo(44,610);c.moveTo(376,110);c.lineTo(376,610);c.stroke();
     }
     // Slow arena light sweeps add depth while keeping the authored court artwork intact.
     if(!this.reducedMotion){
@@ -1013,6 +1037,19 @@ export class PinballGame {
       c.strokeStyle='rgba(255,255,255,.62)';c.lineWidth=.75;
       c.beginPath();c.arc(0,0,19,-2.5,-1.15);c.stroke();
       c.restore();
+    } else {
+      // Always render a complete volleyball even when its external image is unavailable.
+      const shell=c.createRadialGradient(-7,-9,2,0,0,23);
+      shell.addColorStop(0,'#ffffff');shell.addColorStop(.68,'#f1f5f7');shell.addColorStop(1,'#78899b');
+      c.fillStyle=shell;c.strokeStyle='#263c58';c.lineWidth=1.5;
+      c.beginPath();c.arc(0,0,20,0,Math.PI*2);c.fill();c.stroke();
+      c.save();c.beginPath();c.arc(0,0,19,0,Math.PI*2);c.clip();
+      c.strokeStyle='#1d4268';c.lineWidth=3;
+      c.beginPath();c.moveTo(-22,-9);c.bezierCurveTo(-7,-24,8,-14,22,-1);c.stroke();
+      c.beginPath();c.moveTo(-22,8);c.bezierCurveTo(-5,-3,7,9,22,17);c.stroke();
+      c.beginPath();c.moveTo(-5,-22);c.bezierCurveTo(10,-6,-10,8,4,22);c.stroke();
+      c.restore();
+      c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(-7,-9,5,0,Math.PI*2);c.fill();
     }
     c.restore();
   }
