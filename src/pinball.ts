@@ -13,7 +13,7 @@ export class PinballGame {
   private volleyballImage = new Image();
   private leraImage = new Image();
   private nikaImage = new Image();
-  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter'|'net'|'orbit'|'sling'|'inlane'|'plunger'|'apron'|'sideRails'|'court'|'targetBank'|'plinth',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image(),net:new Image(),orbit:new Image(),sling:new Image(),inlane:new Image(),plunger:new Image(),apron:new Image(),sideRails:new Image(),court:new Image(),targetBank:new Image(),plinth:new Image()};
+  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter'|'net'|'orbit'|'sling'|'inlane'|'plunger'|'apron'|'sideRails'|'court'|'targetBank'|'plinth'|'hud',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image(),net:new Image(),orbit:new Image(),sling:new Image(),inlane:new Image(),plunger:new Image(),apron:new Image(),sideRails:new Image(),court:new Image(),targetBank:new Image(),plinth:new Image(),hud:new Image()};
   private poseCurrent: 'idle'|'run'|'receive'|'jump' = 'idle';
   private posePrevious: 'idle'|'run'|'receive'|'jump' = 'idle';
   private poseBlend = 1;
@@ -103,7 +103,7 @@ export class PinballGame {
     this.volleyballImage.src = './volleyball.svg';
     const assetRoot='./assets/pinball/';
     this.pinballAssets.attack.src=assetRoot+'bumper-attack.svg';this.pinballAssets.save.src=assetRoot+'bumper-save.svg';this.pinballAssets.combo.src=assetRoot+'bumper-combo.svg';
-    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';this.pinballAssets.inlane.src=assetRoot+'inlane-rails-hd.svg';this.pinballAssets.plunger.src=assetRoot+'plunger-hd.svg';this.pinballAssets.apron.src=assetRoot+'drain-apron-hd.svg';this.pinballAssets.sideRails.src=assetRoot+'cabinet-side-rails-hd.svg';this.pinballAssets.court.src=assetRoot+'playfield-markings-hd.svg';this.pinballAssets.targetBank.src=assetRoot+'target-bank-hd.svg';this.pinballAssets.plinth.src=assetRoot+'athlete-plinth-hd.svg';
+    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';this.pinballAssets.inlane.src=assetRoot+'inlane-rails-hd.svg';this.pinballAssets.plunger.src=assetRoot+'plunger-hd.svg';this.pinballAssets.apron.src=assetRoot+'drain-apron-hd.svg';this.pinballAssets.sideRails.src=assetRoot+'cabinet-side-rails-hd.svg';this.pinballAssets.court.src=assetRoot+'playfield-markings-hd.svg';this.pinballAssets.targetBank.src=assetRoot+'target-bank-hd.svg';this.pinballAssets.plinth.src=assetRoot+'athlete-plinth-hd.svg';this.pinballAssets.hud.src=assetRoot+'backglass-hud-hd.svg';
     for(const asset of Object.values(this.pinballAssets))asset.onload=()=>this.draw();
     this.leraImage.onload=()=>this.draw();this.leraImage.src='./assets/characters/lera/idle.png';
     this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./assets/characters/nika/idle.png';
@@ -720,8 +720,8 @@ export class PinballGame {
 
     // Backglass character portraits and match identity.
     c.save();
-    c.fillStyle='rgba(4,10,26,.76)';c.strokeStyle='rgba(117,220,245,.5)';c.lineWidth=1;
-    c.beginPath();c.roundRect(7,5,406,88,10);c.fill();c.stroke();
+    const hudFrame=this.pinballAssets.hud;
+    if(hudFrame.complete&&hudFrame.naturalWidth>0)c.drawImage(hudFrame,0,0,420,100);
     const drawPortrait=(img:HTMLImageElement,x:number,y:number,w:number,h:number)=>{
       if(!img.complete||img.naturalWidth===0)return;
       const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
