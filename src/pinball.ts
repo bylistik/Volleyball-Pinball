@@ -243,7 +243,7 @@ export class PinballGame {
 
   private resize = () => {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.ctx.setTransform(this.canvas.width / 420, 0, 0, this.canvas.height / 720, 0, 0);
@@ -604,6 +604,7 @@ export class PinballGame {
   private draw() {
     const c=this.ctx;
     c.clearRect(0,0,this.width,this.height);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     if (this.arenaReady) {
       c.drawImage(this.arenaImage, 0, 0, this.width, this.height);
     } else {
@@ -632,6 +633,18 @@ export class PinballGame {
     c.fillStyle='#ffffff';c.font='900 13px sans-serif';c.fillText(String(this.score).padStart(6,'0'),210,47);
     c.fillStyle='#a9b9d1';c.font='700 7px sans-serif';c.fillText('BALL '+Math.max(0,4-this.balls)+' / 3',210,62);
     c.restore();
+
+    // Full-height HD player art is part of the arena, not just the selection cards.
+    // Keep both athletes in the outer lanes so the ball path and pinball targets stay clear.
+    const drawAthlete=(img:HTMLImageElement,x:number,y:number,w:number,h:number,alpha:number)=>{
+      if(!img.complete||img.naturalWidth===0)return;
+      const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+      const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+      c.save();c.globalAlpha=alpha;c.shadowColor='#65dff8';c.shadowBlur=12;
+      c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore();
+    };
+    drawAthlete(this.leraImage,43,330,54,112,this.character==='lera'?.76:.43);
+    drawAthlete(this.nikaImage,323,330,54,112,this.character==='nika'?.76:.43);
 
     // Accent glow follows the inner cabinet rails exactly where the ball collides.
     c.save();c.shadowBlur=15;c.shadowColor=this.accent();c.strokeStyle=this.accent();c.globalAlpha=.48;c.lineWidth=2;
