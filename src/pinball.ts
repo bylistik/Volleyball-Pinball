@@ -32,6 +32,9 @@ export class PinballGame {
   private leftHitCooldown = 0;
   private rightHitCooldown = 0;
   private lastTime = 0;
+  private accumulator = 0;
+  private leftAngularVelocity = 0;
+  private rightAngularVelocity = 0;
   private particles: Particle[] = [];
   private trail: Vec[] = [];
   private toastTimer = 0;
@@ -164,9 +167,19 @@ export class PinballGame {
   };
 
   private loop = (time: number) => {
-    const dt = Math.min((time - (this.lastTime || time)) / 1000, 0.022);
+    const frameDt = Math.min((time - (this.lastTime || time)) / 1000, 0.05);
     this.lastTime = time;
-    if (this.running && this.active) this.update(dt);
+    if (this.running && this.active) {
+      // Fixed-step simulation keeps collisions stable across 60/120/144 Hz displays.
+      this.accumulator = Math.min(this.accumulator + frameDt, 0.1);
+      const step = 1 / 120;
+      while (this.accumulator >= step && this.running && this.active) {
+        this.update(step);
+        this.accumulator -= step;
+      }
+    } else {
+      this.accumulator = 0;
+    }
     this.draw();
     requestAnimationFrame(this.loop);
   };
@@ -178,8 +191,13 @@ export class PinballGame {
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
     if (this.toastTimer === 0) document.querySelector('#launch-hint')?.classList.remove('visible');
+    const previousLeft = this.leftAnim;
+    const previousRight = this.rightAnim;
     this.leftAnim += ((this.left ? 1 : 0) - this.leftAnim) * Math.min(1, dt * 20);
     this.rightAnim += ((this.right ? 1 : 0) - this.rightAnim) * Math.min(1, dt * 20);
+    // Convert flipper animation into angular velocity for physically meaningful hits.
+    this.leftAngularVelocity = (-0.54 * (this.leftAnim - previousLeft)) / dt;
+    this.rightAngularVelocity = (0.54 * (this.rightAnim - previousRight)) / dt;
 
     this.velocity.y += 880 * dt;
     this.ball.x += this.velocity.x * dt;
@@ -230,8 +248,8 @@ export class PinballGame {
     // Flipper collision uses segment distance and only scores on a real impact.
     const leftBlade = this.flipperGeometry('left', this.leftAnim);
     const rightBlade = this.flipperGeometry('right', this.rightAnim);
-    this.collideFlipper(146,620,leftBlade.x,leftBlade.y,this.left,this.leftHitCooldown,'left');
-    this.collideFlipper(274,620,rightBlade.x,rightBlade.y,this.right,this.rightHitCooldown,'right');
+    this.collideFlipper(146,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
+    this.collideFlipper(274,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
 
     // Slingshots at the lower side lanes.
     if (this.ball.y > 500 && this.ball.y < 610) {
@@ -277,28 +295,53 @@ export class PinballGame {
     this.updateHud();
   }
 
-  private collideFlipper(x1:number,y1:number,x2:number,y2:number,pressed:boolean,cooldown:number,side:'left'|'right') {
-    const ax=x1, ay=y1, bx=x2, by=y2;
-    const dx=bx-ax, dy=by-ay;
-    const t=Math.max(0,Math.min(1,((this.ball.x-ax)*dx+(this.ball.y-ay)*dy)/(dx*dx+dy*dy)));
-    const px=ax+t*dx, py=ay+t*dy;
+  private collideFlipper(
+    x1:number,y1:number,x2:number,y2:number,angle:number,angularVelocity:number,
+    cooldown:number,side:'left'|'right'
+  ) {
+    const dx=x2-x1, dy=y2-y1;
+    const lengthSq=dx*dx+dy*dy;
+    const t=Math.max(0,Math.min(1,((this.ball.x-x1)*dx+(this.ball.y-y1)*dy)/lengthSq));
+    const px=x1+t*dx, py=y1+t*dy;
     const ox=this.ball.x-px, oy=this.ball.y-py;
     const distance=Math.hypot(ox,oy);
-    if(distance<17 && distance>0 && this.velocity.y>0 && cooldown<=0) {
-      const nx=ox/distance, ny=oy/distance;
-      this.ball.x=px+nx*17; this.ball.y=py+ny*17;
-      const boost=pressed ? 1 : .72;
-      this.velocity.x=(side==='left'?1:-1)*(150+Math.abs(this.ball.x-210)*1.2)*boost;
-      this.velocity.y=-(pressed?760:570)*(this.character==='lera'?1.12:1);
-      if(side==='left') this.leftHitCooldown=.22; else this.rightHitCooldown=.22;
-      this.addScore(pressed?180:90);
-      this.power=Math.min(100,this.power+(this.character==='lera'?9:12));
-      this.rally=Math.min(9,this.rally+.12);
-      this.burst(this.ball.x,this.ball.y,this.accent(),pressed?16:9);
-      this.tone(pressed?480:340,.07,'square',.025);
-      if(this.character==='lera' && pressed) this.toast('ATTACK FLIP!');
-      else if(this.character==='nika' && pressed) this.toast('CONTROL PASS!');
-    }
+    const contactRadius=19;
+    if(distance>=contactRadius || distance===0 || cooldown>0) return;
+
+    const nx=ox/distance, ny=oy/distance;
+    // The flipper surface velocity is tangent to its rotation around the pivot.
+    const rx=px-x1, ry=py-y1;
+    const surfaceVx=-angularVelocity*ry;
+    const surfaceVy= angularVelocity*rx;
+    const relativeVx=this.velocity.x-surfaceVx;
+    const relativeVy=this.velocity.y-surfaceVy;
+    const normalSpeed=relativeVx*nx+relativeVy*ny;
+    this.ball.x=px+nx*contactRadius;
+    this.ball.y=py+ny*contactRadius;
+    if(normalSpeed>=0) return;
+
+    const restitution=this.left||this.right?0.92:0.78;
+    const impulse=-(1+restitution)*normalSpeed;
+    this.velocity.x+=impulse*nx;
+    this.velocity.y+=impulse*ny;
+
+    // A small tangential transfer makes the rising bat impart a real pinball-style kick.
+    const tangentX=-ny, tangentY=nx;
+    const tangentSpeed=relativeVx*tangentX+relativeVy*tangentY;
+    const tangentImpulse=Math.max(-95,Math.min(95,-tangentSpeed*0.12));
+    this.velocity.x+=tangentImpulse*tangentX;
+    this.velocity.y+=tangentImpulse*tangentY;
+    const speed=Math.hypot(this.velocity.x,this.velocity.y);
+    if(speed>1050){this.velocity.x*=1050/speed;this.velocity.y*=1050/speed;}
+
+    if(side==='left') this.leftHitCooldown=.14; else this.rightHitCooldown=.14;
+    this.addScore(this.left||this.right?180:90);
+    this.power=Math.min(100,this.power+(this.character==='lera'?9:12));
+    this.rally=Math.min(9,this.rally+.12);
+    this.burst(this.ball.x,this.ball.y,this.accent(),this.left||this.right?16:9);
+    this.tone(this.left||this.right?480:340,.07,'square',.025);
+    if(this.character==='lera' && (this.left||this.right)) this.toast('ATTACK FLIP!');
+    else if(this.character==='nika' && (this.left||this.right)) this.toast('CONTROL PASS!');
   }
 
   private hitBumper(b:Bumper) {
