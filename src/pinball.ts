@@ -681,27 +681,41 @@ export class PinballGame {
     const c=this.ctx;
     const blade=this.flipperGeometry(side,activation);
     const angle=blade.angle;
+    // Metal pivot bracket sits below the bat, with visible mounting screws.
     c.save();c.translate(x,y);c.rotate(angle);
+    c.shadowColor='#07101f';c.shadowBlur=8;c.fillStyle='#0b1427';
+    c.strokeStyle='#9cb8ca';c.lineWidth=1.6;
+    c.beginPath();c.roundRect(-13,-17,27,34,6);c.fill();c.stroke();
+    c.shadowBlur=0;
+    for(const sy of [-10,10]){
+      c.fillStyle='#dceaf4';c.beginPath();c.arc(0,sy,2.4,0,Math.PI*2);c.fill();
+      c.strokeStyle='#536a82';c.lineWidth=.8;c.beginPath();c.moveTo(-1.2,sy);c.lineTo(1.2,sy);c.stroke();
+    }
     const length=66;
     c.shadowColor=this.accent();c.shadowBlur=activation>0.15?22:10;
-    const body=c.createLinearGradient(0,-10,0,10);
+    const body=c.createLinearGradient(0,-11,0,11);
     body.addColorStop(0,'#f8fdff');
-    body.addColorStop(.18,side==='left'?'#ff8ab4':'#7ef4ff');
-    body.addColorStop(.52,side==='left'?'#a83779':'#176f9d');
-    body.addColorStop(1,'#111d3a');
+    body.addColorStop(.16,side==='left'?'#ff9ec3':'#8df7ff');
+    body.addColorStop(.42,side==='left'?'#d34a91':'#258ab2');
+    body.addColorStop(.78,side==='left'?'#6b285f':'#174b79');
+    body.addColorStop(1,'#101a31');
     c.fillStyle=body;
     c.beginPath();
-    c.moveTo(-5,-8);c.lineTo(length-13,-11);c.quadraticCurveTo(length+1,-9,length+1,0);
-    c.quadraticCurveTo(length+1,9,length-13,11);c.lineTo(-5,8);c.closePath();c.fill();
-    c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;c.stroke();
-    c.fillStyle='rgba(255,255,255,.38)';c.fillRect(7,-3,length-22,2);
+    c.moveTo(-8,-7);c.lineTo(length-15,-10);c.quadraticCurveTo(length+3,-8,length+3,0);
+    c.quadraticCurveTo(length+3,8,length-15,10);c.lineTo(-8,7);c.quadraticCurveTo(-13,0,-8,-7);c.closePath();c.fill();
+    c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=1.6;c.stroke();
+    c.strokeStyle='rgba(255,255,255,.42)';c.lineWidth=2;
+    c.beginPath();c.moveTo(4,-3);c.lineTo(length-15,-4);c.stroke();
+    c.strokeStyle=side==='left'?'#ffb4d1':'#a4fbff';c.lineWidth=2.2;
+    c.beginPath();c.moveTo(10,4);c.lineTo(length-18,4);c.stroke();
     c.restore();
-    // Exposed metal pivot and mounting plate, like a real pinball flipper assembly.
-    c.save();c.shadowColor=this.accent();c.shadowBlur=12;
-    c.fillStyle='#101b35';c.strokeStyle='#c9f8ff';c.lineWidth=2;
+    // Exposed pivot cap and polished central axle.
+    c.save();c.shadowColor=this.accent();c.shadowBlur=14;
+    c.fillStyle='#101b35';c.strokeStyle='#e3f8ff';c.lineWidth=2.4;
     c.beginPath();c.arc(x,y,13,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle='#536b84';c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();
     c.fillStyle=side==='left'?'#ff8ab4':'#7ef4ff';
-    c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();
     c.restore();
   }
 }
