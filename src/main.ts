@@ -80,7 +80,7 @@ root.innerHTML = `
             <div class="target-lamps"><i id="target-lamp-1"></i><i id="target-lamp-2"></i><i id="target-lamp-3"></i></div>
             <b id="target-count">0 / 3</b>
           </div>
-          <div class="canvas-frame"><canvas id="game" aria-label="Interactive volleyball pinball table"></canvas>
+          <div class="canvas-frame"><canvas id="game" width="420" height="720" aria-label="Interactive volleyball pinball table"></canvas>
             <div class="launch-hint" id="launch-hint">TAP SERVE TO CONTINUE</div>
             <div class="game-overlay" id="game-overlay">
               <div class="overlay-panel">
