@@ -881,6 +881,22 @@ export class PinballGame {
     }
     c.restore();
 
+    // Three physical-looking bank lamps mirror the progress of the target sequence.
+    for(let i=0;i<3;i++){
+      const lit=i<this.bankProgress;
+      const x=165+i*45,y=163;
+      const glow=lit?1:0;
+      c.save();
+      if(lit&&!this.reducedMotion){
+        const pulse=.72+Math.sin(performance.now()*.009+i*.8)*.18;
+        c.globalAlpha=pulse;c.shadowColor=this.colors.gold;c.shadowBlur=15;
+      }else c.globalAlpha=lit?.9:.28;
+      c.fillStyle=lit?'#ffe39a':'#53647f';
+      c.beginPath();c.arc(x,y,lit?4.5:3.2,0,Math.PI*2);c.fill();
+      if(lit){c.strokeStyle='#fff4c9';c.lineWidth=1;c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.stroke();}
+      c.restore();
+    }
+
     // Authored metallic bumper illustrations; scale pulse is driven by collision state.
     for(const bumper of this.bumpers){
       const asset=this.pinballAssets[bumper.type];
@@ -890,6 +906,12 @@ export class PinballGame {
       c.save();c.translate(bumper.x,bumper.y);
       if(!this.reducedMotion&&pulse>0)c.rotate(Math.sin(pulse*Math.PI*2)*pulse*.12);
       c.shadowColor=color;c.shadowBlur=6+pulse*25;
+      // Local light spill briefly illuminates the wood beneath a struck bumper.
+      if(pulse>.025&&!this.reducedMotion){
+        const spill=c.createRadialGradient(0,0,bumper.r*.25,0,0,bumper.r+42);
+        spill.addColorStop(0,color+'44');spill.addColorStop(.58,color+'18');spill.addColorStop(1,color+'00');
+        c.globalAlpha=pulse*.72;c.fillStyle=spill;c.beginPath();c.arc(0,0,bumper.r+42,0,Math.PI*2);c.fill();
+      }
       if(pulse>0){c.globalAlpha=.18+pulse*.28;c.fillStyle=color;c.beginPath();c.arc(0,0,bumper.r+12+pulse*13,0,Math.PI*2);c.fill();}
       if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-size/2,-size/2,size,size);
       if(pulse>0&&!this.reducedMotion){c.globalAlpha=pulse*.85;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.arc(0,0,bumper.r+19+(1-pulse)*12,0,Math.PI*2);c.stroke();}
