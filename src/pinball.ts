@@ -113,7 +113,7 @@ export class PinballGame {
     }
     this.running = true;
     this.active = false;
-    this.ball = {x:378,y:602};
+    this.ball = {x:367,y:602};
     this.velocity = {x:0,y:0};
     this.plungerCharge = 0;
     this.updateHud();
@@ -135,7 +135,7 @@ export class PinballGame {
   launch() {
     if (this.active || !this.running) return;
     this.active = true;
-    this.ball = { x: 378, y: 602 };
+    this.ball = { x: 367, y: 602 };
     const charge = Math.max(0,Math.min(1,this.plungerCharge));
     const speed = 520 + charge * 480;
     const angle = -Math.PI * (0.49 + Math.random() * 0.035);
@@ -487,16 +487,35 @@ export class PinballGame {
     c.beginPath();c.moveTo(355,492);c.bezierCurveTo(398,430,393,330,348,298);c.stroke();
     c.fillStyle='#ffe5a0';c.font='800 8px sans-serif';c.textAlign='center';c.fillText('ORBIT',365,390);c.restore();
 
-    // Bumpers.
+    // Physical pop-bumper assemblies: metal mounting plate, rubber skirt,
+    // illuminated cap, chrome lip and visible mounting screws.
     for(const b of this.bumpers){
       const color=b.type==='attack'?this.colors.pink:b.type==='save'?this.colors.cyan:this.colors.gold;
-      const radius=b.r+b.pulse*5;
-      c.save();c.shadowBlur=16+b.pulse*28;c.shadowColor=color;
-      const grad=c.createRadialGradient(b.x-radius*.25,b.y-radius*.3,2,b.x,b.y,radius);
-      grad.addColorStop(0,'#fff');grad.addColorStop(.22,color);grad.addColorStop(1,'#18243f');
-      c.fillStyle=grad;c.beginPath();c.arc(b.x,b.y,radius,0,Math.PI*2);c.fill();
-      c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.82)';c.lineWidth=2;c.stroke();
-      c.fillStyle='#10152a';c.font='900 9px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.label,b.x,b.y);c.restore();
+      const radius=b.r+b.pulse*4;
+      c.save();
+      c.shadowColor=color;c.shadowBlur=8+b.pulse*24;
+      const plate=c.createRadialGradient(b.x-5,b.y-7,2,b.x,b.y,b.r+13);
+      plate.addColorStop(0,'#7187a5');plate.addColorStop(.58,'#263650');plate.addColorStop(1,'#080f20');
+      c.fillStyle=plate;c.beginPath();c.arc(b.x,b.y,b.r+13,0,Math.PI*2);c.fill();
+      c.shadowBlur=0;c.strokeStyle='#b8d5e7';c.lineWidth=2.4;c.stroke();
+      c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;
+      c.beginPath();c.arc(b.x,b.y,b.r+8,0,Math.PI*2);c.stroke();
+      for(let i=0;i<3;i++){
+        const a=-Math.PI/2+i*Math.PI*2/3;
+        const sx=b.x+Math.cos(a)*(b.r+8),sy=b.y+Math.sin(a)*(b.r+8);
+        c.fillStyle='#dceaf2';c.beginPath();c.arc(sx,sy,2.2,0,Math.PI*2);c.fill();
+        c.strokeStyle='#52677f';c.lineWidth=1;c.beginPath();c.moveTo(sx-1,sy);c.lineTo(sx+1,sy);c.stroke();
+      }
+      const skirt=c.createRadialGradient(b.x,b.y,Math.max(1,b.r*.55),b.x,b.y,b.r+2);
+      skirt.addColorStop(0,'#17263e');skirt.addColorStop(.72,'#30435d');skirt.addColorStop(1,'#080e1c');
+      c.fillStyle=skirt;c.beginPath();c.arc(b.x,b.y,radius+2,0,Math.PI*2);c.fill();
+      c.shadowColor=color;c.shadowBlur=14+b.pulse*26;
+      const cap=c.createRadialGradient(b.x-radius*.28,b.y-radius*.34,2,b.x,b.y,radius);
+      cap.addColorStop(0,'#ffffff');cap.addColorStop(.16,color);cap.addColorStop(.62,b.type==='combo'?'#8b6325':'#17405a');cap.addColorStop(1,'#0a1427');
+      c.fillStyle=cap;c.beginPath();c.arc(b.x,b.y,radius-3,0,Math.PI*2);c.fill();
+      c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=2;c.stroke();
+      c.fillStyle='#f4f8ff';c.font='900 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.label,b.x,b.y);
+      c.restore();
     }
 
     // Target gates and flipper lanes.
@@ -519,7 +538,7 @@ export class PinballGame {
         c.beginPath();c.arc(p.x,p.y,2+i*.55,0,Math.PI*2);c.fill();c.restore();
       }
       this.drawBall(this.ball.x,this.ball.y);
-    }else { this.drawBall(378,602); if(this.running) this.drawPlunger(); }
+    }else { this.drawBall(367,602); if(this.running) this.drawPlunger(); }
 
     for(const p of this.particles){
       c.save();c.globalAlpha=Math.max(0,p.life/p.max);c.fillStyle=p.color;c.shadowBlur=9;c.shadowColor=p.color;
