@@ -22,6 +22,22 @@ root.innerHTML = `
       <label class="motion-setting"><input id="reduced-motion" type="checkbox" /> REDUCED MOTION</label>
     </section>
 
+    <section class="start-menu" id="start-menu">
+      <div class="menu-kicker">VOLLEYBALL PINBALL / ARCADE SERIES</div>
+      <h1>OWN THE <em>RALLY.</em></h1>
+      <p class="menu-subtitle">Две легенды площадки. Одна арена. Твой матч начинается здесь.</p>
+      <div class="menu-mode">
+        <button class="mode-card selected" data-mode="arcade" aria-pressed="true"><b>ARCADE</b><small>Свободная игра · рекорд</small></button>
+        <button class="mode-card" data-mode="career" aria-pressed="false"><b>CAREER</b><small>Испытания · прогресс</small></button>
+      </div>
+      <div class="menu-label">ВЫБЕРИ СВОЮ ЛЕГЕНДУ</div>
+      <div class="menu-players">
+        <button class="menu-player lera selected" data-menu-character="lera" aria-pressed="true"><img src="./assets/characters/lera/idle.png" alt="Лера"/><span class="player-number">#11</span><b>ЛЕРА</b><small>«Я пробью даже идеальную защиту»</small><i>АТАКА · МОЩНЫЙ БЛОК</i></button>
+        <button class="menu-player nika" data-menu-character="nika" aria-pressed="false"><img src="./assets/characters/nika/idle.png" alt="Ника"/><span class="player-number">#14</span><b>НИКА</b><small>«Пока мяч в игре — я его достану»</small><i>ЗАЩИТА · НЕВЕРОЯТНЫЙ СЕЙВ</i></button>
+      </div>
+      <button class="menu-play" id="menu-play">ВЫЙТИ НА ПЛОЩАДКУ <span>→</span></button>
+      <div class="menu-foot">УПРАВЛЕНИЕ: ЛЕВЫЙ / ПРАВЫЙ ФЛИППЕР · ЗАРЯД ПУСКА</div>
+    </section>
     <section class="intro">
       <div class="eyebrow"><span>01</span> THE COURT IS YOURS</div>
       <h1>OWN THE <em>RALLY.</em></h1>
@@ -141,6 +157,28 @@ cards.forEach(card => card.addEventListener('click', () => {
   document.querySelector('#power-name')!.textContent = selected === 'lera' ? 'SPIKE DRIVE' : 'LIBERO SAVE';
 }));
 let paused=false;
+let selectedMode:'arcade'|'career'='arcade';
+const menuScreen=document.querySelector<HTMLElement>('#start-menu')!;
+const menuPlayers=[...document.querySelectorAll<HTMLButtonElement>('.menu-player')];
+menuPlayers.forEach(button=>button.addEventListener('click',()=>{
+  const who=button.dataset.menuCharacter as 'lera'|'nika';
+  menuPlayers.forEach(item=>{const active=item===button;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));});
+  document.querySelector<HTMLButtonElement>('.character-card[data-character="'+who+'"]')?.click();
+}));
+document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button=>button.addEventListener('click',()=>{
+  selectedMode=button.dataset.mode as 'arcade'|'career';
+  document.querySelectorAll('.mode-card').forEach(item=>{const active=item===button;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));});
+}));
+document.querySelector<HTMLButtonElement>('#menu-play')!.addEventListener('click',()=>{
+  menuScreen.classList.add('menu-hidden');
+  document.querySelector('.intro')?.classList.add('menu-hidden');
+  document.querySelector('.character-select')?.classList.add('menu-hidden');
+  document.querySelector('.game-layout')?.classList.add('game-active');
+  document.querySelector('#game-overlay')?.classList.add('hidden');
+  if(selectedMode==='career')document.querySelector<HTMLButtonElement>('#career-toggle')?.click();
+  game.start();
+  document.querySelector<HTMLButtonElement>('#pause-game')!.disabled=false;
+});
 const overlay=document.querySelector<HTMLDivElement>('#game-overlay')!;
 const overlayTitle=overlay.querySelector('h3')!;
 const overlayCopy=overlay.querySelector('p')!;
