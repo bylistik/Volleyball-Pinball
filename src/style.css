@@ -307,3 +307,53 @@ body{background:radial-gradient(ellipse at 50% 5%,#1d3f72 0,#09172f 45%,#030815 
  .machine-controls .serve-key{min-height:48px;flex:1}
  .special-button{min-height:42px}
 }
+
+
+/* VOLLEYBALL PINBALL — unified neon-arena art direction */
+:root{
+  --cyan:#57e9ff;--pink:#ff42b5;--gold:#ffd49a;
+  --panel:#07152b;--steel:#a8d7ed;
+}
+body{background:radial-gradient(ellipse at 50% 0%,#203f70 0,#0b1934 40%,#030815 100%)}
+.shell{max-width:1180px}
+.topbar{border-bottom-color:#8adfff30}
+.brand-mark{border-radius:50%;border:1px solid #a7eaff;background:linear-gradient(145deg,#24476e,#07162d);box-shadow:0 0 20px #43cfff55,inset 0 0 12px #fff2}
+.game-layout{max-width:1000px}
+.game-heading h2{letter-spacing:1.6px;text-shadow:0 3px 22px #000}
+.machine-wrap{gap:9px}
+.machine{position:relative;padding:10px;border:2px solid #a8d6e8;border-radius:20px;background:linear-gradient(135deg,#e1faff 0,#526f8d 4%,#0a1932 13%,#0b1930 86%,#a2e8ff 100%);box-shadow:0 26px 70px #000c,inset 0 0 0 2px #071329,inset 0 0 28px #4bdcff25,0 0 34px #218bff25}
+.machine:before{content:"";position:absolute;inset:4px;border:1px solid #e0faff70;border-radius:14px;pointer-events:none}
+.machine:after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:linear-gradient(115deg,#fff1,transparent 16%,transparent 78%,#6be8ff12)}
+.machine-hud{padding:7px 10px 9px}
+.machine-hud strong{font-size:23px;text-shadow:0 0 14px #65dfff30}
+.canvas-frame{border:2px solid #a5e5f7;border-radius:7px;background:#061329;box-shadow:0 0 0 3px #142b4c,inset 0 0 22px #42cfff35,0 0 28px #159dff2c}
+.canvas-frame canvas{touch-action:none}
+.machine-side{color:#d5efff;text-shadow:0 0 12px #42d9ff88}
+.machine-controls button{border-radius:7px;border-color:#a6d9f455;background:linear-gradient(180deg,#29466b,#0b1932);box-shadow:inset 0 1px #fff3,0 4px 12px #0007}
+.machine-controls .serve-key{background:linear-gradient(110deg,#ff4bb8,#8b68ff 52%,#39dfff);color:#061329;box-shadow:0 0 20px #ff4bb844}
+.special-button,.pause-button{border-radius:7px;border-color:#81dfff55;background:linear-gradient(110deg,#162d50,#08162e)}
+.mode-card,.menu-player,.overlay-panel,.career-bar{border-radius:8px;border-color:#78cfff55;box-shadow:0 12px 30px #0008,inset 0 1px #fff2}
+.menu-player{background-color:#10213e}
+.menu-player.lera{background-image:linear-gradient(145deg,#59264d,#132342 72%)}
+.menu-player.nika{background-image:linear-gradient(145deg,#15516a,#132342 72%)}
+.menu-play,.primary-button{border-radius:6px;background:linear-gradient(105deg,#ff4db9,#9b72ff 48%,#43dfff);box-shadow:0 0 26px #5adfff38}
+.power-track{height:7px;border:1px solid #a4d9f733;background:#020b1b}
+.power-track span{background:linear-gradient(90deg,#ff3fb8,#a978ff 52%,#43e4ff);box-shadow:0 0 15px #59dfff}
+.target-lamps i{height:6px;border-radius:2px}
+.game-overlay{background:linear-gradient(145deg,#030b1bd9,#06152beF);backdrop-filter:blur(7px)}
+.overlay-panel{border:1px solid #8ce9ff80;background:linear-gradient(145deg,#1c3b60f7,#07152df7);box-shadow:0 0 36px #38d7ff26,0 24px 70px #000c}
+footer{border-top-color:#83dfff2b}
+@media(max-width:600px){
+  .shell{padding:8px 8px max(10px,env(safe-area-inset-bottom))}
+  .game-layout{margin:8px auto}
+  .machine-wrap{gap:0}
+  .machine-side{display:none}
+  .machine{width:100%;padding:7px;border-radius:14px}
+  .machine-hud{padding:3px 6px 6px}
+  .machine-hud strong{font-size:18px}
+  .record-line,.target-progress{padding-left:5px;padding-right:5px}
+  .machine-controls{gap:5px}
+  .machine-controls .flipper-key{display:none}
+  .machine-controls .serve-key{min-height:48px;flex:1}
+  .special-button{min-height:42px}
+}
