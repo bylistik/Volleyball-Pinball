@@ -14,7 +14,7 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(html,/<html lang="ru">/);
   assert.match(main,/\.\/assets\/characters\/lera\/idle\.png/);
   assert.match(main,/\.\/assets\/characters\/nika\/idle\.png/);
-  for(const asset of ['arena-bg.svg','volleyball.svg','assets/characters/lera/idle.png','assets/characters/nika/idle.png'])assert.ok(pinball.includes('./'+asset));
+  for(const asset of ['arena-bg.png','volleyball.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png'])assert.ok(pinball.includes('./'+asset));
   for(const pose of ['run.png','receive-wide.png','jump-block.png'])assert.ok(pinball.includes("folder+'"+pose+"'"));
   assert.match(pinball,/imageSmoothingQuality='high'/);
   assert.match(pinball,/activePose/);
