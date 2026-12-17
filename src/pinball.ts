@@ -445,11 +445,13 @@ export class PinballGame {
           this.ball.x=target.x+(dx<0?-17:17);this.velocity.x=-this.velocity.x*.88;
         }
         target.down=.34;target.cooldown=1.1;
+        this.specialFlash=Math.max(this.specialFlash,this.reducedMotion?.06:.14);this.specialFlashColor=this.colors.gold;
+        this.signatureBurst(target.x,target.y,this.colors.gold,.68);
         this.addScore(650*this.rally);this.power=Math.min(100,this.power+12);
         this.rally=Math.min(9,this.rally+.22);this.bankProgress++;
         this.burst(target.x,target.y,this.colors.gold,18);this.tone(820,.12,'triangle',.04);
         this.toast(target.label+' TARGET!');
-        if(this.bankProgress>=3){this.bankProgress=0;this.careerBanks++;this.addScore(1800);this.power=Math.min(100,this.power+18);this.rally=Math.min(9,this.rally+.5);this.toast('TARGET BANK COMPLETE!');}
+        if(this.bankProgress>=3){this.bankProgress=0;this.careerBanks++;this.specialFlash=this.reducedMotion?.12:.42;this.specialFlashColor=this.colors.gold;this.signatureBurst(210,145,this.colors.gold,1.35);this.addScore(1800);this.power=Math.min(100,this.power+18);this.rally=Math.min(9,this.rally+.5);this.toast('TARGET BANK COMPLETE!');}
       }
     }
 
@@ -596,6 +598,7 @@ export class PinballGame {
     this.power=Math.min(100,this.power+(specialist?19:10));
     const color=b.type==='attack'?this.colors.pink:b.type==='save'?this.colors.cyan:this.colors.gold;
     this.characterReact=1;this.characterReactSide=b.type==='attack'?-1:b.type==='save'?1:0;
+    this.specialFlash=Math.max(this.specialFlash,this.reducedMotion?.08:.2);this.specialFlashColor=color;
     this.burst(b.x,b.y,color,22);
     this.tone(specialist?740:440,.11,'triangle',.04);
     if(b.type!=='combo') {
@@ -834,15 +837,24 @@ export class PinballGame {
     const targetImage=this.pinballAssets.target;
     for(const t of this.bankTargets){
       const lowered=t.down>0;const recoil=lowered?Math.sin((1-t.down/.34)*Math.PI)*5:0;const y=t.y+(lowered?8-recoil:0);
+      const hit=Math.max(0,Math.min(1,t.down/.34));
+      if(hit>0){c.save();c.globalAlpha=hit*(this.reducedMotion?.22:.58);c.strokeStyle=this.colors.gold;c.lineWidth=2+hit*2;c.shadowColor=this.colors.gold;c.shadowBlur=10+hit*18;c.beginPath();c.ellipse(t.x,y+3,28+hit*12,18+hit*7,0,0,Math.PI*2);c.stroke();c.restore();}
       if(targetImage.complete&&targetImage.naturalWidth>0)c.drawImage(targetImage,t.x-37,y-31,74,62);
     }
     c.restore();
 
     // Authored metallic bumper illustrations; scale pulse is driven by collision state.
     for(const bumper of this.bumpers){
-      const asset=this.pinballAssets[bumper.type];const size=(bumper.r+16)*2+bumper.pulse*6;
-      c.save();c.shadowColor=bumper.type==='attack'?this.colors.pink:bumper.type==='save'?this.colors.cyan:this.colors.gold;c.shadowBlur=6+bumper.pulse*18;
-      if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,bumper.x-size/2,bumper.y-size/2,size,size);
+      const asset=this.pinballAssets[bumper.type];
+      const color=bumper.type==='attack'?this.colors.pink:bumper.type==='save'?this.colors.cyan:this.colors.gold;
+      const pulse=bumper.pulse;
+      const size=(bumper.r+16)*2+pulse*10;
+      c.save();c.translate(bumper.x,bumper.y);
+      if(!this.reducedMotion&&pulse>0)c.rotate(Math.sin(pulse*Math.PI*2)*pulse*.12);
+      c.shadowColor=color;c.shadowBlur=6+pulse*25;
+      if(pulse>0){c.globalAlpha=.18+pulse*.28;c.fillStyle=color;c.beginPath();c.arc(0,0,bumper.r+12+pulse*13,0,Math.PI*2);c.fill();}
+      if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-size/2,-size/2,size,size);
+      if(pulse>0&&!this.reducedMotion){c.globalAlpha=pulse*.85;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.arc(0,0,bumper.r+19+(1-pulse)*12,0,Math.PI*2);c.stroke();}
       c.restore();
     }
 
