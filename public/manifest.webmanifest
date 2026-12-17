@@ -1,0 +1,14 @@
+{
+  "name": "Volleyball Pinball Arena",
+  "short_name": "VP Pinball",
+  "description": "Anime volleyball pinball arcade starring Lera #11 and Nika #14.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d20",
+  "theme_color": "#080d20",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
