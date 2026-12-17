@@ -42,6 +42,12 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(main,/<canvas id="game" width="420" height="720"/);
   assert.match(main,/vp-character/);
   assert.match(main,/vp-mode/);
+  assert.match(pinball,/private leraReact/);
+  assert.match(pinball,/private nikaReact/);
+  assert.match(pinball,/LERA  \/  ATTACK/);
+  assert.match(pinball,/NIKA  \/  LIBERO/);
+  assert.match(pinball,/b\.y < 300/);
+  assert.match(pinball,/b\.y >= 300/);
 });
 test('release shell contains keyboard, touch and accessibility settings',async()=>{
   const main=await readFile(new URL('../src/main.ts',import.meta.url),'utf8');
