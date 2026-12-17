@@ -13,7 +13,7 @@ export class PinballGame {
   private volleyballImage = new Image();
   private leraImage = new Image();
   private nikaImage = new Image();
-  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter'|'net'|'orbit'|'sling',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image(),net:new Image(),orbit:new Image(),sling:new Image()};
+  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter'|'net'|'orbit'|'sling'|'inlane'|'plunger'|'apron',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image(),net:new Image(),orbit:new Image(),sling:new Image(),inlane:new Image(),plunger:new Image(),apron:new Image()};
   private poseCurrent: 'idle'|'run'|'receive'|'jump' = 'idle';
   private posePrevious: 'idle'|'run'|'receive'|'jump' = 'idle';
   private poseBlend = 1;
@@ -103,7 +103,7 @@ export class PinballGame {
     this.volleyballImage.src = './volleyball.svg';
     const assetRoot='./assets/pinball/';
     this.pinballAssets.attack.src=assetRoot+'bumper-attack.svg';this.pinballAssets.save.src=assetRoot+'bumper-save.svg';this.pinballAssets.combo.src=assetRoot+'bumper-combo.svg';
-    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';
+    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';this.pinballAssets.inlane.src=assetRoot+'inlane-rails-hd.svg';this.pinballAssets.plunger.src=assetRoot+'plunger-hd.svg';this.pinballAssets.apron.src=assetRoot+'drain-apron-hd.svg';
     for(const asset of Object.values(this.pinballAssets))asset.onload=()=>this.draw();
     this.leraImage.onload=()=>this.draw();this.leraImage.src='./assets/characters/lera/idle.png';
     this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./assets/characters/nika/idle.png';
@@ -866,7 +866,7 @@ export class PinballGame {
       const asset=this.pinballAssets[bumper.type];const size=(bumper.r+13)*2+bumper.pulse*5;
       c.save();c.shadowColor=bumper.type==='attack'?this.colors.pink:bumper.type==='save'?this.colors.cyan:this.colors.gold;c.shadowBlur=6+bumper.pulse*18;
       if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,bumper.x-size/2,bumper.y-size/2,size,size);
-      c.shadowBlur=0;c.fillStyle='#fff';c.font='900 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(bumper.label,bumper.x,bumper.y+1);c.restore();
+      c.restore();
     }
 
     // Mirrored high-detail slingshot assemblies replace the old polygon-and-stroke construction.
@@ -877,24 +877,16 @@ export class PinballGame {
       c.translate(420,0);c.scale(-1,1);c.drawImage(slingAsset,38,494,106,100);
       c.restore();
     }
-    // Machined inlane guide rails with polished inner lips and mounting studs.
-    c.save();c.lineCap='round';
-    c.strokeStyle='rgba(2,8,19,.9)';c.lineWidth=11;
-    c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();
-    c.strokeStyle='#8fa9bb';c.lineWidth=6;
-    c.beginPath();c.moveTo(78,520);c.lineTo(146,614);c.moveTo(342,520);c.lineTo(274,614);c.stroke();
-    c.strokeStyle='#e5f7ff';c.lineWidth=1.5;c.shadowBlur=7;c.shadowColor='#9ceeff';
-    c.beginPath();c.moveTo(75,520);c.lineTo(143,614);c.moveTo(345,520);c.lineTo(277,614);c.stroke();
-    c.shadowBlur=0;c.fillStyle='#d7eaf4';
-    for(const [x,y] of [[78,520],[146,614],[342,520],[274,614]]){c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();}
-    c.restore();
+    // Dedicated mirrored HD rail artwork and sculpted lower drain apron.
+    const inlane=this.pinballAssets.inlane;
+    if(inlane.complete&&inlane.naturalWidth>0){
+      c.save();c.drawImage(inlane,66,503,92,122);
+      c.translate(420,0);c.scale(-1,1);c.drawImage(inlane,66,503,92,122);c.restore();
+    }
     this.drawFlipper(126,620,this.leftAnim,'left');
     this.drawFlipper(294,620,this.rightAnim,'right');
-
-    // Drain channel.
-    c.fillStyle='rgba(4,8,19,.88)';c.fillRect(170,645,80,30);
-    c.strokeStyle='rgba(143,197,225,.42)';c.lineWidth=2;c.strokeRect(170,645,80,30);
-    c.fillStyle='rgba(143,197,225,.35)';c.font='700 7px sans-serif';c.textAlign='center';c.fillText('DRAIN',210,663);
+    const apron=this.pinballAssets.apron;
+    if(apron.complete&&apron.naturalWidth>0)c.drawImage(apron,80,637,260,76);
 
     // Speed-responsive volleyball trail: a soft outer glow and a narrow luminous core.
     if(this.active){
@@ -935,34 +927,18 @@ export class PinballGame {
 
   private drawShooterLane() {
     const c=this.ctx;
-    c.save();
     const rail=this.pinballAssets.shooter;
     if(rail.complete&&rail.naturalWidth>0)c.drawImage(rail,333,98,64,560);
-    c.fillStyle='rgba(4,13,31,.82)';c.strokeStyle='#7edce9';c.lineWidth=1.5;
-    c.beginPath();c.roundRect(349,616,32,38,5);c.fill();c.stroke();
-    c.fillStyle='rgba(90,233,245,.13)';c.fillRect(351,620,28,25);
-    c.restore();
   }
 
   private drawPlunger() {
     const c=this.ctx;
-    const charge=this.plungerCharge;
-    c.save();
-    c.translate(365,620);
-    c.shadowColor='#5ae9f5';c.shadowBlur=9;
-    c.fillStyle='#0c1930';c.strokeStyle='#d7faff';c.lineWidth=1.5;
-    c.beginPath();c.roundRect(-12,5,24,28,5);c.fill();c.stroke();
-    c.shadowBlur=0;
-    c.strokeStyle='#b9eefa';c.lineWidth=3;
-    c.beginPath();c.moveTo(0,30);c.lineTo(0,3+charge*12);c.stroke();
-    const top=3+charge*12;
-    c.strokeStyle='#e7fcff';c.lineWidth=2;
-    c.beginPath();
-    for(let i=0;i<8;i++){const y=top+i*2.1;if(i===0)c.moveTo(-5,y);else c.lineTo(i%2===0?-5:5,y);}
-    c.stroke();
-    c.fillStyle='#d9fbff';c.shadowColor='#69eaff';c.shadowBlur=12;
-    c.fillRect(-9,top-5,18,7);
-    c.restore();
+    const asset=this.pinballAssets.plunger;
+    if(asset.complete&&asset.naturalWidth>0){
+      const travel=this.reducedMotion?0:this.plungerCharge*5;
+      c.save();c.shadowColor='#5ae9f5';c.shadowBlur=7;
+      c.drawImage(asset,337,574+travel,56,94);c.restore();
+    }
   }
 
   private drawBall(x:number,y:number) {
@@ -1010,7 +986,6 @@ export class PinballGame {
     const c=this.ctx;const blade=this.flipperGeometry(side,activation);const asset=this.pinballAssets.flipper;
     c.save();c.translate(x,y);c.rotate(blade.angle);
     if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-25,-36,220,72);
-    else {c.fillStyle='#17314d';c.fillRect(0,-8,86,16);}
     c.restore();
   }
 }
