@@ -106,3 +106,9 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 @media(max-width:600px){.character-card:before,.character-card.nika:before{right:0;top:-7px;width:122px;height:158px}}
 
 .pause-button{width:100%;margin-top:7px;padding:9px 12px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff08;color:#9fb3d2;font:800 8px 'Barlow Condensed';letter-spacing:1.6px;transition:background .16s,border-color .16s,color .16s}.pause-button:not(:disabled):active{background:#5ae9f51a;border-color:#5ae9f577;color:#e8fdff}.pause-button:disabled{opacity:.35;cursor:not-allowed}
+
+.career-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 12px;max-width:520px;padding:10px 13px;border:1px solid #6beaf033;border-radius:11px;background:linear-gradient(100deg,#142443dd,#11152cdd);box-shadow:inset 0 0 18px #65e9f508}
+.career-copy span,.career-copy b,.career-copy small{display:block}.career-copy span{font-size:7px;letter-spacing:1.7px;color:#75e8f1}.career-copy b{font:800 13px 'Barlow Condensed';letter-spacing:1.2px;margin-top:3px;color:#f1f6ff}.career-copy small{font-size:8px;color:#9eafca;margin-top:3px}
+#career-toggle{flex:0 0 auto;padding:10px 12px;border:1px solid #65e8f166;border-radius:8px;background:#55e6f018;color:#8ef7ff;font:900 8px 'Barlow Condensed';letter-spacing:1.2px}
+#career-toggle.active{background:linear-gradient(110deg,#5ae9f5,#8ca8ff);color:#071328;border-color:transparent;box-shadow:0 0 18px #5ae9f544}
+@media(max-width:600px){.career-bar{margin-bottom:9px;padding:9px}.career-copy small{max-width:210px;line-height:1.35}}
