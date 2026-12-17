@@ -726,7 +726,21 @@ export class PinballGame {
       const plate=c.createRadialGradient(b.x-5,b.y-7,2,b.x,b.y,b.r+13);
       plate.addColorStop(0,'#7187a5');plate.addColorStop(.58,'#263650');plate.addColorStop(1,'#080f20');
       c.fillStyle=plate;c.beginPath();c.arc(b.x,b.y,b.r+13,0,Math.PI*2);c.fill();
-      c.shadowBlur=0;c.strokeStyle='#b8d5e7';c.lineWidth=2.4;c.stroke();
+      c.shadowBlur=0;c.strokeStyle='#d9f6ff';c.lineWidth=2.8;c.stroke();
+      // Machined chrome rings, engraved radial grooves and fasteners give each
+      // pop bumper a physical, manufactured pinball-part appearance.
+      c.strokeStyle='rgba(220,246,255,.58)';c.lineWidth=1.15;
+      c.beginPath();c.arc(b.x,b.y,b.r+10,0,Math.PI*2);c.stroke();
+      c.strokeStyle='rgba(4,12,29,.72)';c.lineWidth=2;
+      c.beginPath();c.arc(b.x,b.y,b.r+5,0,Math.PI*2);c.stroke();
+      for(let groove=0;groove<16;groove++){
+        const a=groove*Math.PI/8;
+        const inner=b.r+5,outer=b.r+11;
+        c.strokeStyle=groove%2?'rgba(210,240,255,.65)':'rgba(5,15,34,.9)';
+        c.lineWidth=1.3;c.beginPath();
+        c.moveTo(b.x+Math.cos(a)*inner,b.y+Math.sin(a)*inner);
+        c.lineTo(b.x+Math.cos(a)*outer,b.y+Math.sin(a)*outer);c.stroke();
+      }
       c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;
       c.beginPath();c.arc(b.x,b.y,b.r+8,0,Math.PI*2);c.stroke();
       for(let i=0;i<3;i++){
@@ -743,6 +757,11 @@ export class PinballGame {
       cap.addColorStop(0,'#ffffff');cap.addColorStop(.16,color);cap.addColorStop(.62,b.type==='combo'?'#8b6325':'#17405a');cap.addColorStop(1,'#0a1427');
       c.fillStyle=cap;c.beginPath();c.arc(b.x,b.y,radius-3,0,Math.PI*2);c.fill();
       c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=2;c.stroke();
+      // Animated inner lens and specular highlight track the impact compression.
+      c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;
+      c.beginPath();c.arc(b.x,b.y,Math.max(3,radius-7),-.9,2.4);c.stroke();
+      c.fillStyle='rgba(255,255,255,.82)';
+      c.beginPath();c.ellipse(b.x-radius*.28,b.y-radius*.36,Math.max(2,radius*.18),Math.max(1,radius*.09),-.55,0,Math.PI*2);c.fill();
       c.fillStyle='#f4f8ff';c.font='900 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.label,b.x,b.y);
       c.restore();
     }
