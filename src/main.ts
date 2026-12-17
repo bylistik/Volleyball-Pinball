@@ -1,4 +1,4 @@
-import { readStored } from './storage.mjs';
+import { readStored, writeStored } from './storage.mjs';
 import './style.css';
 import { PinballGame } from './pinball';
 
@@ -144,10 +144,14 @@ careerToggle.addEventListener('click',()=>{
   careerToggle.classList.toggle('active',enabled);
   game.setCareerMode(enabled);
 });
-let selected: 'lera' | 'nika' = 'lera';
+let selected: 'lera' | 'nika' = readStored('vp-character','lera') === 'nika' ? 'nika' : 'lera';
+ game.setCharacter(selected);
 const cards = [...document.querySelectorAll<HTMLButtonElement>('.character-card')];
+cards.forEach(card=>{const active=card.dataset.character===selected;card.classList.toggle('selected',active);card.setAttribute('aria-pressed',String(active));});
+document.querySelector('#power-name')!.textContent=selected==='lera'?'SPIKE DRIVE':'LIBERO SAVE';
 cards.forEach(card => card.addEventListener('click', () => {
   selected = card.dataset.character as 'lera' | 'nika';
+  writeStored('vp-character',selected);
   cards.forEach(c => {
     const isSelected = c === card;
     c.classList.toggle('selected', isSelected);
@@ -157,9 +161,11 @@ cards.forEach(card => card.addEventListener('click', () => {
   document.querySelector('#power-name')!.textContent = selected === 'lera' ? 'SPIKE DRIVE' : 'LIBERO SAVE';
 }));
 let paused=false;
-let selectedMode:'arcade'|'career'='arcade';
+let selectedMode:'arcade'|'career'=readStored('vp-mode','arcade')==='career'?'career':'arcade';
+document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button=>{const active=button.dataset.mode===selectedMode;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
 const menuScreen=document.querySelector<HTMLElement>('#start-menu')!;
 const menuPlayers=[...document.querySelectorAll<HTMLButtonElement>('.menu-player')];
+menuPlayers.forEach(button=>{const active=button.dataset.menuCharacter===selected;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
 menuPlayers.forEach(button=>button.addEventListener('click',()=>{
   const who=button.dataset.menuCharacter as 'lera'|'nika';
   menuPlayers.forEach(item=>{const active=item===button;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));});
@@ -167,6 +173,7 @@ menuPlayers.forEach(button=>button.addEventListener('click',()=>{
 }));
 document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button=>button.addEventListener('click',()=>{
   selectedMode=button.dataset.mode as 'arcade'|'career';
+  writeStored('vp-mode',selectedMode);
   document.querySelectorAll('.mode-card').forEach(item=>{const active=item===button;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));});
 }));
 document.querySelector<HTMLButtonElement>('#menu-play')!.addEventListener('click',()=>{
