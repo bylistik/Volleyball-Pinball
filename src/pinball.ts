@@ -924,7 +924,7 @@ export class PinballGame {
         c.restore();
       }
       this.drawBall(this.ball.x,this.ball.y);
-    }else { this.drawBall(367,602); if(this.running) this.drawPlunger(); }
+    }else { this.drawBall(365,604); if(this.running) this.drawPlunger(); }
 
     for(const p of this.particles){
       c.save();c.globalAlpha=Math.max(0,p.life/p.max);c.shadowBlur=p.ring?15:9;c.shadowColor=p.color;c.strokeStyle=p.color;c.fillStyle=p.color;
