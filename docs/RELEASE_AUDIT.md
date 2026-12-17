@@ -19,7 +19,7 @@ This audit separates implemented work from work that still needs production asse
 - Replace temporary/placeholder character illustrations with approved, high-resolution Lera and Nika artwork based on the supplied references.
 - Create consistent front / three-quarter / back character sheets and transparent full-body assets.
 - Verify Lera #11 and Nika #14 on every portrait, pose, uniform and results screen.
-- Keep the existing PNG pose pipeline; do not call rough SVG stand-ins finished models.
+- Keep the existing PNG pose pipeline; do not call rough raster stand-ins finished models.
 - Add additional idle/blink/hair motion only after approved source art exists.
 
 ### 2. Premium cabinet and arena art

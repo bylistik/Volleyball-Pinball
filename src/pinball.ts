@@ -745,7 +745,7 @@ export class PinballGame {
     if (this.arenaReady) {
       c.drawImage(this.arenaImage, 0, 0, this.width, this.height);
     } else {
-      // Self-contained court fallback: the table remains recognizable if an SVG
+      // Self-contained court fallback: the table remains recognizable if arena artwork
       // fails to load (for example after an interrupted mobile cache update).
       const bg=c.createLinearGradient(0,0,0,this.height);
       bg.addColorStop(0,'#07152e');bg.addColorStop(.38,'#17345a');bg.addColorStop(1,'#03091a');
@@ -906,7 +906,7 @@ export class PinballGame {
     }
     c.restore();
 
-    // Stainless orbit wireform is a dedicated high-resolution vector asset.
+    // Stainless orbit wireform is a dedicated high-resolution raster asset.
     const orbitAsset=this.pinballAssets.orbit;
     if(orbitAsset.complete&&orbitAsset.naturalWidth>0){
       const rampPulse=!this.reducedMotion&&this.rampCooldown>1.82?Math.max(0,(2.2-this.rampCooldown)/.38):0;

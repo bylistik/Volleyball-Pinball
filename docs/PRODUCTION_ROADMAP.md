@@ -118,9 +118,9 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 
 ## Release candidate implementation
 
-- Character selection now displays the illustrated Lera and Nika SVG portraits; both are also rendered into the table backglass with their jersey numbers.
+- Character selection now displays the illustrated Lera and Nika PNG portraits; both are also rendered into the table backglass with their jersey numbers.
 - Added a five-stage career mode with score and target-bank objectives; unlocked stages persist locally.
-- Added a PWA manifest, SVG app icon and service worker with a cache-first core shell / network fallback for built assets.
+- Added a PWA manifest, PNG app icon and service worker with a cache-first core shell / network fallback for built assets.
 - Added a compact career objective panel and active-state control.
 - The career system currently validates a stage at match end using total score and completed target banks; per-level narrative scenes, rewards and cloud sync remain future work.
 
@@ -133,7 +133,7 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - Added a pause/resume state that freezes the simulation without resetting the current ball or score.
 - Pause state clears held controls so flippers/plunger cannot remain stuck after opening the overlay.
 - The build and Pages deployment were last verified successfully at commit `69e564fd`. Career, PWA and character-art integration commits are awaiting their own CI and deployment checks.
-- Current character cards use the illustrated SVG assets, including Nika's corrected ash-brown hair silhouette and fixed jersey 14. They are still 2D illustrations, not rigged models.
+- Current character cards use the illustrated PNG assets, including Nika's corrected ash-brown hair silhouette and fixed jersey 14. They are still 2D illustrations, not rigged models.
 
 ## Current repository audit (starting point)
 
@@ -142,7 +142,7 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - Assets: `public/arena-bg.png`, `public/volleyball.png`, `public/lera-portrait.png`, `public/nika-portrait.png`.
 - Existing features: score/best score, three balls, bumpers, orbit trigger, net interaction, particle bursts, synthesized tones, two selectable characters, special meter, mobile touch buttons.
 - Current implementation is a prototype, not yet a full pinball simulation. The collision/physics currently contain fixed coordinates and hand-authored velocity changes. The flippers are animated around pivots but need physically consistent angular collision response.
-- Current arena SVG is a stylized base layer. It is not a finished HD illustration. Current character SVGs are simplified vector stand-ins, not approved final likeness models. Nika's latest vector has been adjusted to light brown shoulder-length hair and jersey 14, but must be replaced with a polished anime portrait guided by the supplied reference photos.
+- Current arena raster artwork is a stylized base layer. It is not a finished HD illustration. Current character SVGs are simplified vector stand-ins, not approved final likeness models. Nika's latest vector has been adjusted to light brown shoulder-length hair and jersey 14, but must be replaced with a polished anime portrait guided by the supplied reference photos.
 - Current CSS contains accumulated overrides from iterative styling; consolidate it before the final visual pass.
 
 ## Execution order and acceptance criteria
@@ -194,7 +194,7 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - Proceed through tasks in dependency order without repeatedly asking the user for routine decisions.
 - Use the supplied Nika photos as the authoritative reference; do not ask the user to re-describe her.
 - Preserve jersey numbers: Lera 11, Nika 14.
-- Never substitute CSS silhouettes or rough geometric SVGs for final character art and call them finished models.
+- Never substitute CSS silhouettes or rough geometric stand-ins for final character art and call them finished models.
 - Never replace interactive pinball components with a static background image.
 - Do not claim a build, deployment, test or visual match succeeded until its actual result is checked.
 - If a task genuinely requires a missing source file, account permission, or user-only decision, complete all independent work first and report only that blocker.
@@ -207,6 +207,6 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - [x] Pages deployment workflow now runs the same test suite before publishing, using Node 22.
 - [ ] CI and Pages deployment pass again for the final release-hardening commit.
 - [ ] Manually test on iPhone Safari and Android Chrome: start, plunger hold/release, both flippers, special, pause/resume, background/foreground, game over/restart, settings and offline revisit.
-- [ ] Verify no console errors, missing SVG assets, horizontal overflow or blocked controls.
+- [ ] Verify no console errors, missing PNG assets, horizontal overflow or blocked controls.
 - [ ] Verify portrait composition and safe-area spacing on narrow and tall screens.
 - [ ] Final visual review of Nika #14 and Lera #11 illustrations; confirm they are presented as 2D illustrations, not rigged models.
