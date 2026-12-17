@@ -210,3 +210,25 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - [ ] Verify no console errors, missing PNG assets, horizontal overflow or blocked controls.
 - [ ] Verify portrait composition and safe-area spacing on narrow and tall screens.
 - [ ] Final visual review of Nika #14 and Lera #11 illustrations; confirm they are presented as 2D illustrations, not rigged models.
+
+
+## Autonomous implementation batch — 2026-12-17
+
+### Implemented in source
+- Lera is assigned to the upper attack / block half of the playfield.
+- Nika is assigned to the lower receive / libero half.
+- Upper attack bumpers are specialist contacts for Lera; lower save bumpers and lower flipper contacts are credited to Nika.
+- Both characters have independent reaction meters and role-driven poses.
+- Court-side spotlights and engraved role plates visually distinguish the two zones.
+- The cabinet and surrounding interface now use a unified chrome / cyan / magenta visual language, including mobile layout refinements.
+- Flipper pivots and blade length have been adjusted toward the approved reference geometry.
+- Direct touch input on the left and right halves of the playfield is implemented.
+
+### Remaining work — required before claiming reference-level visual completion
+1. Replace the current arena background with the approved high-resolution arena artwork, while keeping the ball, targets, bumpers, characters, flippers, net and launcher as separate live layers.
+2. Replace / refine every component sprite as one matched art set: chrome cabinet rails, shooter lane, plunger, flippers, bumpers, slingshots, wireform/orbit, target bank, net, drain apron and HUD.
+3. Review sprite placement against the new art so visible hardware and collision geometry are aligned.
+4. Redraw Lera and Nika as clean, high-resolution transparent character art with separate attack / block / receive poses; preserve their approved face designs and jersey numbers.
+5. Verify the complete build and tests on the final source revision, then verify the Pages deployment and perform manual iPhone Safari / Android Chrome checks.
+
+**Release rule:** the current changes are a gameplay / styling foundation, not a finished visual match. Do not mark the arena-art replacement, complete sprite pass, character-art pass or device sign-off as complete until each is actually delivered and verified.
