@@ -216,3 +216,9 @@ document.addEventListener('touchmove', event => {
   // Pinch gestures are never part of the game controls.
   if (event.touches.length > 1) event.preventDefault();
 }, { passive: false });
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline support unavailable',error));
+  });
+}
