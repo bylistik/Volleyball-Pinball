@@ -32,6 +32,7 @@ export class PinballGame {
   private bankProgress = 0;
   private nikaRescueReady = true;
   private rampCooldown = 0;
+  private rampRide = 0;
   private netCooldown = 0;
   private leftHitCooldown = 0;
   private rightHitCooldown = 0;
@@ -235,6 +236,26 @@ export class PinballGame {
     this.rampCooldown = Math.max(0, this.rampCooldown - dt);
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
+    if(this.rampRide>0){
+      this.rampRide=Math.max(0,this.rampRide-dt);
+      const progress=1-this.rampRide/.62;
+      const t=Math.max(0,Math.min(1,progress));
+      this.ball.x=355-7*Math.sin(t*Math.PI*.85);
+      this.ball.y=492-194*t;
+      this.velocity.x=0;this.velocity.y=0;
+      if(this.rampRide===0){
+        this.ball.x=300;this.ball.y=154;
+        this.velocity.x=-210;this.velocity.y=390;
+        this.addScore(900*this.rally);
+        this.power=Math.min(100,this.power+18);
+        this.rally=Math.min(9,this.rally+.35);
+        this.burst(350,410,this.colors.gold,26);
+        this.tone(990,.2,'sine',.05);
+        this.toast('ORBIT RAMP!');
+      }
+      this.updateHud();
+      return;
+    }
     if (this.toastTimer === 0) document.querySelector('#launch-hint')?.classList.remove('visible');
     const previousLeft = this.leftAnim;
     const previousRight = this.rightAnim;
@@ -322,17 +343,15 @@ export class PinballGame {
     this.collideSling(68,520,126,585,'left');
     this.collideSling(352,520,294,585,'right');
 
-    // Right orbit ramp: a successful lane entry loops the ball back into the upper court.
-    if (this.rampCooldown <= 0 && this.ball.x > 345 && this.ball.y > 330 && this.ball.y < 505 && this.velocity.y < 180) {
-      this.rampCooldown = 1.8;
-      this.ball.x = 300; this.ball.y = 154;
-      this.velocity.x = -210; this.velocity.y = 390;
-      this.addScore(900 * this.rally);
-      this.power = Math.min(100, this.power + 18);
-      this.rally = Math.min(9, this.rally + .35);
-      this.burst(350,410,this.colors.gold,26);
-      this.tone(990,.2,'sine',.05);
-      this.toast('ORBIT RAMP!');
+    // Orbit ramp entry switch: only a genuine upward-moving lane shot can enter.
+    // The ball then travels along the visible wireform before being returned to play.
+    if(this.rampCooldown<=0 && this.ball.x>352 && this.ball.y>330 && this.ball.y<505 && this.velocity.y< -80){
+      this.rampCooldown=2.2;
+      this.rampRide=.62;
+      this.velocity.x=0;this.velocity.y=0;
+      this.burst(355,this.ball.y,this.colors.gold,10);
+      this.tone(620,.08,'triangle',.035);
+      this.toast('ORBIT ENTRY!');
     }
 
     // Nika's libero instinct: one automatic save per ball, then the ultimate can recharge it.
