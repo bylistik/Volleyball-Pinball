@@ -889,11 +889,26 @@ export class PinballGame {
     c.strokeStyle='rgba(143,197,225,.42)';c.lineWidth=2;c.strokeRect(170,645,80,30);
     c.fillStyle='rgba(143,197,225,.35)';c.font='700 7px sans-serif';c.textAlign='center';c.fillText('DRAIN',210,663);
 
-    // Ball motion trail.
+    // Speed-responsive volleyball trail: a soft outer glow and a narrow luminous core.
     if(this.active){
-      for(let i=0;i<this.trail.length;i++){
-        const p=this.trail[i];c.save();c.globalAlpha=(i/this.trail.length)*.22;c.fillStyle=this.accent();
-        c.beginPath();c.arc(p.x,p.y,2+i*.55,0,Math.PI*2);c.fill();c.restore();
+      const speed=Math.hypot(this.velocity.x,this.velocity.y);
+      const energy=Math.max(0,Math.min(1,speed/850));
+      if(this.trail.length>1){
+        c.save();c.lineCap='round';c.lineJoin='round';
+        for(let i=1;i<this.trail.length;i++){
+          const a=this.trail[i-1],b=this.trail[i];
+          const age=i/this.trail.length;
+          c.globalAlpha=age*(.10+energy*.22);
+          c.strokeStyle=this.accent();c.lineWidth=(2+energy*5)*age;
+          c.shadowColor=this.accent();c.shadowBlur=5+energy*13;
+          c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+          if(i>this.trail.length-4){
+            c.globalAlpha=age*(.12+energy*.2);
+            c.strokeStyle='#e9fcff';c.lineWidth=.8+energy*1.1;c.shadowBlur=2;
+            c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+          }
+        }
+        c.restore();
       }
       this.drawBall(this.ball.x,this.ball.y);
     }else { this.drawBall(367,602); if(this.running) this.drawPlunger(); }
@@ -930,8 +945,14 @@ export class PinballGame {
 
   private drawBall(x:number,y:number) {
     const c=this.ctx;c.save();c.translate(x,y);c.rotate(this.ballAngle);
-    c.shadowColor='#65dff8';c.shadowBlur=20;
     const speed=Math.hypot(this.velocity.x,this.velocity.y);
+    const energy=Math.max(0,Math.min(1,speed/900));
+    c.shadowColor=this.accent();c.shadowBlur=13+energy*17;
+    const halo=c.createRadialGradient(0,0,8,0,0,23+energy*5);
+    halo.addColorStop(0,'rgba(255,255,255,0)');
+    halo.addColorStop(.58,this.character==='lera'?'rgba(255,82,125,.10)':'rgba(90,233,245,.10)');
+    halo.addColorStop(1,'rgba(90,220,245,0)');
+    c.fillStyle=halo;c.beginPath();c.arc(0,0,23+energy*5,0,Math.PI*2);c.fill();
     c.fillStyle='rgba(2,8,20,.28)';c.beginPath();c.ellipse(3,10,10+Math.min(4,speed/260),4,0,0,Math.PI*2);c.fill();
     if (this.volleyballImage.complete && this.volleyballImage.naturalWidth > 0) {
       c.drawImage(this.volleyballImage,-16,-16,32,32);
