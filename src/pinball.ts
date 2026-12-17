@@ -842,16 +842,31 @@ export class PinballGame {
     // High-detail authored net artwork; only the slight impact displacement is animated.
     c.save();
     const netAsset=this.pinballAssets.net;
+    const netOffset=this.reducedMotion?0:Math.sin(performance.now()*.012)*this.netShake*2;
     if(netAsset.complete&&netAsset.naturalWidth>0){
-      c.translate(0,this.reducedMotion?0:Math.sin(performance.now()*.012)*this.netShake*2);
+      c.translate(0,netOffset);
       c.drawImage(netAsset,58,258,304,62);
+    }
+    // A brief elastic ripple makes net contact readable without changing the collision model.
+    if(this.netShake>.04&&!this.reducedMotion){
+      const impactX=Math.max(76,Math.min(344,this.ball.x));
+      const phase=1-this.netShake;
+      c.save();c.globalAlpha=this.netShake*.68;c.strokeStyle='#a5f7ff';c.lineWidth=1.5;
+      c.shadowColor='#62eaff';c.shadowBlur=10;
+      for(let ring=0;ring<2;ring++){
+        const radius=8+phase*34+ring*13;
+        c.beginPath();c.ellipse(impactX,289+netOffset,radius,7+phase*5,0,Math.PI,Math.PI*2);c.stroke();
+      }
+      c.restore();
     }
     c.restore();
 
     // Stainless orbit wireform is a dedicated high-resolution vector asset.
     const orbitAsset=this.pinballAssets.orbit;
     if(orbitAsset.complete&&orbitAsset.naturalWidth>0){
-      c.save();c.shadowColor='#69eaff';c.shadowBlur=8;
+      const rampPulse=!this.reducedMotion&&this.rampCooldown>1.82?Math.max(0,(2.2-this.rampCooldown)/.38):0;
+      c.save();c.shadowColor='#69eaff';c.shadowBlur=8+rampPulse*20;
+      if(rampPulse>0){c.globalAlpha=.72+rampPulse*.28;c.strokeStyle='#9af7ff';c.lineWidth=2+rampPulse*2;c.beginPath();c.ellipse(365,394,31+rampPulse*10,74+rampPulse*12,-.12,0,Math.PI*2);c.stroke();}
       c.drawImage(orbitAsset,318,286,92,220);c.restore();
     }
 
