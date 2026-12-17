@@ -103,13 +103,13 @@ export class PinballGame {
     this.ctx = context;
     this.arenaImage.onload = () => { this.arenaReady = true; this.draw(); };
     this.arenaImage.onerror = () => { this.arenaReady = false; this.draw(); };
-    this.arenaImage.src = './arena-bg.svg';
+    this.arenaImage.src = './arena-bg.png';
     this.volleyballImage.onload = () => this.draw();
     this.volleyballImage.onerror = () => this.draw(); 
-    this.volleyballImage.src = './volleyball.svg';
+    this.volleyballImage.src = './volleyball.png';
     const assetRoot='./assets/pinball/';
-    this.pinballAssets.attack.src=assetRoot+'bumper-attack.svg';this.pinballAssets.save.src=assetRoot+'bumper-save.svg';this.pinballAssets.combo.src=assetRoot+'bumper-combo.svg';
-    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';this.pinballAssets.net.src=assetRoot+'net-hd.svg';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.svg';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.svg';this.pinballAssets.inlane.src=assetRoot+'inlane-rails-hd.svg';this.pinballAssets.plunger.src=assetRoot+'plunger-hd.svg';this.pinballAssets.apron.src=assetRoot+'drain-apron-hd.svg';this.pinballAssets.sideRails.src=assetRoot+'cabinet-side-rails-hd.svg';this.pinballAssets.court.src=assetRoot+'playfield-markings-hd.svg';this.pinballAssets.targetBank.src=assetRoot+'target-bank-hd.svg';this.pinballAssets.plinth.src=assetRoot+'athlete-plinth-hd.svg';this.pinballAssets.hud.src=assetRoot+'backglass-hud-hd.svg';
+    this.pinballAssets.attack.src=assetRoot+'bumper-attack.png';this.pinballAssets.save.src=assetRoot+'bumper-save.png';this.pinballAssets.combo.src=assetRoot+'bumper-combo.png';
+    this.pinballAssets.target.src=assetRoot+'target.png';this.pinballAssets.flipper.src=assetRoot+'flipper.png';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.png';this.pinballAssets.net.src=assetRoot+'net-hd.png';this.pinballAssets.orbit.src=assetRoot+'orbit-ramp-hd.png';this.pinballAssets.sling.src=assetRoot+'slingshot-hd.png';this.pinballAssets.inlane.src=assetRoot+'inlane-rails-hd.png';this.pinballAssets.plunger.src=assetRoot+'plunger-hd.png';this.pinballAssets.apron.src=assetRoot+'drain-apron-hd.png';this.pinballAssets.sideRails.src=assetRoot+'cabinet-side-rails-hd.png';this.pinballAssets.court.src=assetRoot+'playfield-markings-hd.png';this.pinballAssets.targetBank.src=assetRoot+'target-bank-hd.png';this.pinballAssets.plinth.src=assetRoot+'athlete-plinth-hd.png';this.pinballAssets.hud.src=assetRoot+'backglass-hud-hd.png';
     for(const asset of Object.values(this.pinballAssets))asset.onload=()=>this.draw();
     this.leraImage.onload=()=>this.draw();this.leraImage.src='./assets/characters/lera/idle.png';
     this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./assets/characters/nika/idle.png';
