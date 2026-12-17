@@ -61,6 +61,8 @@ export class PinballGame {
   private trail: Vec[] = [];
   private toastTimer = 0;
   private soundEnabled = localStorage.getItem('vp-sound') !== 'off';
+  private volume = Math.max(0,Math.min(1,Number(localStorage.getItem('vp-volume')??0.65)));
+  private reducedMotion = localStorage.getItem('vp-reduced-motion') === 'on';
   private audio: AudioContext | null = null;
   private readonly colors = { pink:'#ff527d', cyan:'#5ae9f5', gold:'#ffd77a' };
   private bankTargets: StandupTarget[] = [
@@ -93,6 +95,16 @@ export class PinballGame {
     requestAnimationFrame(this.loop);
   }
 
+  setVolume(value:number) {
+    this.volume=Math.max(0,Math.min(1,value));
+    localStorage.setItem('vp-volume',String(this.volume));
+  }
+
+  setReducedMotion(enabled:boolean) {
+    this.reducedMotion=enabled;
+    localStorage.setItem('vp-reduced-motion',enabled?'on':'off');
+  }
+
   toggleSound() {
     this.soundEnabled = !this.soundEnabled;
     localStorage.setItem('vp-sound',this.soundEnabled?'on':'off');
@@ -112,7 +124,7 @@ export class PinballGame {
       const gain = this.audio.createGain();
       oscillator.type = wave;
       oscillator.frequency.setValueAtTime(frequency,this.audio.currentTime);
-      gain.gain.setValueAtTime(volume,this.audio.currentTime);
+      gain.gain.setValueAtTime(volume*this.volume,this.audio.currentTime);
       gain.gain.exponentialRampToValueAtTime(.001,this.audio.currentTime+duration);
       oscillator.connect(gain);gain.connect(this.audio.destination);
       oscillator.start();oscillator.stop(this.audio.currentTime+duration);
@@ -397,7 +409,7 @@ export class PinballGame {
     this.velocity.x=limited.x;this.velocity.y=limited.y;
 
     for (const p of this.particles) {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt; p.life -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt; p.life -= dt; if(this.reducedMotion)p.life-=dt*.7;
     }
     this.particles = this.particles.filter(p => p.life > 0);
     this.trail.push({x:this.ball.x,y:this.ball.y});
@@ -574,7 +586,8 @@ export class PinballGame {
   }
 
   private burst(x:number,y:number,color:string,count:number) {
-    for(let i=0;i<count;i++){
+    const particleCount=this.reducedMotion?Math.max(3,Math.round(count*.28)):count;
+    for(let i=0;i<particleCount;i++){
       const a=Math.random()*Math.PI*2,speed=65+Math.random()*240;
       this.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.35+Math.random()*.55,max:.9,size:1.5+Math.random()*3.5,color});
     }
