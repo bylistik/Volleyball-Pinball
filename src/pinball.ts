@@ -241,7 +241,7 @@ export class PinballGame {
     // Side rails and upper rail.
     if (this.ball.x < 42) { this.ball.x = 42; this.velocity.x = Math.abs(this.velocity.x) * .86; this.burst(42,this.ball.y,this.accent(),5); }
     if (this.ball.x > 378) { this.ball.x = 378; this.velocity.x = -Math.abs(this.velocity.x) * .86; this.burst(378,this.ball.y,this.accent(),5); }
-    if (this.ball.y < 88) { this.ball.y = 88; this.velocity.y = Math.abs(this.velocity.y) * .82; }
+    if (this.ball.y < 101) { this.ball.y = 101; this.velocity.y = Math.abs(this.velocity.y) * .82; }
 
     // Volleyball net: a timed block rebound, not a decorative line.
     if (this.netCooldown <= 0 && this.ball.y > 260 && this.ball.y < 286 && this.ball.x > 67 && this.ball.x < 353 && Math.abs(this.velocity.y) > 90) {
@@ -514,9 +514,10 @@ export class PinballGame {
       c.fillStyle=bg;c.fillRect(0,0,this.width,this.height);
     }
 
-    // Court rails and floor markings.
-    c.save();c.shadowBlur=22;c.shadowColor=this.accent();c.strokeStyle=this.character==='lera'?'#9d4b8a':'#3a9aa9';c.lineWidth=3;
-    c.beginPath();c.moveTo(32,82);c.lineTo(32,560);c.quadraticCurveTo(32,670,120,670);c.lineTo(300,670);c.quadraticCurveTo(388,670,388,560);c.lineTo(388,82);c.stroke();c.restore();
+    // Accent glow follows the inner cabinet rails exactly where the ball collides.
+    c.save();c.shadowBlur=15;c.shadowColor=this.accent();c.strokeStyle=this.accent();c.globalAlpha=.48;c.lineWidth=2;
+    c.beginPath();c.moveTo(42,104);c.lineTo(42,600);c.quadraticCurveTo(42,642,82,658);
+    c.moveTo(378,104);c.lineTo(378,600);c.quadraticCurveTo(378,642,338,658);c.stroke();c.restore();
     c.strokeStyle='rgba(125,190,224,.18)';c.lineWidth=1;c.strokeRect(54,125,312,395);
     c.beginPath();c.moveTo(54,322);c.lineTo(366,322);c.moveTo(54,430);c.lineTo(366,430);c.stroke();
 
