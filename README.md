@@ -1,32 +1,39 @@
 # Volleyball Pinball
 
-A mobile-first anime volleyball pinball arcade game starring Lera and Nika.
+A mobile-first anime volleyball pinball arcade game starring Lera (#11) and Nika (#14).
 
 ## Playstyles
 
-- **Lera #11 — Middle blocker / Attack:** stronger attack-target rebounds, attack-oriented flipper power, iron-block scoring and the Power Spike special.
-- **Nika — Libero / Defense:** stronger defensive-target rebounds, more power from flipper control, and one automatic Libero Rescue per ball when the charge threshold is met.
-- Character selection changes the rules and scoring incentives, not just the color palette.
+- **Lera #11 — Middle blocker / Attack:** attack-target scoring, stronger attack rebounds and the Power Spike special.
+- **Nika #14 — Libero / Defense:** defensive-target scoring, stronger control play and one automatic Libero Rescue per ball.
+- Character selection changes scoring and playstyle incentives, not just the color palette.
 
 ## Current playable systems
 
-- Canvas-based pinball table with side rails, bumpers, a reactive volleyball net and an orbit ramp.
-- Segment-based flipper collision with separate left/right controls.
-- Three-target combo chain, rally multiplier and special meter.
-- Manually activated character ultimate when the meter reaches 100%.
-- Nika's one-use clutch rescue, rechargeable by her special.
-- Personal-best score saved locally in the browser.
-- Procedural particle bursts, ball trails, arena glow and synthesized arcade sound effects.
-- Responsive portrait-first layout with keyboard and touch controls.
+- Portrait-first Canvas 2D pinball table with a dedicated shooter lane and spring plunger.
+- Hold-to-charge, release-to-launch serve mechanic.
+- Two pivot-mounted flippers with segment collision and angular surface-velocity transfer.
+- Fixed-step 120 Hz physics simulation for more consistent collisions across refresh rates.
+- Five pop-bumper assemblies with individual lockout timers and character-specific scoring.
+- Three stand-up targets in a scoring bank with hit animation and reset cooldown.
+- Functional triangular slingshots with matching rubber assemblies.
+- Side rails, reactive volleyball net, orbit route, drain and three-ball match loop.
+- Rally multiplier, target-bank bonus, special meter and character abilities.
+- Nika's one-use clutch rescue per ball, rechargeable by her special.
+- Personal-best score and sound preference saved locally.
+- Procedural impact particles, rolling volleyball rotation, ball trail and synthesized arcade effects.
+- Responsive touch and keyboard controls.
 
 ## Controls
 
 | Action | Mobile | Keyboard |
 |---|---|---|
-| Left flipper | LEFT button | A / ← |
-| Right flipper | RIGHT button | D / → |
-| Serve / next ball | SERVE button | Space |
+| Left flipper | Hold LEFT | A / ← |
+| Right flipper | Hold RIGHT | D / → |
+| Charge and launch | Hold SERVE, then release | Hold Space, then release |
 | Character special | USE SPECIAL | E |
+
+Start a match first. After the start screen closes, hold SERVE/Space to pull the spring plunger; release it to launch. Each subsequent ball uses the same launcher.
 
 ## Run locally
 
@@ -41,12 +48,10 @@ npm run dev
 npm run build
 ```
 
-## Development roadmap
+## Production roadmap
 
-1. Tune and validate the physics across mobile and desktop.
-2. Add bespoke high-resolution character and arena art assets.
-3. Expand arena-specific hazards, bonus routes and mission objectives.
-4. Add career progression, unlocks, records and save slots.
-5. Polish animation, sound mix, accessibility and performance.
+See [docs/PRODUCTION_ROADMAP.md](docs/PRODUCTION_ROADMAP.md) for the full production plan, art direction, QA checklist and completion criteria.
 
-The current branch contains the playable arcade foundation; the full career and final art production are still in development.
+## Current production status
+
+The playable foundation is implemented, but this is not yet the final visual release. The current character SVGs are interim art and the arena is still a stylized base layer. Final anime character illustrations, premium playfield artwork, richer physical assemblies, deeper physics validation and career progression remain in the roadmap. Do not mistake concept art or interim SVGs for final rigged character models.
