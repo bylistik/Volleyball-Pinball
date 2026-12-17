@@ -183,3 +183,58 @@ button:focus-visible,input:focus-visible{outline:2px solid #8ff8ff;outline-offse
 @media(max-height:740px){.start-menu{min-height:calc(100dvh - 60px);padding:10px}.menu-player{min-height:190px}.menu-subtitle{margin-bottom:12px}.menu-mode{margin-bottom:12px}}
 @media(max-height:680px){.menu-player{min-height:160px}.menu-player small{font-size:8px}.menu-play{margin-top:10px}.game-layout.game-active{height:calc(100dvh - 58px)}}
 @media(max-width:390px){.menu-player{min-height:190px}.menu-player b{font-size:23px}.menu-player small{font-size:8px}}
+
+/* Final one-viewport game shell: the match itself never requires page scrolling. */
+html,body,#root{min-height:100%;width:100%;margin:0}
+.start-menu{min-height:calc(100svh - 78px)}
+.game-layout{display:none}
+body.match-mode{height:100svh;overflow:hidden;touch-action:none}
+body.match-mode .shell{height:100svh;min-height:0;max-width:100%;padding:7px 10px 8px;overflow:hidden;display:flex;flex-direction:column}
+body.match-mode .topbar{flex:0 0 42px;padding:0 2px 6px}
+body.match-mode .brand-mark{width:30px;height:30px;border-radius:8px}
+body.match-mode .brand{gap:7px}
+body.match-mode .brand b{font-size:11px}
+body.match-mode .brand small{font-size:7px}
+body.match-mode .top-meta{font-size:7px}
+body.match-mode .icon-button{width:30px;height:30px;border-radius:8px}
+body.match-mode .start-menu,body.match-mode .intro,body.match-mode .character-select,body.match-mode footer{display:none!important}
+body.match-mode .game-layout.game-active{display:block;flex:1;min-height:0;height:auto;max-width:560px;width:100%;margin:0 auto;overflow:hidden}
+body.match-mode .game-layout.game-active .game-heading,body.match-mode .game-layout.game-active .mechanic-strip{display:none}
+body.match-mode .game-layout.game-active .career-bar{height:32px;min-height:32px;margin:0 auto 4px;padding:3px 8px;display:flex;align-items:center}
+body.match-mode .game-layout.game-active .career-copy span{font-size:6px}
+body.match-mode .game-layout.game-active .career-copy b{font-size:9px}
+body.match-mode .game-layout.game-active .career-copy small{font-size:6px}
+body.match-mode .game-layout.game-active .career-bar button{font-size:7px;padding:5px 8px}
+body.match-mode .game-layout.game-active .machine-wrap{height:calc(100% - 36px);min-height:0;gap:4px;align-items:stretch}
+body.match-mode .game-layout.game-active .machine{width:auto;flex:1;min-width:0;min-height:0;padding:5px;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;gap:0}
+body.match-mode .game-layout.game-active .machine-side{width:11px;font-size:5px;letter-spacing:.5px}
+body.match-mode .game-layout.game-active .machine-hud{padding:0 4px 3px;flex:0 0 auto}
+body.match-mode .game-layout.game-active .machine-hud small{font-size:6px}
+body.match-mode .game-layout.game-active .machine-hud strong{font-size:12px;margin-top:0}
+body.match-mode .game-layout.game-active .record-line{padding:0 4px 3px;font-size:5px;flex:0 0 auto}
+body.match-mode .game-layout.game-active .target-progress{padding:0 4px 3px;gap:4px;flex:0 0 auto}
+body.match-mode .game-layout.game-active .target-caption{font-size:5px}
+body.match-mode .game-layout.game-active .target-lamps{gap:3px}
+body.match-mode .game-layout.game-active .target-lamps i{width:10px;height:4px}
+body.match-mode .game-layout.game-active .target-progress>b{font-size:7px}
+body.match-mode .game-layout.game-active .canvas-frame{height:auto;min-height:0;flex:1 1 0;aspect-ratio:420/720}
+body.match-mode .game-layout.game-active .power-row{padding:4px 3px;flex:0 0 auto}
+body.match-mode .game-layout.game-active .power-label{font-size:6px}
+body.match-mode .game-layout.game-active .power-track{height:4px;margin-top:4px}
+body.match-mode .game-layout.game-active .machine-controls{gap:4px;padding:2px 0;flex:0 0 auto}
+body.match-mode .game-layout.game-active .flipper-key,body.match-mode .game-layout.game-active .serve-key{padding:9px 3px;font-size:6px;border-radius:7px}
+body.match-mode .game-layout.game-active .special-button{margin-top:3px;padding:6px 7px;flex:0 0 auto;font-size:6px}
+body.match-mode .game-layout.game-active .special-button b{font-size:6px}
+body.match-mode .game-layout.game-active .pause-button{margin-top:3px;padding:5px;font-size:6px;flex:0 0 auto}
+body.match-mode .settings-panel{position:absolute;z-index:20;right:10px;top:52px;width:min(280px,calc(100vw - 20px));padding:12px;background:#0c1730f5;border:1px solid #6be8f566;border-radius:12px;box-shadow:0 14px 40px #000b}
+.back-menu{display:none}
+body.match-mode .back-menu{display:inline-grid;place-items:center}
+@media(max-height:700px){
+ body.match-mode .topbar{flex-basis:36px}
+ body.match-mode .game-layout.game-active .career-bar{height:27px;min-height:27px}
+ body.match-mode .game-layout.game-active .machine-wrap{height:calc(100% - 31px)}
+ body.match-mode .game-layout.game-active .flipper-key,body.match-mode .game-layout.game-active .serve-key{padding:7px 2px}
+ body.match-mode .game-layout.game-active .special-button{padding:4px 6px}
+ body.match-mode .game-layout.game-active .pause-button{padding:4px}
+}
+@media(max-width:390px){.menu-player{min-height:clamp(150px,27svh,210px)}}
