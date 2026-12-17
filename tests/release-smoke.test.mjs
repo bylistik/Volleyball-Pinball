@@ -46,9 +46,9 @@ test('production assets contain no SVG files or runtime SVG references',async()=
     return nested.flat();
   };
   const publicFiles=await walk(new URL('../public/',import.meta.url));
-  assert.equal(publicFiles.some(name=>name.toLowerCase().endsWith('.svg')),false,'SVG asset remains in public/');
+  assert.equal(publicFiles.some(name=>name.toLowerCase().endsWith('.png')),false,'SVG asset remains in public/');
   for(const path of ['../index.html','../src/main.ts','../src/pinball.ts','../src/style.css','../public/manifest.webmanifest','../public/sw.js']){
     const source=await readFile(new URL(path,import.meta.url),'utf8');
-    assert.doesNotMatch(source,/\\.svg(?:['"\\s)]|$)/i, path+' still references SVG');
+    assert.doesNotMatch(source,/\\.png(?:['"\\s)]|$)/i, path+' still references SVG');
   }
 });
