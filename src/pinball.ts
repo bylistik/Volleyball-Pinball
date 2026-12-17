@@ -28,6 +28,7 @@ export class PinballGame {
   private rally = 1;
   private balls = 3;
   private targets = 0;
+  private bankProgress = 0;
   private nikaRescueReady = true;
   private rampCooldown = 0;
   private netCooldown = 0;
@@ -117,6 +118,7 @@ export class PinballGame {
       this.rally = 1;
       this.balls = 3;
       this.targets = 0;
+      this.bankProgress = 0;
       this.nikaRescueReady = true;
       for (const bumper of this.bumpers) { bumper.pulse = 0; bumper.lock = 0; }
       for (const target of this.bankTargets) {target.down=0;target.cooldown=0;}
@@ -294,10 +296,10 @@ export class PinballGame {
         }
         target.down=.22;target.cooldown=1.1;
         this.addScore(650*this.rally);this.power=Math.min(100,this.power+12);
-        this.rally=Math.min(9,this.rally+.22);this.targets++;
+        this.rally=Math.min(9,this.rally+.22);this.bankProgress++;
         this.burst(target.x,target.y,this.colors.gold,18);this.tone(820,.12,'triangle',.04);
         this.toast(target.label+' TARGET!');
-        if(this.targets>=3){this.targets=0;this.addScore(1800);this.power=Math.min(100,this.power+18);this.toast('TARGET BANK COMPLETE!');}
+        if(this.bankProgress>=3){this.bankProgress=0;this.addScore(1800);this.power=Math.min(100,this.power+18);this.rally=Math.min(9,this.rally+.5);this.toast('TARGET BANK COMPLETE!');}
       }
     }
 
@@ -479,8 +481,8 @@ export class PinballGame {
     const fill=document.querySelector<HTMLElement>('#power-fill');
     if(fill)fill.style.width=this.power+'%';
     set('#best-score',String(this.best).padStart(6,'0'));
-    set('#target-count',String(this.targets)+' / 3');
-    for(let i=1;i<=3;i++)document.querySelector('#target-lamp-'+i)?.classList.toggle('lit',i<=this.targets);
+    set('#target-count',String(this.bankProgress)+' / 3');
+    for(let i=1;i<=3;i++)document.querySelector('#target-lamp-'+i)?.classList.toggle('lit',i<=this.bankProgress);
     const special=document.querySelector<HTMLButtonElement>('#special');
     if(special){special.disabled=this.power<100||!this.active;special.classList.toggle('ready',this.power>=100&&this.active);}
     set('#special-state',this.power>=100?'READY':this.character==='lera'?'SPIKE':'SAVE');
