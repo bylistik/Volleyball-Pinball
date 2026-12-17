@@ -681,12 +681,35 @@ export class PinballGame {
     drawCharacter('lera',43);
     drawCharacter('nika',309);
 
-    // Accent glow follows the inner cabinet rails exactly where the ball collides.
-    c.save();c.shadowBlur=15;c.shadowColor=this.accent();c.strokeStyle=this.accent();c.globalAlpha=.48;c.lineWidth=2;
-    c.beginPath();c.moveTo(42,104);c.lineTo(42,600);c.quadraticCurveTo(42,642,82,658);
-    c.moveTo(378,104);c.lineTo(378,600);c.quadraticCurveTo(378,642,338,658);c.stroke();c.restore();
-    c.strokeStyle='rgba(125,190,224,.18)';c.lineWidth=1;c.strokeRect(54,125,312,395);
-    c.beginPath();c.moveTo(54,322);c.lineTo(366,322);c.moveTo(54,430);c.lineTo(366,430);c.stroke();
+    // Layered cabinet side rails: dark steel chassis, brushed-metal lips and recessed fasteners.
+    c.save();
+    const rail=(x:number,flip:boolean)=>{
+      c.save();c.translate(x,0);if(flip)c.scale(-1,1);
+      const body=c.createLinearGradient(-7,0,8,0);
+      body.addColorStop(0,'#050b18');body.addColorStop(.24,'#243b55');body.addColorStop(.48,'#a8c5d5');body.addColorStop(.62,'#38536e');body.addColorStop(1,'#080f20');
+      c.fillStyle=body;c.strokeStyle='rgba(219,244,255,.62)';c.lineWidth=1;
+      c.beginPath();c.moveTo(-7,104);c.lineTo(7,104);c.lineTo(7,598);c.quadraticCurveTo(7,635,39,653);c.lineTo(31,661);c.quadraticCurveTo(-7,641,-7,598);c.closePath();c.fill();c.stroke();
+      c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=1.2;c.beginPath();c.moveTo(-2,111);c.lineTo(-2,594);c.quadraticCurveTo(-2,627,30,649);c.stroke();
+      c.strokeStyle=this.accent();c.globalAlpha=.65;c.lineWidth=2;c.shadowBlur=12;c.shadowColor=this.accent();
+      c.beginPath();c.moveTo(5,112);c.lineTo(5,592);c.quadraticCurveTo(5,628,34,647);c.stroke();
+      c.shadowBlur=0;c.globalAlpha=1;
+      for(const y of [125,246,365,486,578]){
+        c.fillStyle='#0a1424';c.beginPath();c.arc(0,y,3.2,0,Math.PI*2);c.fill();
+        c.strokeStyle='#d5e8f2';c.lineWidth=1;c.beginPath();c.arc(0,y,2,0,Math.PI*2);c.stroke();
+        c.strokeStyle='#506b82';c.beginPath();c.moveTo(-1.3,y);c.lineTo(1.3,y);c.stroke();
+      }
+      c.restore();
+    };
+    rail(43,false);rail(377,true);c.restore();
+    // Playfield inset seams and court-zone markings.
+    c.save();c.strokeStyle='rgba(174,222,239,.22)';c.lineWidth=1;
+    c.strokeRect(55,125,310,395);
+    c.strokeStyle='rgba(220,244,255,.16)';c.setLineDash([3,6]);
+    c.beginPath();c.moveTo(61,322);c.lineTo(359,322);c.moveTo(61,430);c.lineTo(359,430);c.stroke();
+    c.setLineDash([]);
+    c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=2;
+    c.beginPath();c.moveTo(58,128);c.lineTo(362,128);c.moveTo(58,517);c.lineTo(362,517);c.stroke();
+    c.restore();
 
     // Attack and defense court zones.
     c.save();c.setLineDash([5,7]);c.strokeStyle='rgba(255,255,255,.15)';c.lineWidth=1;
