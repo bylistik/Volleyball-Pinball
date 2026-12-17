@@ -192,6 +192,21 @@ export class PinballGame {
     this.toast('PULL THE PLUNGER');
   }
 
+  stop() {
+    this.running=false;
+    this.active=false;
+    this.paused=false;
+    this.left=false;
+    this.right=false;
+    this.plungerHeld=false;
+    this.guidedLaunch=false;
+    this.velocity={x:0,y:0};
+    this.trail=[];
+    this.particles=[];
+    this.updateHud();
+    this.draw();
+  }
+
   togglePause() {
     if(!this.running)return false;
     this.paused=!this.paused;
