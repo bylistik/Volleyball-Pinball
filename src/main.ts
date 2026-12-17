@@ -48,6 +48,11 @@ root.innerHTML = `
             <div class="hud-right"><small>BALLS</small><strong id="balls">03</strong></div>
           </div>
           <div class="record-line"><span>PERSONAL BEST</span><b id="best-score">000000</b></div>
+          <div class="target-progress" aria-label="Target combo progress">
+            <span class="target-caption">TARGET BANK</span>
+            <div class="target-lamps"><i id="target-lamp-1"></i><i id="target-lamp-2"></i><i id="target-lamp-3"></i></div>
+            <b id="target-count">0 / 3</b>
+          </div>
           <div class="canvas-frame"><canvas id="game" aria-label="Interactive volleyball pinball table"></canvas>
             <div class="launch-hint" id="launch-hint">TAP SERVE TO CONTINUE</div>
             <div class="game-overlay" id="game-overlay">
