@@ -2,6 +2,7 @@ type Character = 'lera' | 'nika';
 type Vec = { x: number; y: number };
 type Bumper = { x: number; y: number; r: number; label: string; type: 'attack'|'save'|'combo'; pulse: number; lock: number };
 type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string};
+type StandupTarget = {x:number;y:number;label:string;down:number;cooldown:number};
 
 export class PinballGame {
   private canvas: HTMLCanvasElement;
@@ -46,6 +47,11 @@ export class PinballGame {
   private soundEnabled = true;
   private audio: AudioContext | null = null;
   private readonly colors = { pink:'#ff527d', cyan:'#5ae9f5', gold:'#ffd77a' };
+  private bankTargets: StandupTarget[] = [
+    {x:145,y:132,label:'ACE',down:0,cooldown:0},
+    {x:210,y:118,label:'BLOCK',down:0,cooldown:0},
+    {x:275,y:132,label:'DIG',down:0,cooldown:0}
+  ];
   private bumpers: Bumper[] = [
     {x:116,y:198,r:37,label:'SPIKE',type:'attack',pulse:0,lock:0},
     {x:304,y:198,r:37,label:'SAVE',type:'save',pulse:0,lock:0},
@@ -112,6 +118,7 @@ export class PinballGame {
       this.targets = 0;
       this.nikaRescueReady = true;
       for (const bumper of this.bumpers) { bumper.pulse = 0; bumper.lock = 0; }
+      for (const target of this.bankTargets) {target.down=0;target.cooldown=0;}
     }
     this.running = true;
     this.active = false;
@@ -268,6 +275,27 @@ export class PinballGame {
           this.velocity.y *= 1.035;
           if (b.lock <= 0) this.hitBumper(b);
         }
+      }
+    }
+
+    // Stand-up target bank: rectangular face collision, one scoring event per reset.
+    for(const target of this.bankTargets){
+      target.cooldown=Math.max(0,target.cooldown-dt);
+      target.down=Math.max(0,target.down-dt);
+      if(target.cooldown>0)continue;
+      const dx=this.ball.x-target.x,dy=this.ball.y-target.y;
+      if(Math.abs(dx)<17 && Math.abs(dy)<12){
+        if(Math.abs(this.velocity.y)>=Math.abs(this.velocity.x)){
+          this.ball.y=target.y+(dy<0?-12:12);this.velocity.y=-this.velocity.y*.9;
+        }else{
+          this.ball.x=target.x+(dx<0?-17:17);this.velocity.x=-this.velocity.x*.88;
+        }
+        target.down=.22;target.cooldown=1.1;
+        this.addScore(650*this.rally);this.power=Math.min(100,this.power+12);
+        this.rally=Math.min(9,this.rally+.22);this.targets++;
+        this.burst(target.x,target.y,this.colors.gold,18);this.tone(820,.12,'triangle',.04);
+        this.toast(target.label+' TARGET!');
+        if(this.targets>=3){this.targets=0;this.addScore(1800);this.power=Math.min(100,this.power+18);this.toast('TARGET BANK COMPLETE!');}
       }
     }
 
@@ -511,6 +539,24 @@ export class PinballGame {
     c.strokeStyle='#ffd77a';c.lineWidth=2;c.shadowBlur=12;c.shadowColor='#ffd77a';
     c.beginPath();c.moveTo(355,492);c.bezierCurveTo(398,430,393,330,348,298);c.stroke();
     c.fillStyle='#ffe5a0';c.font='800 8px sans-serif';c.textAlign='center';c.fillText('ORBIT',365,390);c.restore();
+
+    // Three illuminated stand-up targets mounted on a shared metal bank.
+    c.save();
+    c.fillStyle='#0a1428';c.strokeStyle='#8ca9c4';c.lineWidth=2;
+    c.beginPath();c.roundRect(111,91,198,69,8);c.fill();c.stroke();
+    for(const t of this.bankTargets){
+      const lowered=t.down>0;
+      const y=t.y+(lowered?8:0);
+      c.shadowColor='#ffd77a';c.shadowBlur=lowered?2:13;
+      const face=c.createLinearGradient(t.x-14,y-12,t.x+14,y+12);
+      face.addColorStop(0,lowered?'#665c49':'#fff0b7');
+      face.addColorStop(.3,lowered?'#8a713e':'#ffd77a');
+      face.addColorStop(1,'#533e25');
+      c.fillStyle=face;c.fillRect(t.x-13,y-10,26,20);
+      c.shadowBlur=0;c.strokeStyle='#f8e6b2';c.lineWidth=1.5;c.strokeRect(t.x-13,y-10,26,20);
+      c.fillStyle='#10182b';c.font='900 6px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t.label,t.x,y);
+    }
+    c.restore();
 
     // Physical pop-bumper assemblies: metal mounting plate, rubber skirt,
     // illuminated cap, chrome lip and visible mounting screws.
