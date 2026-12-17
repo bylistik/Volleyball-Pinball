@@ -499,6 +499,12 @@ export class PinballGame {
       localStorage.setItem('vp-best',String(this.best));
       this.toast('MATCH OVER');
       document.querySelector('#game-overlay')?.classList.remove('hidden');
+      const title=document.querySelector('#game-overlay h3');
+      const copy=document.querySelector('#game-overlay p');
+      if(title)title.innerHTML='MATCH <em>OVER.</em>';
+      if(copy)copy.textContent='Final score: '+this.score.toLocaleString()+' points. Ready for another rally?';
+      const pause=document.querySelector<HTMLButtonElement>('#pause-game');
+      if(pause)pause.disabled=true;
       const start=document.querySelector<HTMLButtonElement>('#start-game');
       if(start) start.textContent='PLAY AGAIN →';
     } else {
