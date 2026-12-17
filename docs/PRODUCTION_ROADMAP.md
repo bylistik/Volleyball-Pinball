@@ -107,6 +107,9 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 ## Latest implementation notes
 
 - The target-bank progress HUD now tracks only the three stand-up targets; bumper combo scoring has its own independent counter.
+- Orbit ramp now requires a genuine upward-moving entry and animates the ball along the visible wireform before ejecting it back into the playfield; it no longer teleports the ball instantly.
+- Added a global ball speed governor to keep high-energy shots controllable and reduce tunnelling risk.
+- Match-over screen now reports the final score, disables pause, and resets correctly when a new match starts.
 - Added a pause/resume state that freezes the simulation without resetting the current ball or score.
 - Pause state clears held controls so flippers/plunger cannot remain stuck after opening the overlay.
 - The build and Pages deployment were verified successfully at commit `d880333c`. Newer pause/target-HUD commits are awaiting their own CI and deployment checks.
