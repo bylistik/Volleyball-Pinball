@@ -182,6 +182,7 @@ document.querySelector<HTMLButtonElement>('#menu-play')!.addEventListener('click
   careerToggle.classList.toggle('active',careerEnabled);
   game.setCareerMode(careerEnabled);
   game.start();
+  game.refreshLayout();
   document.querySelector<HTMLButtonElement>('#pause-game')!.disabled=false;
 });
 document.querySelector<HTMLButtonElement>('#back-menu')!.addEventListener('click',()=>{
@@ -206,7 +207,7 @@ document.querySelector('#start-game')!.addEventListener('click', () => {
     overlayTitle.innerHTML='FIRST <em>SERVE.</em>';
     overlayCopy.textContent='Hold SERVE to pull back the spring plunger, release to launch, then use LEFT and RIGHT flippers.';
     startButton.textContent='START MATCH →';
-    game.start();pauseButton.disabled=false;pauseButton.textContent='Ⅱ  PAUSE MATCH';
+    game.start();game.refreshLayout();pauseButton.disabled=false;pauseButton.textContent='Ⅱ  PAUSE MATCH';
   }
 });
 pauseButton.addEventListener('click',()=>{
