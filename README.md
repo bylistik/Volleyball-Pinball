@@ -58,6 +58,7 @@ npm run dev
 ## Build
 
 ```bash
+npm test
 npm run build
 ```
 
