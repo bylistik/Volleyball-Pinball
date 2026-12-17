@@ -17,6 +17,7 @@ export class PinballGame {
   private velocity: Vec = { x: 0, y: 0 };
   private active = false;
   private running = false;
+  private paused = false;
   private character: Character = 'lera';
   private left = false;
   private right = false;
@@ -124,6 +125,7 @@ export class PinballGame {
       for (const target of this.bankTargets) {target.down=0;target.cooldown=0;}
     }
     this.running = true;
+    this.paused = false;
     this.active = false;
     this.plungerHeld = false;
     this.ball = {x:367,y:602};
@@ -132,6 +134,13 @@ export class PinballGame {
     this.updateHud();
     this.showHint(true);
     this.toast('PULL THE PLUNGER');
+  }
+
+  togglePause() {
+    if(!this.running)return false;
+    this.paused=!this.paused;
+    if(this.paused){this.left=false;this.right=false;this.plungerHeld=false;}
+    return this.paused;
   }
 
   setPlunger(down:boolean) {
@@ -203,7 +212,7 @@ export class PinballGame {
     const frameDt = Math.min((time - (this.lastTime || time)) / 1000, 0.05);
     this.lastTime = time;
     if(this.running && !this.active && this.plungerHeld) this.plungerCharge=Math.min(1,this.plungerCharge+frameDt*0.72);
-    if (this.running && this.active) {
+    if (this.running && this.active && !this.paused) {
       // Fixed-step simulation keeps collisions stable across 60/120/144 Hz displays.
       this.accumulator = Math.min(this.accumulator + frameDt, 0.1);
       const step = 1 / 120;
@@ -450,6 +459,7 @@ export class PinballGame {
 
   private loseBall() {
     this.active=false;
+    this.paused=false;
     this.balls--;
     this.rally=1;
     this.targets=0;
