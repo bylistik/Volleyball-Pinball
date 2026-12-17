@@ -298,6 +298,15 @@ export class PinballGame {
     else this.right = down;
   }
 
+  refreshLayout() {
+    // The match screen is revealed after construction; wait for iOS layout
+    // to commit the visible canvas dimensions before its first match frame.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      this.resize();
+      this.draw();
+    }));
+  }
+
   private resize = () => {
     const rect = this.canvas.getBoundingClientRect();
     // The game is created while its parent is hidden in the start menu.
