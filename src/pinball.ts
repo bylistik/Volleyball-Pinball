@@ -13,6 +13,7 @@ export class PinballGame {
   private volleyballImage = new Image();
   private leraImage = new Image();
   private nikaImage = new Image();
+  private pinballAssets: Record<'attack'|'save'|'combo'|'target'|'flipper'|'shooter',HTMLImageElement> = {attack:new Image(),save:new Image(),combo:new Image(),target:new Image(),flipper:new Image(),shooter:new Image()};
   private poseCurrent: 'idle'|'run'|'receive'|'jump' = 'idle';
   private posePrevious: 'idle'|'run'|'receive'|'jump' = 'idle';
   private poseBlend = 1;
@@ -100,6 +101,10 @@ export class PinballGame {
     this.arenaImage.onload = () => { this.arenaReady = true; this.draw(); };
     this.arenaImage.src = './arena-bg.svg';
     this.volleyballImage.src = './volleyball.svg';
+    const assetRoot='./assets/pinball/';
+    this.pinballAssets.attack.src=assetRoot+'bumper-attack.svg';this.pinballAssets.save.src=assetRoot+'bumper-save.svg';this.pinballAssets.combo.src=assetRoot+'bumper-combo.svg';
+    this.pinballAssets.target.src=assetRoot+'target.svg';this.pinballAssets.flipper.src=assetRoot+'flipper.svg';this.pinballAssets.shooter.src=assetRoot+'shooter-rail.svg';
+    for(const asset of Object.values(this.pinballAssets))asset.onload=()=>this.draw();
     this.leraImage.onload=()=>this.draw();this.leraImage.src='./assets/characters/lera/idle.png';
     this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./assets/characters/nika/idle.png';
     for(const who of ['lera','nika'] as const){
@@ -879,77 +884,22 @@ export class PinballGame {
     c.fillStyle='#ffe5a0';c.font='800 8px sans-serif';c.textAlign='center';c.fillText('ORBIT',365,390);
     c.restore();
 
-    // Three illuminated stand-up targets mounted on a shared metal bank.
-    c.save();
-    c.fillStyle='#0a1428';c.strokeStyle='#8ca9c4';c.lineWidth=2;
-    c.beginPath();c.roundRect(111,91,198,69,8);c.fill();c.stroke();
+    // Authored target illustrations with live recoil and state labels.
+    c.save();c.fillStyle='rgba(4,12,27,.88)';c.strokeStyle='#9cc6dc';c.lineWidth=2;c.beginPath();c.roundRect(111,91,198,69,8);c.fill();c.stroke();
+    const targetImage=this.pinballAssets.target;
     for(const t of this.bankTargets){
-      const lowered=t.down>0;
-      const recoil=lowered?Math.sin((1-t.down/.34)*Math.PI)*5:0;
-      const y=t.y+(lowered?8-recoil:0);
-      c.shadowColor='#ffd77a';c.shadowBlur=lowered?2:13;
-      const face=c.createLinearGradient(t.x-14,y-12,t.x+14,y+12);
-      face.addColorStop(0,lowered?'#665c49':'#fff0b7');
-      face.addColorStop(.3,lowered?'#8a713e':'#ffd77a');
-      face.addColorStop(1,'#533e25');
-      // Hinged target face, steel hinge bar, side pins and recessed label window.
-      c.fillStyle='#17263b';c.fillRect(t.x-16,y-13,32,26);
-      c.fillStyle=face;c.fillRect(t.x-12,y-9,24,18);
-      c.shadowBlur=0;c.strokeStyle='#f8e6b2';c.lineWidth=1.5;c.strokeRect(t.x-12,y-9,24,18);
-      c.fillStyle='#dceaf2';c.fillRect(t.x-17,y-13,3,26);c.fillRect(t.x+14,y-13,3,26);
-      c.fillStyle='#718ba2';for(const sy of [y-10,y+10]){c.beginPath();c.arc(t.x,sy,1.5,0,Math.PI*2);c.fill();}
-      c.fillStyle='#10182b';c.font='900 6px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t.label,t.x,y);
+      const lowered=t.down>0;const recoil=lowered?Math.sin((1-t.down/.34)*Math.PI)*5:0;const y=t.y+(lowered?8-recoil:0);
+      if(targetImage.complete&&targetImage.naturalWidth>0)c.drawImage(targetImage,t.x-32,y-27,64,54);
+      c.fillStyle='#17253a';c.font='900 6px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t.label,t.x,y+1);
     }
     c.restore();
 
-    // Physical pop-bumper assemblies: metal mounting plate, rubber skirt,
-    // illuminated cap, chrome lip and visible mounting screws.
-    for(const b of this.bumpers){
-      const color=b.type==='attack'?this.colors.pink:b.type==='save'?this.colors.cyan:this.colors.gold;
-      const radius=b.r+b.pulse*4;
-      c.save();
-      c.shadowColor=color;c.shadowBlur=8+b.pulse*24;
-      const plate=c.createRadialGradient(b.x-5,b.y-7,2,b.x,b.y,b.r+13);
-      plate.addColorStop(0,'#7187a5');plate.addColorStop(.58,'#263650');plate.addColorStop(1,'#080f20');
-      c.fillStyle=plate;c.beginPath();c.arc(b.x,b.y,b.r+13,0,Math.PI*2);c.fill();
-      c.shadowBlur=0;c.strokeStyle='#d9f6ff';c.lineWidth=2.8;c.stroke();
-      // Machined chrome rings, engraved radial grooves and fasteners give each
-      // pop bumper a physical, manufactured pinball-part appearance.
-      c.strokeStyle='rgba(220,246,255,.58)';c.lineWidth=1.15;
-      c.beginPath();c.arc(b.x,b.y,b.r+10,0,Math.PI*2);c.stroke();
-      c.strokeStyle='rgba(4,12,29,.72)';c.lineWidth=2;
-      c.beginPath();c.arc(b.x,b.y,b.r+5,0,Math.PI*2);c.stroke();
-      for(let groove=0;groove<16;groove++){
-        const a=groove*Math.PI/8;
-        const inner=b.r+5,outer=b.r+11;
-        c.strokeStyle=groove%2?'rgba(210,240,255,.65)':'rgba(5,15,34,.9)';
-        c.lineWidth=1.3;c.beginPath();
-        c.moveTo(b.x+Math.cos(a)*inner,b.y+Math.sin(a)*inner);
-        c.lineTo(b.x+Math.cos(a)*outer,b.y+Math.sin(a)*outer);c.stroke();
-      }
-      c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;
-      c.beginPath();c.arc(b.x,b.y,b.r+8,0,Math.PI*2);c.stroke();
-      for(let i=0;i<3;i++){
-        const a=-Math.PI/2+i*Math.PI*2/3;
-        const sx=b.x+Math.cos(a)*(b.r+8),sy=b.y+Math.sin(a)*(b.r+8);
-        c.fillStyle='#dceaf2';c.beginPath();c.arc(sx,sy,2.2,0,Math.PI*2);c.fill();
-        c.strokeStyle='#52677f';c.lineWidth=1;c.beginPath();c.moveTo(sx-1,sy);c.lineTo(sx+1,sy);c.stroke();
-      }
-      const skirt=c.createRadialGradient(b.x,b.y,Math.max(1,b.r*.55),b.x,b.y,b.r+2);
-      skirt.addColorStop(0,'#17263e');skirt.addColorStop(.72,'#30435d');skirt.addColorStop(1,'#080e1c');
-      c.fillStyle=skirt;c.beginPath();c.arc(b.x,b.y,radius+2,0,Math.PI*2);c.fill();
-      c.shadowColor=color;c.shadowBlur=14+b.pulse*26;
-      const cap=c.createRadialGradient(b.x-radius*.28,b.y-radius*.34,2,b.x,b.y,radius);
-      cap.addColorStop(0,'#ffffff');cap.addColorStop(.16,color);cap.addColorStop(.62,b.type==='combo'?'#8b6325':'#17405a');cap.addColorStop(1,'#0a1427');
-      c.fillStyle=cap;c.beginPath();c.arc(b.x,b.y,radius-3,0,Math.PI*2);c.fill();
-      c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=2;c.stroke();
-      // Animated inner lens and specular highlight track the impact compression.
-      c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;
-      c.beginPath();c.arc(b.x,b.y,Math.max(3,radius-7),-.9,2.4);c.stroke();
-      c.fillStyle='rgba(255,255,255,.82)';
-      c.beginPath();c.ellipse(b.x-radius*.28,b.y-radius*.36,Math.max(2,radius*.18),Math.max(1,radius*.09),-.55,0,Math.PI*2);c.fill();
-      c.fillStyle='#f4f8ff';c.font='900 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.label,b.x,b.y);
-      c.restore();
+    // Authored metallic bumper illustrations; scale pulse is driven by collision state.
+    for(const bumper of this.bumpers){
+      const asset=this.pinballAssets[bumper.type];const size=(bumper.r+13)*2+bumper.pulse*5;
+      c.save();c.shadowColor=bumper.type==='attack'?this.colors.pink:bumper.type==='save'?this.colors.cyan:this.colors.gold;c.shadowBlur=6+bumper.pulse*18;
+      if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,bumper.x-size/2,bumper.y-size/2,size,size);
+      c.shadowBlur=0;c.fillStyle='#fff';c.font='900 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(bumper.label,bumper.x,bumper.y+1);c.restore();
     }
 
     // Slingshot rubber assemblies and triangular kick plates.
@@ -1032,16 +982,8 @@ export class PinballGame {
   private drawShooterLane() {
     const c=this.ctx;
     c.save();
-    const drawRail=(x:number)=>{
-      const metal=c.createLinearGradient(x-4,0,x+4,0);
-      metal.addColorStop(0,'#071329');metal.addColorStop(.24,'#55758f');
-      metal.addColorStop(.48,'#f1ffff');metal.addColorStop(.7,'#52738c');metal.addColorStop(1,'#071329');
-      c.strokeStyle=metal;c.lineWidth=5;c.beginPath();c.moveTo(x,124);c.lineTo(x,650);c.stroke();
-      c.strokeStyle='rgba(225,251,255,.72)';c.lineWidth=1;c.beginPath();c.moveTo(x-1,128);c.lineTo(x-1,646);c.stroke();
-    };
-    c.shadowColor='#5ae9f5';c.shadowBlur=8;
-    drawRail(345);drawRail(385);
-    c.shadowBlur=0;
+    const rail=this.pinballAssets.shooter;
+    if(rail.complete&&rail.naturalWidth>0)c.drawImage(rail,333,98,64,560);
     c.fillStyle='rgba(4,13,31,.82)';c.strokeStyle='#7edce9';c.lineWidth=1.5;
     c.beginPath();c.roundRect(349,616,32,38,5);c.fill();c.stroke();
     c.fillStyle='rgba(90,233,245,.13)';c.fillRect(351,620,28,25);
@@ -1111,50 +1053,10 @@ export class PinballGame {
   }
 
   private drawFlipper(x:number,y:number,activation:number,side:'left'|'right') {
-    const c=this.ctx;
-    const blade=this.flipperGeometry(side,activation);
-    const angle=blade.angle;
-    // Metal pivot bracket sits below the bat, with visible mounting screws.
-    c.save();c.translate(x,y);c.rotate(angle);
-    c.shadowColor='#07101f';c.shadowBlur=8;c.fillStyle='#0b1427';
-    c.strokeStyle='#9cb8ca';c.lineWidth=1.6;
-    c.beginPath();c.roundRect(-13,-17,27,34,6);c.fill();c.stroke();
-    c.shadowBlur=0;
-    for(const sy of [-10,10]){
-      c.fillStyle='#dceaf4';c.beginPath();c.arc(0,sy,2.4,0,Math.PI*2);c.fill();
-      c.strokeStyle='#536a82';c.lineWidth=.8;c.beginPath();c.moveTo(-1.2,sy);c.lineTo(1.2,sy);c.stroke();
-    }
-    const length=86;
-    c.shadowColor=this.accent();c.shadowBlur=activation>0.15?22:10;
-    const body=c.createLinearGradient(0,-11,0,11);
-    body.addColorStop(0,'#f8fdff');
-    body.addColorStop(.16,side==='left'?'#ff9ec3':'#8df7ff');
-    body.addColorStop(.42,side==='left'?'#d34a91':'#258ab2');
-    body.addColorStop(.78,side==='left'?'#6b285f':'#174b79');
-    body.addColorStop(1,'#101a31');
-    c.fillStyle=body;
-    c.beginPath();
-    c.moveTo(-8,-7);c.lineTo(length-15,-10);c.quadraticCurveTo(length+3,-8,length+3,0);
-    c.quadraticCurveTo(length+3,8,length-15,10);c.lineTo(-8,7);c.quadraticCurveTo(-13,0,-8,-7);c.closePath();c.fill();
-    c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=1.6;c.stroke();
-    c.strokeStyle='rgba(255,255,255,.42)';c.lineWidth=2;
-    c.beginPath();c.moveTo(4,-3);c.lineTo(length-15,-4);c.stroke();
-    c.strokeStyle=side==='left'?'#ffb4d1':'#a4fbff';c.lineWidth=2.2;
-    c.beginPath();c.moveTo(10,4);c.lineTo(length-18,4);c.stroke();
-    // Visible return spring and solenoid housing react to the flipper stroke.
-    c.shadowBlur=0;c.fillStyle='#101b2e';c.strokeStyle='#9bb7ca';c.lineWidth=1;
-    c.beginPath();c.roundRect(7,-17,17,34,4);c.fill();c.stroke();
-    c.strokeStyle='#d9f4ff';c.lineWidth=1.6;c.beginPath();
-    for(let i=0;i<7;i++){const sx=10+i*2.1,sy=(i%2===0?-1:1)*(5+activation*2);if(i===0)c.moveTo(sx,sy);else c.lineTo(sx,sy);}
-    c.stroke();c.fillStyle='#718da5';c.fillRect(22,-12,7,24);
-    c.restore();
-    // Exposed pivot cap and polished central axle.
-    c.save();c.shadowColor=this.accent();c.shadowBlur=14;
-    c.fillStyle='#101b35';c.strokeStyle='#e3f8ff';c.lineWidth=2.4;
-    c.beginPath();c.arc(x,y,13,0,Math.PI*2);c.fill();c.stroke();
-    c.fillStyle='#536b84';c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();
-    c.fillStyle=side==='left'?'#ff8ab4':'#7ef4ff';
-    c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill();
+    const c=this.ctx;const blade=this.flipperGeometry(side,activation);const asset=this.pinballAssets.flipper;
+    c.save();c.translate(x,y);c.rotate(blade.angle);
+    if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-25,-36,220,72);
+    else {c.fillStyle='#17314d';c.fillRect(0,-8,86,16);}
     c.restore();
   }
 }
