@@ -268,3 +268,117 @@ body.match-mode .game-layout.game-active .machine-controls button{
   .mode-card:hover,.menu-player:hover,.character-card:hover{filter:brightness(1.08)}
   .primary-button:hover,.menu-play:hover{filter:brightness(1.1);transform:translateY(-1px)}
 }
+
+
+/* Refined match presentation: safer iPhone spacing, stronger hierarchy and tactile controls. */
+body.match-mode{min-height:100dvh;height:100dvh;background:radial-gradient(ellipse at 50% 12%,#172b4d 0%,#080f22 58%,#050916 100%)}
+body.match-mode .shell{
+  height:100dvh;min-height:0;
+  padding:max(14px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  gap:8px;
+}
+body.match-mode .topbar{
+  flex:0 0 52px;min-height:52px;padding:0 4px 8px;
+  border-bottom:1px solid #8ceeff28;gap:8px;
+}
+body.match-mode .brand-mark{width:38px;height:38px;border-radius:11px;font-size:17px}
+body.match-mode .brand{gap:9px}
+body.match-mode .brand b{font-size:13px;letter-spacing:2px}
+body.match-mode .brand small{font-size:8px;letter-spacing:1.6px}
+body.match-mode .top-meta{font-size:8px;letter-spacing:1.2px;white-space:nowrap}
+body.match-mode .top-actions{display:flex;gap:7px}
+body.match-mode .icon-button{width:38px;height:38px;border-radius:12px;font-size:18px}
+body.match-mode .game-layout.game-active{
+  display:flex;flex-direction:column;flex:1;min-height:0;
+  height:auto;width:100%;max-width:560px;margin:0 auto;overflow:hidden;
+}
+body.match-mode .game-layout.game-active .career-bar{
+  flex:0 0 42px;height:42px;min-height:42px;margin:0 0 7px;padding:5px 11px;
+  border:1px solid #55dbe85c;border-radius:13px;
+  background:linear-gradient(105deg,#142748eF,#101b34f2);
+  box-shadow:inset 0 1px #ffffff0b,0 5px 18px #0003;
+}
+body.match-mode .game-layout.game-active .career-copy b{font:800 12px 'Barlow Condensed';letter-spacing:1.3px}
+body.match-mode .game-layout.game-active .career-bar button{
+  min-height:30px;border:1px solid #59e4ef70;border-radius:9px;
+  background:#5ae9f51a;color:#9cf7ff;font-size:8px;letter-spacing:1.1px;
+}
+body.match-mode .game-layout.game-active .machine-wrap{
+  flex:1;min-height:0;height:auto;gap:5px;align-items:stretch;
+}
+body.match-mode .game-layout.game-active .machine{
+  width:auto;flex:1;min-width:0;min-height:0;padding:8px;
+  border:1px solid #7599bd65;border-radius:17px;
+  background:linear-gradient(145deg,#172746 0%,#0b142b 48%,#111d38 100%);
+  box-shadow:0 14px 40px #0008,inset 0 1px #ffffff12,inset 0 0 28px #5ae9f50a;
+  gap:4px;
+}
+body.match-mode .game-layout.game-active .machine-hud{padding:2px 8px 5px}
+body.match-mode .game-layout.game-active .machine-hud small{font-size:7px;letter-spacing:1.6px;color:#a6bad7}
+body.match-mode .game-layout.game-active .machine-hud strong{font-size:17px;letter-spacing:1.1px}
+body.match-mode .game-layout.game-active .record-line{
+  padding:0 8px 5px;font-size:7px;letter-spacing:1.5px;color:#94a9c8;
+}
+body.match-mode .game-layout.game-active .record-line b{font-size:12px;color:#e5f4ff}
+body.match-mode .game-layout.game-active .target-progress{padding:0 8px 5px;gap:7px}
+body.match-mode .game-layout.game-active .target-caption{font-size:7px;letter-spacing:1.5px}
+body.match-mode .game-layout.game-active .target-lamps i{width:13px;height:5px;border-radius:5px}
+body.match-mode .game-layout.game-active .target-progress>b{font-size:8px;color:#ffe4a3}
+body.match-mode .game-layout.game-active .canvas-frame{
+  flex:1 1 0;min-height:140px;height:auto;aspect-ratio:420/720;
+  border:1px solid #70e8f080;border-radius:15px;
+  background:radial-gradient(ellipse at 50% 35%,#263d5a,#101b32 75%);
+  box-shadow:inset 0 0 35px #4bdced20,0 0 18px #4bdced0b;
+}
+body.match-mode .game-layout.game-active .power-row{padding:5px 6px 3px}
+body.match-mode .game-layout.game-active .power-label{font-size:7px;letter-spacing:1.4px}
+body.match-mode .game-layout.game-active .power-track{height:5px;border-radius:9px;background:#ffffff20}
+body.match-mode .game-layout.game-active .machine-controls{gap:7px;padding:3px 0}
+body.match-mode .game-layout.game-active .machine-controls button{
+  min-height:48px;padding:10px 6px;border-radius:11px;
+  font-size:8px;letter-spacing:1.2px;border:1px solid #9db5d32b;
+  background:linear-gradient(145deg,#1b2944,#111b31);color:#eaf5ff;
+}
+body.match-mode .game-layout.game-active .machine-controls .serve-key{
+  border:0;background:linear-gradient(110deg,#5ae9f5,#8ca8ff);
+  color:#07152b;box-shadow:0 5px 20px #5ae9f52c;
+}
+body.match-mode .game-layout.game-active .special-button{
+  min-height:43px;margin-top:3px;padding:8px 12px;border-radius:11px;
+  border:1px solid #ffffff20;background:linear-gradient(110deg,#182744,#121c34);
+}
+body.match-mode .game-layout.game-active .special-button.ready{
+  border-color:#ff8db4;background:linear-gradient(110deg,#44213c,#182744);
+  box-shadow:0 0 18px #ff527d30;
+}
+body.match-mode .game-layout.game-active .pause-button{
+  min-height:34px;margin-top:3px;padding:6px;border-radius:10px;
+  border:1px solid #ffffff25;background:#ffffff08;color:#aebfd8;
+  font-size:7px;letter-spacing:2px;
+}
+body.match-mode .machine-side{width:15px;font-size:6px;letter-spacing:1px;color:#8196b8}
+body.match-mode .machine-side i{font-size:15px}
+body.match-mode .game-overlay{background:linear-gradient(145deg,#071329b8,#08142be8)}
+body.match-mode .overlay-panel{
+  max-width:min(290px,84%);padding:24px 20px;border:1px solid #76e9f15c;
+  border-radius:18px;background:linear-gradient(145deg,#172b4bfa,#0a142afa);
+  box-shadow:0 18px 60px #0009,0 0 35px #5ae9f51b;
+}
+body.match-mode .overlay-panel h3{font-size:42px}
+body.match-mode .overlay-panel p{font-size:11px;line-height:1.65}
+body.match-mode .primary-button{min-height:44px;padding:13px 22px;border-radius:11px;font-size:10px}
+@media(max-width:390px){
+  body.match-mode .shell{padding-left:8px;padding-right:8px}
+  body.match-mode .top-meta{font-size:6px;letter-spacing:.7px}
+  body.match-mode .machine-side{width:10px}
+  body.match-mode .game-layout.game-active .machine{padding:6px}
+  body.match-mode .game-layout.game-active .machine-controls{gap:5px}
+  body.match-mode .game-layout.game-active .machine-controls button{min-height:44px;font-size:7px}
+}
+@media(max-height:760px){
+  body.match-mode .topbar{flex-basis:46px;min-height:46px}
+  body.match-mode .game-layout.game-active .career-bar{flex-basis:36px;height:36px;min-height:36px;margin-bottom:4px}
+  body.match-mode .game-layout.game-active .machine-controls button{min-height:40px;padding:7px 4px}
+  body.match-mode .game-layout.game-active .special-button{min-height:36px;padding:5px 8px}
+  body.match-mode .game-layout.game-active .pause-button{min-height:30px}
+}
