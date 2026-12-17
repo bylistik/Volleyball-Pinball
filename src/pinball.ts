@@ -404,8 +404,8 @@ export class PinballGame {
     // Flipper collision uses segment distance and only scores on a real impact.
     const leftBlade = this.flipperGeometry('left', this.leftAnim);
     const rightBlade = this.flipperGeometry('right', this.rightAnim);
-    this.collideFlipper(140,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
-    this.collideFlipper(280,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
+    this.collideFlipper(126,620,leftBlade.x,leftBlade.y,leftBlade.angle,this.leftAngularVelocity,this.leftHitCooldown,'left');
+    this.collideFlipper(294,620,rightBlade.x,rightBlade.y,rightBlade.angle,this.rightAngularVelocity,this.rightHitCooldown,'right');
 
     // Triangular rubber slingshots use segment collision, not a proximity score trigger.
     this.collideSling(68,520,126,585,'left');
@@ -894,8 +894,8 @@ export class PinballGame {
     c.shadowBlur=0;c.fillStyle='#d7eaf4';
     for(const [x,y] of [[78,520],[146,614],[342,520],[274,614]]){c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();}
     c.restore();
-    this.drawFlipper(140,620,this.leftAnim,'left');
-    this.drawFlipper(280,620,this.rightAnim,'right');
+    this.drawFlipper(126,620,this.leftAnim,'left');
+    this.drawFlipper(294,620,this.rightAnim,'right');
 
     // Drain channel.
     c.fillStyle='rgba(4,8,19,.88)';c.fillRect(170,645,80,30);
