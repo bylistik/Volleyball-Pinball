@@ -1,6 +1,17 @@
-export function readStored(key, fallback, store=globalThis.localStorage) {
-  try { return store?.getItem(key) ?? fallback; } catch { return fallback; }
+export function readStored(key, fallback, store) {
+  try {
+    const storage = store ?? globalThis.localStorage;
+    return storage?.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
-export function writeStored(key, value, store=globalThis.localStorage) {
-  try { store?.setItem(key, String(value)); return true; } catch { return false; }
+export function writeStored(key, value, store) {
+  try {
+    const storage = store ?? globalThis.localStorage;
+    storage?.setItem(key, String(value));
+    return true;
+  } catch {
+    return false;
+  }
 }
