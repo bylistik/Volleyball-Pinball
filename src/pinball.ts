@@ -44,7 +44,7 @@ export class PinballGame {
   private particles: Particle[] = [];
   private trail: Vec[] = [];
   private toastTimer = 0;
-  private soundEnabled = true;
+  private soundEnabled = localStorage.getItem('vp-sound') !== 'off';
   private audio: AudioContext | null = null;
   private readonly colors = { pink:'#ff527d', cyan:'#5ae9f5', gold:'#ffd77a' };
   private bankTargets: StandupTarget[] = [
@@ -77,6 +77,7 @@ export class PinballGame {
 
   toggleSound() {
     this.soundEnabled = !this.soundEnabled;
+    localStorage.setItem('vp-sound',this.soundEnabled?'on':'off');
     if (this.soundEnabled && !this.audio) {
       const AudioContextClass = window.AudioContext;
       if (AudioContextClass) this.audio = new AudioContextClass();
@@ -122,6 +123,7 @@ export class PinballGame {
     }
     this.running = true;
     this.active = false;
+    this.plungerHeld = false;
     this.ball = {x:367,y:602};
     this.velocity = {x:0,y:0};
     this.plungerCharge = 0;
