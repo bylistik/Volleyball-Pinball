@@ -104,6 +104,14 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
     - Keep a known-good release commit and avoid overwriting it with unverified changes.
     - Add README with controls, gameplay rules, development commands and asset credits.
 
+## Release candidate implementation
+
+- Character selection now displays the illustrated Lera and Nika SVG portraits; both are also rendered into the table backglass with their jersey numbers.
+- Added a five-stage career mode with score and target-bank objectives; unlocked stages persist locally.
+- Added a PWA manifest, SVG app icon and service worker with a cache-first core shell / network fallback for built assets.
+- Added a compact career objective panel and active-state control.
+- The career system currently validates a stage at match end using total score and completed target banks; per-level narrative scenes, rewards and cloud sync remain future work.
+
 ## Latest implementation notes
 
 - The target-bank progress HUD now tracks only the three stand-up targets; bumper combo scoring has its own independent counter.
@@ -112,7 +120,7 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - Match-over screen now reports the final score, disables pause, and resets correctly when a new match starts.
 - Added a pause/resume state that freezes the simulation without resetting the current ball or score.
 - Pause state clears held controls so flippers/plunger cannot remain stuck after opening the overlay.
-- The build and Pages deployment were verified successfully at commit `d880333c`. Newer pause/target-HUD commits are awaiting their own CI and deployment checks.
+- The build and Pages deployment were last verified successfully at commit `69e564fd`. Career, PWA and character-art integration commits are awaiting their own CI and deployment checks.
 - Current character cards use the illustrated SVG assets, including Nika's corrected ash-brown hair silhouette and fixed jersey 14. They are still 2D illustrations, not rigged models.
 
 ## Current repository audit (starting point)
