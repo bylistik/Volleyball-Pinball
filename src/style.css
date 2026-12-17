@@ -238,3 +238,12 @@ body.match-mode .back-menu{display:inline-grid;place-items:center}
  body.match-mode .game-layout.game-active .pause-button{padding:4px}
 }
 @media(max-width:390px){.menu-player{min-height:clamp(150px,27svh,210px)}}
+
+/* Native-feeling press controls on touch screens, without text selection or page gestures. */
+#game,.machine-controls,.machine-controls button,.special-button,.pause-button{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;touch-action:none;
+}
+.machine-controls button{min-height:38px;cursor:pointer}
+.machine-controls button:active{filter:brightness(1.25);transform:translateY(1px)}
+#game{display:block;width:100%;height:100%;touch-action:none}
