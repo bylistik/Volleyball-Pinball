@@ -247,3 +247,23 @@ body.match-mode .back-menu{display:inline-grid;place-items:center}
 .machine-controls button{min-height:38px;cursor:pointer}
 .machine-controls button:active{filter:brightness(1.25);transform:translateY(1px)}
 #game{display:block;width:100%;height:100%;touch-action:none}
+
+
+/* iOS safe-area fit and dependable touch targets on compact phones. */
+body.match-mode .shell{
+  padding-top:max(7px,env(safe-area-inset-top));
+  padding-bottom:max(8px,env(safe-area-inset-bottom));
+}
+body.match-mode .game-layout.game-active .machine-controls button{
+  min-height:40px;
+}
+@media(max-height:700px){
+  body.match-mode .game-layout.game-active .machine-controls button{min-height:36px}
+}
+@media(hover:hover) and (pointer:fine){
+  .mode-card,.menu-player,.character-card,.primary-button,.menu-play,.special-button,.pause-button{
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,filter .16s ease;
+  }
+  .mode-card:hover,.menu-player:hover,.character-card:hover{filter:brightness(1.08)}
+  .primary-button:hover,.menu-play:hover{filter:brightness(1.1);transform:translateY(-1px)}
+}
