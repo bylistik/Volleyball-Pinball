@@ -188,6 +188,7 @@ export class PinballGame {
   private loop = (time: number) => {
     const frameDt = Math.min((time - (this.lastTime || time)) / 1000, 0.05);
     this.lastTime = time;
+    if(this.running && !this.active && this.plungerHeld) this.plungerCharge=Math.min(1,this.plungerCharge+frameDt*0.72);
     if (this.running && this.active) {
       // Fixed-step simulation keeps collisions stable across 60/120/144 Hz displays.
       this.accumulator = Math.min(this.accumulator + frameDt, 0.1);
@@ -209,7 +210,6 @@ export class PinballGame {
     this.rampCooldown = Math.max(0, this.rampCooldown - dt);
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
-    if(this.plungerHeld && !this.active) this.plungerCharge=Math.min(1,this.plungerCharge+dt*0.72);
     if (this.toastTimer === 0) document.querySelector('#launch-hint')?.classList.remove('visible');
     const previousLeft = this.leftAnim;
     const previousRight = this.rightAnim;
