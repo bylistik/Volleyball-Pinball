@@ -429,8 +429,10 @@ export class PinballGame {
       this.velocity.x += (this.ball.x - 210) * .7;
       this.netCooldown = .42;
       this.netShake = 1;
-      this.addScore(this.character === 'lera' ? 320 : 180);
-      this.power = Math.min(100, this.power + (this.character === 'lera' ? 13 : 8));
+      const netSpecialist=this.ball.y<275;
+      this.addScore(netSpecialist ? 360 : 300);
+      this.power = Math.min(100, this.power + (netSpecialist ? 14 : 11));
+      if(netSpecialist)this.leraReact=1;else this.nikaReact=1;
       this.rally = Math.min(9, this.rally + .18);
       this.burst(this.ball.x, 274, this.character === 'lera' ? this.colors.pink : this.colors.cyan, 16);
       this.toast(this.character === 'lera' ? 'IRON BLOCK!' : 'SOFT TOUCH!');
@@ -449,7 +451,7 @@ export class PinballGame {
         this.ball.y = b.y + ny * min;
         const dot = this.velocity.x * nx + this.velocity.y * ny;
         if (dot < 0) {
-          const specialist = (this.character === 'lera' && b.type === 'attack') || (this.character === 'nika' && b.type === 'save');
+          const specialist = (b.type === 'attack' && b.y < 300) || (b.type === 'save' && b.y >= 300);
           const restitution = specialist ? 1.62 : 1.28;
           this.velocity.x -= (1 + restitution) * dot * nx;
           this.velocity.y -= (1 + restitution) * dot * ny;
