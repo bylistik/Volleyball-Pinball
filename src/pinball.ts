@@ -88,8 +88,8 @@ export class PinballGame {
     this.arenaImage.onload = () => { this.arenaReady = true; this.draw(); };
     this.arenaImage.src = './arena-bg.svg';
     this.volleyballImage.src = './volleyball.svg';
-    this.leraImage.onload=()=>this.draw();this.leraImage.src='./lera-portrait.svg';
-    this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./nika-portrait.svg';
+    this.leraImage.onload=()=>this.draw();this.leraImage.src='./assets/characters/lera/idle.png';
+    this.nikaImage.onload=()=>this.draw();this.nikaImage.src='./assets/characters/nika/idle.png';
     this.resize();
     window.addEventListener('resize', this.resize);
     this.updateHud();
@@ -616,8 +616,14 @@ export class PinballGame {
     c.save();
     c.fillStyle='rgba(4,10,26,.76)';c.strokeStyle='rgba(117,220,245,.5)';c.lineWidth=1;
     c.beginPath();c.roundRect(7,5,406,88,10);c.fill();c.stroke();
-    if(this.leraImage.complete&&this.leraImage.naturalWidth>0)c.drawImage(this.leraImage,13,5,58,68);
-    if(this.nikaImage.complete&&this.nikaImage.naturalWidth>0)c.drawImage(this.nikaImage,349,5,58,68);
+    const drawPortrait=(img:HTMLImageElement,x:number,y:number,w:number,h:number)=>{
+      if(!img.complete||img.naturalWidth===0)return;
+      const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+      const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+      c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+    };
+    drawPortrait(this.leraImage,13,5,58,68);
+    drawPortrait(this.nikaImage,349,5,58,68);
     c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#ff9ab7';c.font='900 9px sans-serif';c.fillText('LERA',78,31);
     c.fillStyle='#f6fbff';c.font='900 17px sans-serif';c.fillText('11',78,54);
     c.textAlign='right';c.fillStyle='#83f2f6';c.font='900 9px sans-serif';c.fillText('NIKA',342,31);
