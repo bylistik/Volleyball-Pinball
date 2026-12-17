@@ -208,6 +208,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', true);
   if (e.code === 'Space') { e.preventDefault(); if(!e.repeat) game.setPlunger(true); }
   if (e.code === 'KeyE') game.activateSpecial();
+  if (e.code === 'KeyP' && !e.repeat && !pauseButton.disabled) pauseButton.click();
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space') game.setPlunger(false);
@@ -219,6 +220,19 @@ window.addEventListener('blur', () => {
   game.setFlipper('right', false);
   game.setPlunger(false);
 });
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&!paused&&!pauseButton.disabled){
+    paused=game.togglePause();
+    if(paused){
+      overlayTitle.innerHTML='MATCH <em>PAUSED.</em>';
+      overlayCopy.textContent='Match paused while the game was in the background.';
+      startButton.textContent='RESUME MATCH →';
+      overlay.classList.remove('hidden');
+      pauseButton.textContent='▶  RESUME';
+    }
+  }
+});
+
 
 // Mobile browser gesture guard: keep the page/game from triggering browser zoom,
 // text selection, long-press menus or accidental image/link dragging.
