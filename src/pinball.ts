@@ -671,7 +671,7 @@ export class PinballGame {
     const previousPose=this.active?this.posePrevious:'idle';
     const selected=this.character;
     const drawCharacter=(who:Character,x:number)=>{
-      const opacity=who===selected?.94:.48;
+      const opacity=who===selected ? .94 : .48;
       const poses=this.poseImages[who];
       if(this.poseBlend<1&&activePose!==previousPose){
         drawAthlete(poses[previousPose],x,316,68,132,opacity*(1-this.poseBlend));
@@ -842,9 +842,11 @@ export class PinballGame {
 
   private drawBall(x:number,y:number) {
     const c=this.ctx;c.save();c.translate(x,y);c.rotate(this.ballAngle);
-    c.shadowColor='#65dff8';c.shadowBlur=18;
+    c.shadowColor='#65dff8';c.shadowBlur=20;
+    const speed=Math.hypot(this.velocity.x,this.velocity.y);
+    c.fillStyle='rgba(2,8,20,.28)';c.beginPath();c.ellipse(3,10,10+Math.min(4,speed/260),4,0,0,Math.PI*2);c.fill();
     if (this.volleyballImage.complete && this.volleyballImage.naturalWidth > 0) {
-      c.drawImage(this.volleyballImage,-13,-13,26,26);
+      c.drawImage(this.volleyballImage,-16,-16,32,32);
     } else {
       const shell=c.createRadialGradient(-4,-5,1,0,0,13);
       shell.addColorStop(0,'#fff');shell.addColorStop(.7,'#f4f4ed');shell.addColorStop(1,'#8796a7');
