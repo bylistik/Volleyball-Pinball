@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 
 test('release shell references local assets with project-safe relative paths',async()=>{
-  const [html,main,pinball,manifest,sw]=await Promise.all([
+  const [html,main,pinball,manifest,sw,css]=await Promise.all([
     readFile(new URL('../index.html',import.meta.url),'utf8'),
     readFile(new URL('../src/main.ts',import.meta.url),'utf8'),
     readFile(new URL('../src/pinball.ts',import.meta.url),'utf8'),
     readFile(new URL('../public/manifest.webmanifest',import.meta.url),'utf8'),
-    readFile(new URL('../public/sw.js',import.meta.url),'utf8')
+    readFile(new URL('../public/sw.js',import.meta.url),'utf8'),
+    readFile(new URL('../src/style.css',import.meta.url),'utf8')
   ]);
   assert.match(html,/manifest\.webmanifest/);
   assert.match(html,/<html lang="ru">/);
@@ -19,11 +20,15 @@ test('release shell references local assets with project-safe relative paths',as
   for(const asset of ['arena-bg.png','volleyball.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png'])assert.ok(pinball.includes('./'+asset));
   for(const pose of ['run.png','receive-wide.png','jump-block.png'])assert.ok(pinball.includes("folder+'"+pose+"'"));
   assert.match(pinball,/imageSmoothingQuality='high'/);
+  assert.match(pinball,/drawBumperFasteners/);
+  assert.match(pinball,/drawFlipperMounts/);
+  assert.match(pinball,/drawCabinetHardware/);
+  assert.match(css,/canvas-frame::after/);
   assert.match(pinball,/activePose/);
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v29'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v30'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);

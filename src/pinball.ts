@@ -962,6 +962,7 @@ export class PinballGame {
       if(pulse>0&&!this.reducedMotion){c.globalAlpha=pulse*.85;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.arc(0,0,bumper.r+19+(1-pulse)*12,0,Math.PI*2);c.stroke();}
       c.restore();
     }
+    this.drawBumperFasteners();
 
     // Mirrored high-detail slingshot assemblies replace the old polygon-and-stroke construction.
     const slingAsset=this.pinballAssets.sling;
@@ -977,6 +978,7 @@ export class PinballGame {
       c.save();c.drawImage(inlane,66,503,92,122);
       c.translate(420,0);c.scale(-1,1);c.drawImage(inlane,66,503,92,122);c.restore();
     }
+    this.drawFlipperMounts();
     this.drawFlipper(126,620,this.leftAnim,'left');
     this.drawFlipper(294,620,this.rightAnim,'right');
     const apron=this.pinballAssets.apron;
@@ -1013,10 +1015,86 @@ export class PinballGame {
       c.restore();
     }
 
+    // Final chrome cabinet hardware catches the moving arena lights.
+    this.drawCabinetHardware();
+
     // Character-tinted arena light.
     const vignette=c.createRadialGradient(210,330,190,210,330,450);
     vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.46)');
     c.fillStyle=vignette;c.fillRect(0,0,this.width,this.height);
+  }
+
+  private drawBumperFasteners() {
+    const c=this.ctx;
+    for(const bumper of this.bumpers){
+      const radius=bumper.r+12;
+      for(let i=0;i<8;i++){
+        const angle=(Math.PI*2*i)/8;
+        const x=bumper.x+Math.cos(angle)*radius;
+        const y=bumper.y+Math.sin(angle)*radius;
+        c.save();
+        c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=4;c.shadowOffsetY=1;
+        c.fillStyle='#061326';c.beginPath();c.arc(x,y,3.8,0,Math.PI*2);c.fill();
+        c.shadowBlur=0;c.shadowOffsetY=0;
+        const metal=c.createLinearGradient(x-3,y-3,x+3,y+3);
+        metal.addColorStop(0,'#f4fdff');metal.addColorStop(.28,'#a9c5d7');metal.addColorStop(.62,'#45647e');metal.addColorStop(1,'#d9f4ff');
+        c.fillStyle=metal;c.beginPath();c.arc(x,y,2.7,0,Math.PI*2);c.fill();
+        c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.arc(x-.8,y-.9,.75,0,Math.PI*2);c.fill();
+        c.restore();
+      }
+    }
+  }
+
+  private drawFlipperMounts() {
+    const c=this.ctx;
+    for(const x of [126,294]){
+      const y=620;
+      c.save();
+      c.shadowColor='#020817';c.shadowBlur=10;c.shadowOffsetY=4;
+      const base=c.createRadialGradient(x-5,y-7,2,x,y,31);
+      base.addColorStop(0,'#d9f8ff');base.addColorStop(.25,'#718fa8');base.addColorStop(.62,'#263f5e');base.addColorStop(1,'#071329');
+      c.fillStyle=base;c.beginPath();c.arc(x,y,29,0,Math.PI*2);c.fill();
+      c.shadowBlur=0;c.shadowOffsetY=0;
+      c.strokeStyle='#d5f8ff';c.lineWidth=1.5;c.beginPath();c.arc(x,y,23,0,Math.PI*2);c.stroke();
+      c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1;c.beginPath();c.arc(x,y,17,Math.PI*1.08,Math.PI*1.88);c.stroke();
+      for(let i=0;i<4;i++){
+        const a=Math.PI*.25+i*Math.PI*.5;
+        const bx=x+Math.cos(a)*22,by=y+Math.sin(a)*22;
+        c.fillStyle='#071329';c.beginPath();c.arc(bx,by,2.5,0,Math.PI*2);c.fill();
+        c.fillStyle='#c9f3ff';c.beginPath();c.arc(bx-.55,by-.6,.75,0,Math.PI*2);c.fill();
+      }
+      c.restore();
+    }
+  }
+
+  private drawCabinetHardware() {
+    const c=this.ctx;
+    c.save();
+    // Thin chrome lips reinforce the cabinet's physical depth without covering playfield art.
+    const left=c.createLinearGradient(7,0,23,0);
+    left.addColorStop(0,'rgba(2,8,20,.96)');left.addColorStop(.38,'rgba(159,205,225,.82)');left.addColorStop(.7,'rgba(35,65,91,.58)');left.addColorStop(1,'rgba(3,12,28,0)');
+    const right=c.createLinearGradient(397,0,413,0);
+    right.addColorStop(0,'rgba(3,12,28,0)');right.addColorStop(.3,'rgba(35,65,91,.58)');right.addColorStop(.62,'rgba(159,205,225,.82)');right.addColorStop(1,'rgba(2,8,20,.96)');
+    c.fillStyle=left;c.fillRect(7,94,16,594);c.fillStyle=right;c.fillRect(397,94,16,594);
+    c.strokeStyle='rgba(226,250,255,.5)';c.lineWidth=1;
+    c.beginPath();c.moveTo(9,102);c.lineTo(9,678);c.moveTo(411,102);c.lineTo(411,678);c.stroke();
+    // Recessed cabinet screws with a cold steel face and a crisp specular glint.
+    for(const x of [15,405]){
+      for(const y of [116,226,336,446,556,666]){
+        c.save();
+        c.fillStyle='rgba(0,0,0,.68)';c.beginPath();c.arc(x,y,5.2,0,Math.PI*2);c.fill();
+        const screw=c.createRadialGradient(x-1.5,y-1.7,.3,x,y,4.4);
+        screw.addColorStop(0,'#f4ffff');screw.addColorStop(.35,'#9bbbd0');screw.addColorStop(.8,'#385671');screw.addColorStop(1,'#0b1930');
+        c.fillStyle=screw;c.beginPath();c.arc(x,y,4.2,0,Math.PI*2);c.fill();
+        c.strokeStyle='rgba(231,251,255,.72)';c.lineWidth=.8;c.beginPath();c.moveTo(x-1.8,y);c.lineTo(x+1.8,y);c.stroke();
+        c.restore();
+      }
+    }
+    // A soft reflected strip gives the lower apron a glass-and-metal finish.
+    const sheen=c.createLinearGradient(0,690,0,718);
+    sheen.addColorStop(0,'rgba(111,225,247,0)');sheen.addColorStop(.55,'rgba(111,225,247,.08)');sheen.addColorStop(1,'rgba(220,248,255,.22)');
+    c.fillStyle=sheen;c.fillRect(18,690,384,22);
+    c.restore();
   }
 
   private drawShooterLane() {

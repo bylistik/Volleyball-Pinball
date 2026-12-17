@@ -91,3 +91,14 @@ body.match-mode .settings-panel{position:absolute;top:55px;right:10px;width:min(
 html,body,#root{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,canvas,.machine,.canvas-frame,.machine-controls,.special-button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 img{-webkit-user-drag:none;user-drag:none}
+
+/* Premium cabinet finish: brushed-steel edges, glass highlights and tactile controls. */
+.machine{border-color:#9bbbd5a8;background:linear-gradient(145deg,#263d5c 0%,#0a1429 28%,#172744 70%,#071226 100%);box-shadow:0 24px 70px #000b,inset 0 1px 0 #f4fdff35,inset 0 -2px 0 #020817,inset 0 0 34px #62e8f410}
+.canvas-frame{border:2px solid #8bdff0;border-radius:12px;box-shadow:0 0 0 1px #061326,inset 0 0 0 1px #ffffff38,inset 0 0 32px #5ae9f528,0 8px 22px #0007}
+.canvas-frame::after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;border-radius:9px;background:linear-gradient(118deg,rgba(255,255,255,.11),transparent 16%,transparent 76%,rgba(94,226,255,.055));box-shadow:inset 0 0 0 1px #ffffff20,inset 0 0 30px #5ae9f51a}
+.game-overlay{z-index:3}
+.launch-hint{z-index:2}
+.machine-controls button{border-color:#a6c8df44;background:linear-gradient(180deg,#263b5a 0%,#111d34 48%,#0b1529 100%);box-shadow:inset 0 1px 0 #ffffff22,inset 0 -2px 0 #020817,0 3px 8px #0005}
+.machine-controls button:active{box-shadow:inset 0 2px 7px #0008;filter:brightness(1.3);transform:translateY(2px)}
+.machine-controls .serve-key{background:linear-gradient(110deg,#8af3f7 0%,#5ae9f5 42%,#9ab5ff 100%);box-shadow:inset 0 1px 0 #ffffffa8,inset 0 -2px 0 #2a7195,0 5px 18px #5ae9f53a}
+.machine-hud strong{text-shadow:0 1px 0 #000,0 0 14px #72eaf433}
