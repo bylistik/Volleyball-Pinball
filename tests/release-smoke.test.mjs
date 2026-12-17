@@ -23,6 +23,7 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(pinball,/drawBumperFasteners/);
   assert.match(pinball,/drawFlipperMounts/);
   assert.match(pinball,/drawCabinetHardware/);
+  assert.match(pinball,/drawArenaArchitecture/);
   assert.match(css,/canvas-frame::after/);
   assert.match(pinball,/activePose/);
   const parsed=JSON.parse(manifest);

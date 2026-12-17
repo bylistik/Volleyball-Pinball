@@ -793,6 +793,9 @@ export class PinballGame {
       c.restore();
     }
 
+    // Precision arena architecture: illuminated stands, roof truss and court edge inlays.
+    this.drawArenaArchitecture();
+
     // Stadium luminaires and ambient architecture are baked into the HD arena artwork.
     if(this.specialFlash>0){
       c.save();c.globalAlpha=this.specialFlash*.18;c.fillStyle=this.specialFlashColor;c.fillRect(0,0,this.width,this.height);c.restore();
@@ -1022,6 +1025,83 @@ export class PinballGame {
     const vignette=c.createRadialGradient(210,330,190,210,330,450);
     vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.46)');
     c.fillStyle=vignette;c.fillRect(0,0,this.width,this.height);
+  }
+
+
+  private drawArenaArchitecture() {
+    const c=this.ctx;
+    const time=this.reducedMotion?0:performance.now()*.001;
+    c.save();
+
+    // Recessed spectator galleries sit outside the active ball lanes.
+    for(const side of [0,1]){
+      const x=side===0?22:382;
+      const gradient=c.createLinearGradient(x,0,x+16,0);
+      gradient.addColorStop(0,'rgba(3,10,25,.05)');
+      gradient.addColorStop(.45,'rgba(8,24,48,.58)');
+      gradient.addColorStop(1,'rgba(3,10,25,.08)');
+      c.fillStyle=gradient;c.fillRect(x,112,16,500);
+      for(let row=0;row<17;row++){
+        const y=128+row*27;
+        for(let seat=0;seat<3;seat++){
+          const sx=x+3+seat*4.8;
+          const phase=(row*7+seat*11+side*5)%9;
+          const glow=.22+((phase%4)*.08)+(!this.reducedMotion?Math.max(0,Math.sin(time*1.6+row*.43+seat))*.12:0);
+          c.globalAlpha=glow;
+          c.fillStyle=phase%3===0?'#ff8db4':phase%3===1?'#72e9f4':'#d6e8ff';
+          c.beginPath();c.arc(sx,y,1.35,0,Math.PI*2);c.fill();
+        }
+      }
+    }
+    c.globalAlpha=1;
+
+    // Roof truss and suspended arena luminaires add a real stadium silhouette.
+    const roof=c.createLinearGradient(0,82,0,112);
+    roof.addColorStop(0,'rgba(5,13,31,.96)');
+    roof.addColorStop(.55,'rgba(27,52,79,.92)');
+    roof.addColorStop(1,'rgba(5,13,31,.12)');
+    c.fillStyle=roof;c.fillRect(18,82,384,31);
+    c.strokeStyle='rgba(160,220,239,.58)';c.lineWidth=1;
+    c.beginPath();c.moveTo(24,91);c.lineTo(396,91);c.moveTo(31,103);c.lineTo(389,103);c.stroke();
+    for(let i=0;i<9;i++){
+      const x=39+i*42.75;
+      c.strokeStyle='rgba(122,190,218,.32)';
+      c.beginPath();c.moveTo(x,91);c.lineTo(x+18,103);c.lineTo(x+36,91);c.stroke();
+    }
+    for(const x of [72,210,348]){
+      const pulse=this.reducedMotion?1:.84+Math.sin(time*1.8+x)*.1;
+      c.save();c.globalAlpha=pulse;
+      const glow=c.createRadialGradient(x,108,1,x,108,29);
+      glow.addColorStop(0,'rgba(226,250,255,.32)');
+      glow.addColorStop(.3,'rgba(104,221,247,.12)');
+      glow.addColorStop(1,'rgba(104,221,247,0)');
+      c.fillStyle=glow;c.fillRect(x-30,82,60,55);
+      c.fillStyle='#d9faff';c.shadowColor='#7ceaff';c.shadowBlur=8;
+      c.beginPath();c.roundRect(x-8,96,16,4,2);c.fill();
+      c.restore();
+    }
+
+    // Fine double-line inlay frames the playing surface like a precision-machined table.
+    c.strokeStyle='rgba(210,240,255,.28)';c.lineWidth=1;
+    c.strokeRect(25.5,112.5,369,532);
+    c.strokeStyle='rgba(69,213,239,.14)';c.lineWidth=2;
+    c.strokeRect(29,116,362,525);
+    c.setLineDash([3,8]);c.strokeStyle='rgba(218,242,255,.16)';c.lineWidth=.8;
+    c.beginPath();c.moveTo(29,474);c.lineTo(29,625);c.moveTo(391,474);c.lineTo(391,625);c.stroke();
+    c.setLineDash([]);
+
+    // Tiny engraved lane markers give the outer rails a deliberate, engineered finish.
+    for(const side of [0,1]){
+      const x=side===0?31:389;
+      for(let i=0;i<6;i++){
+        const y=178+i*66;
+        c.fillStyle='rgba(207,239,250,.34)';
+        c.fillRect(x-1,y,2,20);
+        c.fillStyle='rgba(82,225,244,.24)';
+        c.fillRect(x-1,y+2,2,5);
+      }
+    }
+    c.restore();
   }
 
   private drawBumperFasteners() {
