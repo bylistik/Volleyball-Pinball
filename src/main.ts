@@ -109,7 +109,7 @@ const reducedMotionControl=document.querySelector<HTMLInputElement>('#reduced-mo
 const savedVolume=Math.max(0,Math.min(100,Number(readStored('vp-volume','65'))));
 volumeControl.value=String(savedVolume);volumeValue.value=savedVolume+'%';
 reducedMotionControl.checked=readStored('vp-reduced-motion','off')==='on';
-game.setVolume(savedVolume/100);game.setReducedMotion(reducedMotionControl.checked);
+game.setVolume(savedVolume/100);game.setReducedMotion(reducedMotionControl.checked);document.documentElement.classList.toggle('reduce-motion',reducedMotionControl.checked);
 settingsToggle.addEventListener('click',()=>{
   const open=settingsPanel.hidden;
   settingsPanel.hidden=!open;
@@ -119,7 +119,7 @@ volumeControl.addEventListener('input',()=>{
   const value=Number(volumeControl.value);
   volumeValue.value=value+'%';game.setVolume(value/100);
 });
-reducedMotionControl.addEventListener('change',()=>game.setReducedMotion(reducedMotionControl.checked));
+reducedMotionControl.addEventListener('change',()=>{game.setReducedMotion(reducedMotionControl.checked);document.documentElement.classList.toggle('reduce-motion',reducedMotionControl.checked);});
 const careerToggle=document.querySelector<HTMLButtonElement>('#career-toggle')!;
 careerToggle.addEventListener('click',()=>{
   const enabled=careerToggle.getAttribute('aria-pressed')!=='true';
