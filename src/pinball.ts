@@ -4,7 +4,7 @@ type Character = 'lera' | 'nika';
 const storedNumber=(key:string,fallback:number)=>{const value=Number(readStored(key,String(fallback)));return Number.isFinite(value)?value:fallback;};
 type Vec = { x: number; y: number };
 type Bumper = { x: number; y: number; r: number; label: string; type: 'attack'|'save'|'combo'; pulse: number; lock: number };
-type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string;ring?:boolean;streak?:boolean};
+type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string;ring?:boolean;streak?:boolean;ray?:boolean};
 type StandupTarget = {x:number;y:number;label:string;down:number;cooldown:number};
 
 export class PinballGame {
@@ -268,6 +268,7 @@ export class PinballGame {
       this.velocity.y = Math.min(-620, this.velocity.y / speed * 850);
       this.addScore(1800);
       this.burst(this.ball.x, this.ball.y, this.colors.pink, 54);
+      this.signatureBurst(this.ball.x,this.ball.y,this.colors.pink,1.25);
       this.tone(880,.28,'sawtooth',.055);
       this.toast('POWER SPIKE!');
     } else {
@@ -276,6 +277,7 @@ export class PinballGame {
       this.nikaRescueReady = true;
       this.addScore(1500);
       this.burst(this.ball.x, this.ball.y, this.colors.cyan, 54);
+      this.signatureBurst(this.ball.x,this.ball.y,this.colors.cyan,1.25);
       this.tone(660,.32,'triangle',.055);
       this.toast('LIBERO SAVE!');
     }
@@ -604,7 +606,10 @@ export class PinballGame {
         this.power=Math.min(100,this.power+14);
         this.addScore(1400);
         this.toast('3 TARGET COMBO!');
+        this.specialFlash=this.reducedMotion?.12:.38;this.specialFlashColor=this.colors.gold;
+        this.characterReact=1;this.characterReactSide=0;
         this.burst(210,310,this.colors.gold,34);
+        this.signatureBurst(210,310,this.colors.gold,1);
       }
     }
     if(this.power>=100) this.toast('SPECIAL READY!');
@@ -692,6 +697,15 @@ export class PinballGame {
     if(!this.reducedMotion){
       this.particles.push({x,y,vx:0,vy:0,life:.34,max:.34,size:7,color,ring:true});
       this.particles.push({x,y,vx:0,vy:0,life:.22,max:.22,size:3,color:'#ffffff',ring:true});
+    }
+  }
+
+  private signatureBurst(x:number,y:number,color:string,scale=1){
+    if(this.reducedMotion)return;
+    for(const radius of [10,19,29])this.particles.push({x,y,vx:0,vy:0,life:.42,max:.42,size:radius*scale,color,ring:true});
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8,speed=95+((i%2)*45);
+      this.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:.32,max:.32,size:2.1, color,ray:true});
     }
   }
 
