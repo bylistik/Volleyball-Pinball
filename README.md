@@ -31,6 +31,7 @@ A mobile-first anime volleyball pinball arcade game starring Lera (#11) and Nika
 - Deterministic unit tests for segment geometry, collision normals, restitution, speed limiting and storage failures.
 - Responsive touch and keyboard controls.
 - Pause/resume without resetting the current ball or score.
+- The deployment workflow runs the same automated release tests as CI before publishing the Pages artifact.
 
 ## Controls
 
@@ -66,6 +67,6 @@ npm run build
 
 See [docs/PRODUCTION_ROADMAP.md](docs/PRODUCTION_ROADMAP.md) for the full production plan, art direction, QA checklist and completion criteria.
 
-## Current production status
+## Release readiness
 
-The current build is a release candidate under active verification, not a certified final release. Character art is currently hand-drawn SVG illustration (not rigged 2D/3D animation), and the playfield is a layered Canvas/SVG illustration rather than a photorealistic 3D cabinet. Physics helper and storage tests run in CI; final device-level playtesting and visual sign-off are still required before calling the game fully released.
+The production build and automated release checks pass on the current main branch. GitHub Pages deployment is handled by Actions. The game is ready for a supervised public preview; final device-specific sign-off still requires a real iPhone Safari and Android Chrome play session. Do not treat automated browser-independent tests as proof of device QA. Character art is currently hand-drawn SVG illustration (not rigged 2D/3D animation), and the playfield is a layered Canvas/SVG illustration rather than a photorealistic 3D cabinet. Physics helper and storage tests run in CI; final device-level playtesting and visual sign-off are still required before calling the game fully released.
