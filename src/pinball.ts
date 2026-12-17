@@ -333,7 +333,8 @@ export class PinballGame {
     if (this.running && this.active && !this.paused) {
       // Fixed-step simulation keeps collisions stable across 60/120/144 Hz displays.
       this.accumulator = Math.min(this.accumulator + frameDt, 0.1);
-      const step = 1 / 120;
+      // 240 Hz collision sampling reduces tunnelling through narrow targets and rail edges.
+      const step = 1 / 240;
       while (this.accumulator >= step && this.running && this.active) {
         this.update(step);
         this.accumulator -= step;
