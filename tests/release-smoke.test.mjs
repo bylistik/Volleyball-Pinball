@@ -35,12 +35,16 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(pinball,/setReducedMotion/);
 });
 
+
 test('production assets contain no SVG files or runtime SVG references',async()=>{
-  const walk=async dir=>(await Promise.all((await readdir(dir,{withFileTypes:true})).map(async entry=>{
-    const path=new URL('../public/'+entry.name,import.meta.url);
-    return entry.isDirectory()?walkPath(path):[entry.name];
-  }))).flat();
-  const walkPath=async url=>(await readdir(url,{withFileTypes:true})).flatMap(entry=>entry.isDirectory()?[]:[entry.name]);
+  const walk=async dir=>{
+    const entries=await readdir(dir,{withFileTypes:true});
+    const nested=await Promise.all(entries.map(entry=>{
+      const path=new URL(entry.name+'/',dir);
+      return entry.isDirectory()?walk(path):Promise.resolve([entry.name]);
+    }));
+    return nested.flat();
+  };
   const publicFiles=await walk(new URL('../public/',import.meta.url));
   assert.equal(publicFiles.some(name=>name.toLowerCase().endsWith('.svg')),false,'SVG asset remains in public/');
   for(const path of ['../index.html','../src/main.ts','../src/pinball.ts','../src/style.css','../public/manifest.webmanifest','../public/sw.js']){
