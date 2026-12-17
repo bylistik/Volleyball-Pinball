@@ -318,14 +318,14 @@ export class PinballGame {
     if (this.toastTimer === 0) document.querySelector('#launch-hint')?.classList.remove('visible');
     const previousLeft = this.leftAnim;
     const previousRight = this.rightAnim;
-    this.leftAnim += ((this.left ? 1 : 0) - this.leftAnim) * Math.min(1, dt * 14);
-    this.rightAnim += ((this.right ? 1 : 0) - this.rightAnim) * Math.min(1, dt * 14);
+    this.leftAnim += ((this.left ? 1 : 0) - this.leftAnim) * Math.min(1, dt * 19);
+    this.rightAnim += ((this.right ? 1 : 0) - this.rightAnim) * Math.min(1, dt * 19);
     // Convert flipper animation into angular velocity for physically meaningful hits.
     this.leftAngularVelocity = (-0.42 * (this.leftAnim - previousLeft)) / dt;
     this.rightAngularVelocity = (0.42 * (this.rightAnim - previousRight)) / dt;
 
     this.netShake=Math.max(0,this.netShake-dt*2.8);
-    this.velocity.y += 880 * dt;
+    this.velocity.y += 790 * dt;
     this.ball.x += this.velocity.x * dt;
     // Smoothly crossfade authored character poses instead of popping between sprites.
     let nextPose:'idle'|'run'|'receive'|'jump'='idle';
@@ -437,7 +437,7 @@ export class PinballGame {
     }
 
     // Global speed governor keeps high-energy pinball shots controllable and prevents tunnelling.
-    const limited=clampVectorMagnitude(this.velocity.x,this.velocity.y,1050);
+    const limited=clampVectorMagnitude(this.velocity.x,this.velocity.y,860);
     this.velocity.x=limited.x;this.velocity.y=limited.y;
 
     for (const p of this.particles) {
@@ -980,11 +980,11 @@ export class PinballGame {
   }
 
   private flipperGeometry(side:'left'|'right', activation:number) {
-    const pivot = side === 'left' ? {x:140,y:620} : {x:280,y:620};
-    const rest = side === 'left' ? -0.25 : Math.PI + 0.25;
-    const raised = side === 'left' ? -0.76 : Math.PI + 0.76;
+    const pivot = side === 'left' ? {x:126,y:620} : {x:294,y:620};
+    const rest = side === 'left' ? -0.06 : Math.PI + 0.06;
+    const raised = side === 'left' ? -0.88 : Math.PI + 0.88;
     const angle = rest + (raised - rest) * activation;
-    return {x:pivot.x + Math.cos(angle)*64, y:pivot.y + Math.sin(angle)*64, angle};
+    return {x:pivot.x + Math.cos(angle)*86, y:pivot.y + Math.sin(angle)*86, angle};
   }
 
   private drawFlipper(x:number,y:number,activation:number,side:'left'|'right') {
@@ -1001,7 +1001,7 @@ export class PinballGame {
       c.fillStyle='#dceaf4';c.beginPath();c.arc(0,sy,2.4,0,Math.PI*2);c.fill();
       c.strokeStyle='#536a82';c.lineWidth=.8;c.beginPath();c.moveTo(-1.2,sy);c.lineTo(1.2,sy);c.stroke();
     }
-    const length=64;
+    const length=86;
     c.shadowColor=this.accent();c.shadowBlur=activation>0.15?22:10;
     const body=c.createLinearGradient(0,-11,0,11);
     body.addColorStop(0,'#f8fdff');
