@@ -27,7 +27,7 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 ## Visual production plan
 
 1. **Art direction and asset inventory**
-   - Inventory all current SVGs and code-drawn assets.
+   - Inventory all current raster artwork and code-drawn assets.
    - Remove temporary silhouette CSS and duplicated CSS overrides.
    - Establish shared palette, lighting, line weight, material and camera rules.
    - Maintain a clean separation between static artwork and interactive game geometry.
@@ -142,7 +142,7 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - Assets: `public/arena-bg.png`, `public/volleyball.png`, `public/lera-portrait.png`, `public/nika-portrait.png`.
 - Existing features: score/best score, three balls, bumpers, orbit trigger, net interaction, particle bursts, synthesized tones, two selectable characters, special meter, mobile touch buttons.
 - Current implementation is a prototype, not yet a full pinball simulation. The collision/physics currently contain fixed coordinates and hand-authored velocity changes. The flippers are animated around pivots but need physically consistent angular collision response.
-- Current arena raster artwork is a stylized base layer. It is not a finished HD illustration. Current character SVGs are simplified vector stand-ins, not approved final likeness models. Nika's latest vector has been adjusted to light brown shoulder-length hair and jersey 14, but must be replaced with a polished anime portrait guided by the supplied reference photos.
+- Current arena raster artwork is a stylized base layer. It is not a finished HD illustration. Current character PNGs are simplified raster stand-ins, not approved final likeness models. Nika's latest raster illustration has been adjusted to light brown shoulder-length hair and jersey 14, but must be replaced with a polished anime portrait guided by the supplied reference photos.
 - Current CSS contains accumulated overrides from iterative styling; consolidate it before the final visual pass.
 
 ## Execution order and acceptance criteria
