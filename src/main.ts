@@ -110,7 +110,7 @@ const startButton=document.querySelector<HTMLButtonElement>('#start-game')!;
 const pauseButton=document.querySelector<HTMLButtonElement>('#pause-game')!;
 document.querySelector('#start-game')!.addEventListener('click', () => {
   overlay.classList.add('hidden');
-  if(paused){game.togglePause();paused=false;pauseButton.textContent='Ⅱ  PAUSE MATCH';}
+  if(paused){game.togglePause();paused=false;pauseButton.textContent='Ⅱ  PAUSE MATCH';overlayTitle.innerHTML='FIRST <em>SERVE.</em>';overlayCopy.textContent='Hold SERVE to pull back the spring plunger, release to launch, then use LEFT and RIGHT flippers.';startButton.textContent='START MATCH →';}
   else {game.start();pauseButton.disabled=false;}
 });
 pauseButton.addEventListener('click',()=>{
