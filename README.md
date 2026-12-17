@@ -25,6 +25,10 @@ A mobile-first anime volleyball pinball arcade game starring Lera (#11) and Nika
 - Illustrated Lera #11 and Nika #14 portraits integrated into player selection and the animated backglass.
 - Installable progressive web app shell with app icon, portrait orientation and an offline cache for the core game shell.
 - Procedural impact particles, rolling volleyball rotation, ball trail and synthesized arcade effects.
+- Master volume slider, mute persistence and reduced-motion mode.
+- Automatic pause when the browser tab is hidden, plus keyboard pause shortcut (P).
+- Safe local persistence: blocked or malformed browser storage falls back without preventing the game from loading.
+- Deterministic unit tests for segment geometry, collision normals, restitution, speed limiting and storage failures.
 - Responsive touch and keyboard controls.
 - Pause/resume without resetting the current ball or score.
 
@@ -63,4 +67,4 @@ See [docs/PRODUCTION_ROADMAP.md](docs/PRODUCTION_ROADMAP.md) for the full produc
 
 ## Current production status
 
-The playable foundation is implemented, but this is not yet the final visual release. The current character SVGs are interim art and the arena is still a stylized base layer. Final anime character illustrations, premium playfield artwork, richer physical assemblies, deeper physics validation and career progression remain in the roadmap. Do not mistake concept art or interim SVGs for final rigged character models.
+The current build is a release candidate under active verification, not a certified final release. Character art is currently hand-drawn SVG illustration (not rigged 2D/3D animation), and the playfield is a layered Canvas/SVG illustration rather than a photorealistic 3D cabinet. Physics helper and storage tests run in CI; final device-level playtesting and visual sign-off are still required before calling the game fully released.
