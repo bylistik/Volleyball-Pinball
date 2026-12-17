@@ -1,6 +1,7 @@
 import { readStored, writeStored } from './storage.mjs';
 import { closestPointOnSegment, clampVectorMagnitude } from './physics-core.mjs';
 type Character = 'lera' | 'nika';
+const storedNumber=(key:string,fallback:number)=>{const value=Number(readStored(key,String(fallback)));return Number.isFinite(value)?value:fallback;};
 type Vec = { x: number; y: number };
 type Bumper = { x: number; y: number; r: number; label: string; type: 'attack'|'save'|'combo'; pulse: number; lock: number };
 type Particle = {x:number;y:number;vx:number;vy:number;life:number;max:number;size:number;color:string};
@@ -28,14 +29,14 @@ export class PinballGame {
   private leftAnim = 0;
   private rightAnim = 0;
   private score = 0;
-  private best = Number(readStored('vp-best','0'));
+  private best = Math.max(0,storedNumber('vp-best',0));
   private power = 0;
   private rally = 1;
   private balls = 3;
   private targets = 0;
   private bankProgress = 0;
   private careerMode = false;
-  private careerLevel = Math.max(1,Math.min(6,Math.floor(Number(readStored('vp-career-level','1'))||1)));
+  private careerLevel = Math.max(1,Math.min(6,Math.floor(storedNumber('vp-career-level',1)||1)));
   private careerBanks = 0;
   private readonly careerGoals = [
     {score:6500,banks:1,name:'FIRST RALLY'},
@@ -62,7 +63,7 @@ export class PinballGame {
   private trail: Vec[] = [];
   private toastTimer = 0;
   private soundEnabled = readStored('vp-sound','on') !== 'off';
-  private volume = Math.max(0,Math.min(1,Number(readStored('vp-volume','0.65'))));
+  private volume = Math.max(0,Math.min(1,storedNumber('vp-volume',0.65)));
   private reducedMotion = readStored('vp-reduced-motion','off') === 'on';
   private audio: AudioContext | null = null;
   private readonly colors = { pink:'#ff527d', cyan:'#5ae9f5', gold:'#ffd77a' };
