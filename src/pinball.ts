@@ -242,6 +242,7 @@ export class PinballGame {
       const t=Math.max(0,Math.min(1,progress));
       this.ball.x=355-7*Math.sin(t*Math.PI*.85);
       this.ball.y=492-194*t;
+      this.ballAngle+=dt*8;
       this.velocity.x=0;this.velocity.y=0;
       if(this.rampRide===0){
         this.ball.x=300;this.ball.y=154;
@@ -366,6 +367,14 @@ export class PinballGame {
       this.burst(this.ball.x,this.ball.y,this.colors.cyan,36);
       this.tone(760,.22,'triangle',.05);
       this.toast('LIBERO RESCUE!');
+    }
+
+    // Global speed governor keeps high-energy pinball shots controllable and prevents tunnelling.
+    const ballSpeed=Math.hypot(this.velocity.x,this.velocity.y);
+    const maxBallSpeed=1050;
+    if(ballSpeed>maxBallSpeed){
+      const scale=maxBallSpeed/ballSpeed;
+      this.velocity.x*=scale;this.velocity.y*=scale;
     }
 
     for (const p of this.particles) {
