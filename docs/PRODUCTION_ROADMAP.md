@@ -106,6 +106,18 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 
 ## Release candidate implementation
 
+- Extracted reusable collision geometry and speed-governor math into `src/physics-core.mjs`; deterministic Node tests cover segment projection, collision normals, restitution and speed limiting.
+- Added safe local-storage adapters so blocked or malformed browser storage does not prevent game startup; tests cover both normal and blocked storage.
+- Added CI execution of the physics/storage/release-smoke test suite before the TypeScript/Vite build.
+- Added master volume and reduced-motion controls with persisted preferences; reduced-motion mode lowers particle density.
+- Added keyboard pause (`P`) and automatic pause when the browser tab is hidden.
+- Fixed all game art URLs to be relative so GitHub Pages deployments under a repository subpath can load assets.
+- Corrected orbit transit to follow the exact visible Bezier wireform and exit at its drawn endpoint.
+- Hardened service-worker cache versioning and limited offline fallback to navigation requests.
+- Added release smoke tests for manifest, relative asset URLs, service worker behavior and accessibility controls.
+
+## Release candidate implementation
+
 - Character selection now displays the illustrated Lera and Nika SVG portraits; both are also rendered into the table backglass with their jersey numbers.
 - Added a five-stage career mode with score and target-bank objectives; unlocked stages persist locally.
 - Added a PWA manifest, SVG app icon and service worker with a cache-first core shell / network fallback for built assets.
@@ -186,3 +198,13 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
 - Never replace interactive pinball components with a static background image.
 - Do not claim a build, deployment, test or visual match succeeded until its actual result is checked.
 - If a task genuinely requires a missing source file, account permission, or user-only decision, complete all independent work first and report only that blocker.
+
+## Remaining release sign-off
+
+- [ ] CI physics, storage and release-smoke tests pass on the final commit.
+- [ ] Vite production build passes on the final commit.
+- [ ] GitHub Pages deploy completes for the exact same final commit SHA.
+- [ ] Manually test on iPhone Safari and Android Chrome: start, plunger hold/release, both flippers, special, pause/resume, background/foreground, game over/restart, settings and offline revisit.
+- [ ] Verify no console errors, missing SVG assets, horizontal overflow or blocked controls.
+- [ ] Verify portrait composition and safe-area spacing on narrow and tall screens.
+- [ ] Final visual review of Nika #14 and Lera #11 illustrations; confirm they are presented as 2D illustrations, not rigged models.
