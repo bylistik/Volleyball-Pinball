@@ -72,6 +72,8 @@ export class PinballGame {
   private particles: Particle[] = [];
   private trail: Vec[] = [];
   private toastTimer = 0;
+  private specialFlash = 0;
+  private specialFlashColor = '#ff527d';
   private soundEnabled = readStored('vp-sound','on') !== 'off';
   private volume = Math.max(0,Math.min(1,storedNumber('vp-volume',0.65)));
   private reducedMotion = readStored('vp-reduced-motion','off') === 'on';
@@ -250,6 +252,8 @@ export class PinballGame {
   activateSpecial() {
     if (!this.active || this.paused || this.power < 100) return;
     this.power = 0;
+    this.specialFlash = this.reducedMotion ? .18 : .72;
+    this.specialFlashColor = this.character === 'lera' ? this.colors.pink : this.colors.cyan;
     this.rally = Math.min(9, this.rally + 1);
     if (this.character === 'lera') {
       const speed = Math.hypot(this.velocity.x, this.velocity.y) || 1;
@@ -313,6 +317,7 @@ export class PinballGame {
     this.rampCooldown = Math.max(0, this.rampCooldown - dt);
     this.netCooldown = Math.max(0, this.netCooldown - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
+    this.specialFlash = Math.max(0,this.specialFlash-dt*1.7);
     if(this.guidedLaunch){
       this.ball.x=365;
       this.ball.y-=this.guidedLaunchSpeed*dt;
@@ -693,6 +698,32 @@ export class PinballGame {
       const bg=c.createLinearGradient(0,0,0,this.height);
       bg.addColorStop(0,'#101a37');bg.addColorStop(.55,'#0b1530');bg.addColorStop(1,'#101328');
       c.fillStyle=bg;c.fillRect(0,0,this.width,this.height);
+    }
+    // Slow stadium light sweep adds depth without obscuring the playable lanes.
+    if(!this.reducedMotion){
+      const phase=performance.now()*.00016;
+      c.save();c.globalCompositeOperation='screen';
+      for(let i=0;i<3;i++){
+        const x=42+((phase*130+i*151)%500)-40;
+        const beam=c.createLinearGradient(x-28,90,x+35,560);
+        beam.addColorStop(0,'rgba(100,225,255,0)');
+        beam.addColorStop(.45,'rgba(100,225,255,.035)');
+        beam.addColorStop(1,'rgba(100,225,255,0)');
+        c.fillStyle=beam;c.beginPath();c.moveTo(x-9,90);c.lineTo(x+9,90);c.lineTo(x+72,560);c.lineTo(x-72,560);c.closePath();c.fill();
+      }
+      c.restore();
+    }
+    if(this.specialFlash>0){
+      c.save();c.globalAlpha=this.specialFlash*.18;c.fillStyle=this.specialFlashColor;c.fillRect(0,0,this.width,this.height);c.restore();
+      c.save();c.globalAlpha=this.specialFlash*.5;c.strokeStyle=this.specialFlashColor;c.lineWidth=5;c.shadowColor=this.specialFlashColor;c.shadowBlur=22;
+      c.strokeRect(12,104,396,540);c.restore();
+    }
+
+    // Arena floor pulse follows the active rally, remaining subtle between contacts.
+    if(this.active&&!this.reducedMotion){
+      const pulse=.025+Math.min(.045,Math.hypot(this.velocity.x,this.velocity.y)/18000);
+      c.save();c.globalAlpha=pulse;c.fillStyle=this.accent();
+      c.fillRect(38,100,5,520);c.fillRect(377,100,5,520);c.restore();
     }
 
     // Backglass character portraits and match identity.
