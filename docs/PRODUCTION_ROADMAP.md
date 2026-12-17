@@ -104,6 +104,14 @@ Use the existing Lera design/reference from the project. Preserve auburn/red hai
     - Keep a known-good release commit and avoid overwriting it with unverified changes.
     - Add README with controls, gameplay rules, development commands and asset credits.
 
+## Latest implementation notes
+
+- The target-bank progress HUD now tracks only the three stand-up targets; bumper combo scoring has its own independent counter.
+- Added a pause/resume state that freezes the simulation without resetting the current ball or score.
+- Pause state clears held controls so flippers/plunger cannot remain stuck after opening the overlay.
+- The build and Pages deployment were verified successfully at commit `d880333c`. Newer pause/target-HUD commits are awaiting their own CI and deployment checks.
+- Current character cards use the illustrated SVG assets, including Nika's corrected ash-brown hair silhouette and fixed jersey 14. They are still 2D illustrations, not rigged models.
+
 ## Current repository audit (starting point)
 
 - Stack: Vite + TypeScript + Canvas 2D.
