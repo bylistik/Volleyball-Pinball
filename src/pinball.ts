@@ -811,13 +811,13 @@ export class PinballGame {
     const targetImage=this.pinballAssets.target;
     for(const t of this.bankTargets){
       const lowered=t.down>0;const recoil=lowered?Math.sin((1-t.down/.34)*Math.PI)*5:0;const y=t.y+(lowered?8-recoil:0);
-      if(targetImage.complete&&targetImage.naturalWidth>0)c.drawImage(targetImage,t.x-32,y-27,64,54);
+      if(targetImage.complete&&targetImage.naturalWidth>0)c.drawImage(targetImage,t.x-37,y-31,74,62);
     }
     c.restore();
 
     // Authored metallic bumper illustrations; scale pulse is driven by collision state.
     for(const bumper of this.bumpers){
-      const asset=this.pinballAssets[bumper.type];const size=(bumper.r+13)*2+bumper.pulse*5;
+      const asset=this.pinballAssets[bumper.type];const size=(bumper.r+16)*2+bumper.pulse*6;
       c.save();c.shadowColor=bumper.type==='attack'?this.colors.pink:bumper.type==='save'?this.colors.cyan:this.colors.gold;c.shadowBlur=6+bumper.pulse*18;
       if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,bumper.x-size/2,bumper.y-size/2,size,size);
       c.restore();
@@ -905,9 +905,9 @@ export class PinballGame {
     halo.addColorStop(.58,this.character==='lera'?'rgba(255,82,125,.10)':'rgba(90,233,245,.10)');
     halo.addColorStop(1,'rgba(90,220,245,0)');
     c.fillStyle=halo;c.beginPath();c.arc(0,0,23+energy*5,0,Math.PI*2);c.fill();
-    c.fillStyle='rgba(2,8,20,.28)';c.beginPath();c.ellipse(3,10,10+Math.min(4,speed/260),4,0,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(2,8,20,.28)';c.beginPath();c.ellipse(3,13,13+Math.min(5,speed/260),5,0,0,Math.PI*2);c.fill();
     if (this.volleyballImage.complete && this.volleyballImage.naturalWidth > 0) {
-      c.drawImage(this.volleyballImage,-16,-16,32,32);
+      c.drawImage(this.volleyballImage,-21,-21,42,42);
       c.save();
       c.globalAlpha=.28+energy*.22;
       const sheen=c.createRadialGradient(-5,-7,0,-5,-7,12);
@@ -916,7 +916,7 @@ export class PinballGame {
       sheen.addColorStop(1,'rgba(255,255,255,0)');
       c.fillStyle=sheen;c.beginPath();c.arc(-5,-7,12,0,Math.PI*2);c.fill();
       c.strokeStyle='rgba(255,255,255,.62)';c.lineWidth=.75;
-      c.beginPath();c.arc(0,0,14.4,-2.5,-1.15);c.stroke();
+      c.beginPath();c.arc(0,0,19,-2.5,-1.15);c.stroke();
       c.restore();
     }
     c.restore();
