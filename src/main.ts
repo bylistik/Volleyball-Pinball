@@ -39,6 +39,10 @@ root.innerHTML = `
         <div><span class="eyebrow">MAIN EVENT</span><h2>NEON <em>COURT</em></h2></div>
         <div class="arena-tag"><span></span> ARENA 01 / INDOOR</div>
       </div>
+      <div class="career-bar">
+        <div class="career-copy"><span>CAREER MODE</span><b id="career-stage">EXHIBITION MATCH</b><small id="career-objective">Play freely and set a new high score.</small></div>
+        <button id="career-toggle" type="button" aria-pressed="false">START CAREER</button>
+      </div>
       <div class="machine-wrap">
         <div class="machine-side side-left"><span>ATTACK</span><i>✦</i><span>DEFEND</span></div>
         <div class="machine">
@@ -90,6 +94,14 @@ root.innerHTML = `
 `;
 
 const game = new PinballGame(document.querySelector<HTMLCanvasElement>('#game')!);
+const careerToggle=document.querySelector<HTMLButtonElement>('#career-toggle')!;
+careerToggle.addEventListener('click',()=>{
+  const enabled=careerToggle.getAttribute('aria-pressed')!=='true';
+  careerToggle.setAttribute('aria-pressed',String(enabled));
+  careerToggle.textContent=enabled?'CAREER ACTIVE':'START CAREER';
+  careerToggle.classList.toggle('active',enabled);
+  game.setCareerMode(enabled);
+});
 let selected: 'lera' | 'nika' = 'lera';
 const cards = [...document.querySelectorAll<HTMLButtonElement>('.character-card')];
 cards.forEach(card => card.addEventListener('click', () => {
