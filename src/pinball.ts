@@ -483,18 +483,23 @@ export class PinballGame {
       }
     }
 
-    // Stand-up target bank: rectangular face collision, one scoring event per reset.
+    // Stand-up target bank: target faces remain solid even during score lockout.
+    // Cooldown suppresses repeat awards, never the physical collision surface.
     for(const target of this.bankTargets){
       target.cooldown=Math.max(0,target.cooldown-dt);
       target.down=Math.max(0,target.down-dt);
-      if(target.cooldown>0)continue;
       const dx=this.ball.x-target.x,dy=this.ball.y-target.y;
       if(Math.abs(dx)<17 && Math.abs(dy)<12){
         if(Math.abs(this.velocity.y)>=Math.abs(this.velocity.x)){
-          this.ball.y=target.y+(dy<0?-12:12);this.velocity.y=-this.velocity.y*.9;
+          const normal=dy<0?-1:1;
+          this.ball.y=target.y+normal*12;
+          if(this.velocity.y*normal<0)this.velocity.y=-this.velocity.y*.9;
         }else{
-          this.ball.x=target.x+(dx<0?-17:17);this.velocity.x=-this.velocity.x*.88;
+          const normal=dx<0?-1:1;
+          this.ball.x=target.x+normal*17;
+          if(this.velocity.x*normal<0)this.velocity.x=-this.velocity.x*.88;
         }
+        if(target.cooldown>0)continue;
         target.down=.34;target.cooldown=1.1;
         this.specialFlash=Math.max(this.specialFlash,this.reducedMotion?.06:.14);this.specialFlashColor=this.colors.gold;
         this.signatureBurst(target.x,target.y,this.colors.gold,.68);
