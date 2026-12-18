@@ -82,6 +82,9 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(pinball,/cancelInputs\(\)/);
   assert.match(pinball,/cancelPlunger\(\)/);
   assert.doesNotMatch(main,/document\.addEventListener\('contextmenu', event => event\.preventDefault\(\)\)/);
+  assert.match(main,/lastCabinetTouchEnd/);
+  assert.match(main,/if\(!isCabinetInteraction\(event\.target\)\)return/);
+  assert.match(main,/event\.touches\.length > 1 && isCabinetInteraction\(event\.target\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
   assert.match(sw,/volleyball-pinball-v42/);
