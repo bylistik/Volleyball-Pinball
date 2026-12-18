@@ -36,7 +36,7 @@ test('release shell references local assets with project-safe relative paths',as
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v43'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v44'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
@@ -87,7 +87,7 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(main,/event\.touches\.length > 1 && isCabinetInteraction\(event\.target\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v43/);
+  assert.match(sw,/volleyball-pinball-v44/);
   for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
@@ -140,7 +140,7 @@ test('coordinated production batch keeps the playfield portrait and persists car
 
 test('service worker cache version advances with the coordinated release batch',async()=>{
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v43/);
+  assert.match(sw,/volleyball-pinball-v44/);
 });
 
 
@@ -217,4 +217,15 @@ test('premium court surface is a separate live Canvas layer beneath gameplay har
   assert.match(pinball,/drawFlipper\(96,620/);
   assert.match(pinball,/this\.drawBall\(this\.ball\.x,this\.ball\.y\)/);
   assert.doesNotMatch(pinball,/\.svg(?:['"?])/i);
+});
+
+
+test('active match fits the viewport without page scrolling',async()=>{
+  const css=await readFile(new URL('../src/style.css',import.meta.url),'utf8');
+  assert.match(css,/body\.match-mode\{height:100dvh;min-height:0;overflow:hidden;overflow:clip/);
+  assert.match(css,/body\.match-mode \.shell\{height:100dvh;min-height:0/);
+  assert.match(css,/width:min\(100%,calc\(58\.333dvh - 185px\)\)/);
+  assert.match(css,/\.canvas-frame\{flex:0 0 auto;width:100%;height:auto;min-height:0;aspect-ratio:420 \/ 720\}/);
+  assert.match(css,/@media\(max-height:700px\)/);
+  assert.doesNotMatch(css,/\/\* Match mode keeps the complete 420:720 playfield intact and scrolls the page\. \*\//);
 });
