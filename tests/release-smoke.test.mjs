@@ -36,7 +36,7 @@ test('release shell references local assets with project-safe relative paths',as
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v37'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v39'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
@@ -82,7 +82,7 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.doesNotMatch(main,/document\.addEventListener\('contextmenu', event => event\.preventDefault\(\)\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v37/);
+  assert.match(sw,/volleyball-pinball-v39/);
   for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
@@ -135,7 +135,7 @@ test('coordinated production batch keeps the playfield portrait and persists car
 
 test('service worker cache version advances with the coordinated release batch',async()=>{
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v37/);
+  assert.match(sw,/volleyball-pinball-v39/);
 });
 
 
@@ -161,4 +161,27 @@ test('stand-up targets remain solid during score cooldown',async()=>{
   assert.ok(block.indexOf('if(Math.abs(dx)<17 && Math.abs(dy)<12)') < block.indexOf('if(target.cooldown>0)continue;'));
   assert.match(block,/if\(this\.velocity\.y\*normal<0\)/);
   assert.match(block,/if\(this\.velocity\.x\*normal<0\)/);
+});
+
+
+test('slingshots remain solid during award cooldown and do not add arbitrary speed boosts',async()=>{
+  const pinball=await readFile(new URL('../src/pinball.ts',import.meta.url),'utf8');
+  const start=pinball.indexOf('private collideSling(');
+  const end=pinball.indexOf('private collideFlipper(',start);
+  const block=pinball.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.ok(block.indexOf('if(dist>=radius||dist===0)return;') < block.indexOf('if(cooldown>0)return;'));
+  assert.match(block,/const kick=-\(1\+1\.12\)\*approach/);
+  assert.doesNotMatch(block,/this\.velocity\.x\*=1\.04/);
+});
+
+test('flippers keep physical collision during hit-score cooldown',async()=>{
+  const pinball=await readFile(new URL('../src/pinball.ts',import.meta.url),'utf8');
+  const start=pinball.indexOf('private collideFlipper(');
+  const end=pinball.indexOf('private hitBumper(',start);
+  const block=pinball.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.ok(block.indexOf('if(distance>=contactRadius || distance===0) return;') < block.indexOf('if(normalSpeed>=0 || cooldown>0) return;'));
+  assert.match(block,/const surfaceVx=-angularVelocity\*ry/);
+  assert.match(block,/const surfaceVy= angularVelocity\*rx/);
 });
