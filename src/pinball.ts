@@ -964,6 +964,9 @@ export class PinballGame {
     const courtArt=this.pinballAssets.court;
     if(courtArt.complete&&courtArt.naturalWidth>0)c.drawImage(courtArt,0,0,this.width,this.height);
 
+    // Hand-finished court surface: layered lacquer, wood grain, edge chamfers and court enamel.
+    this.drawCourtSurface();
+
     // Fine court enamel and lane inlays sit beneath every physical playfield component.
     this.drawPlayfieldFinish();
 
@@ -1342,6 +1345,63 @@ export class PinballGame {
     c.restore();
   }
 
+
+  private drawCourtSurface() {
+    const c=this.ctx;
+    c.save();
+
+    // Deep mahogany side apron and beveled inner playing surface.
+    const wood=c.createLinearGradient(28,108,392,654);
+    wood.addColorStop(0,'#291a2b');wood.addColorStop(.16,'#70413e');
+    wood.addColorStop(.48,'#b87958');wood.addColorStop(.78,'#603847');wood.addColorStop(1,'#21172a');
+    c.fillStyle=wood;c.beginPath();c.roundRect(29,108,362,548,13);c.fill();
+    const bevel=c.createLinearGradient(31,110,389,650);
+    bevel.addColorStop(0,'rgba(255,239,211,.48)');bevel.addColorStop(.12,'rgba(255,255,255,.04)');
+    bevel.addColorStop(.82,'rgba(0,0,0,.08)');bevel.addColorStop(1,'rgba(0,0,0,.62)');
+    c.strokeStyle=bevel;c.lineWidth=5;c.beginPath();c.roundRect(31.5,110.5,357,543,11);c.stroke();
+
+    // Fine, restrained grain gives the cabinet a crafted material instead of a flat gradient.
+    c.save();c.beginPath();c.roundRect(39,116,342,530,8);c.clip();
+    for(let i=0;i<42;i++){
+      const y=120+i*12.4;
+      const wave=Math.sin(i*1.73)*5;
+      c.strokeStyle=i%4===0?'rgba(255,221,177,.075)':'rgba(32,13,27,.065)';
+      c.lineWidth=i%4===0?1.1:.65;
+      c.beginPath();c.moveTo(38,y);c.bezierCurveTo(112,y+wave,274,y-wave,382,y+Math.sin(i)*3);c.stroke();
+    }
+    c.restore();
+
+    // Double chrome pinstripe and corner fasteners frame the enamel.
+    const trim=c.createLinearGradient(0,0,420,720);
+    trim.addColorStop(0,'#e9fbff');trim.addColorStop(.22,'#577b9a');trim.addColorStop(.5,'#d9f6ff');
+    trim.addColorStop(.78,'#36536f');trim.addColorStop(1,'#effcff');
+    c.strokeStyle=trim;c.lineWidth=1.8;c.beginPath();c.roundRect(35,114,350,536,8);c.stroke();
+    c.strokeStyle='rgba(255,255,255,.42)';c.lineWidth=.65;c.beginPath();c.roundRect(39,118,342,528,6);c.stroke();
+    for(const [x,y] of [[38,117],[382,117],[38,647],[382,647]] as const){
+      const metal=c.createRadialGradient(x-1.4,y-1.4,.3,x,y,4);
+      metal.addColorStop(0,'#ffffff');metal.addColorStop(.35,'#a9c9d9');metal.addColorStop(1,'#142b45');
+      c.fillStyle=metal;c.beginPath();c.arc(x,y,3.3,0,Math.PI*2);c.fill();
+      c.strokeStyle='rgba(3,12,28,.8)';c.lineWidth=.7;c.beginPath();c.moveTo(x-1.3,y);c.lineTo(x+1.3,y);c.stroke();
+    }
+
+    // Inlaid court boundary and service markings are deliberately low contrast under live play.
+    c.strokeStyle='rgba(255,244,225,.28)';c.lineWidth=1.15;
+    c.beginPath();c.roundRect(69,174,282,432,2);c.stroke();
+    c.strokeStyle='rgba(255,239,220,.18)';c.lineWidth=.8;
+    c.beginPath();c.moveTo(69,390);c.lineTo(351,390);c.stroke();
+    c.setLineDash([4,8]);c.strokeStyle='rgba(255,255,255,.12)';
+    c.beginPath();c.moveTo(82,174);c.lineTo(82,606);c.moveTo(338,174);c.lineTo(338,606);c.stroke();
+    c.setLineDash([]);
+
+    // Soft color-coded court lacquer is baked into the surface pass, not into the background image.
+    const attack=c.createRadialGradient(210,205,10,210,205,178);
+    attack.addColorStop(0,'rgba(255,72,165,.09)');attack.addColorStop(1,'rgba(255,72,165,0)');
+    c.fillStyle=attack;c.fillRect(40,112,340,206);
+    const defense=c.createRadialGradient(210,520,10,210,520,170);
+    defense.addColorStop(0,'rgba(66,211,255,.085)');defense.addColorStop(1,'rgba(66,211,255,0)');
+    c.fillStyle=defense;c.fillRect(40,390,340,250);
+    c.restore();
+  }
 
   private drawPlayfieldFinish() {
     const c=this.ctx;
