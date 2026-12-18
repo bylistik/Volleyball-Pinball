@@ -36,7 +36,7 @@ test('release shell references local assets with project-safe relative paths',as
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v35'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v36'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
@@ -75,7 +75,7 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(main,/screenTouches\.clear\(\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v35/);
+  assert.match(sw,/volleyball-pinball-v36/);
   for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
@@ -105,4 +105,28 @@ test('cabinet finish includes layered sidewalls, inset panels and reinforced cor
   assert.match(pinball,/Repeated inset panels/);
   assert.match(pinball,/Reinforced corner caps/);
   assert.match(pinball,/rgba\(151,207,229,\.24\)/);
+});
+
+
+test('coordinated production batch keeps the playfield portrait and persists career mode',async()=>{
+  const [main,css,readme,pinball]=await Promise.all([
+    readFile(new URL('../src/main.ts',import.meta.url),'utf8'),
+    readFile(new URL('../src/style.css',import.meta.url),'utf8'),
+    readFile(new URL('../README.md',import.meta.url),'utf8'),
+    readFile(new URL('../src/pinball.ts',import.meta.url),'utf8')
+  ]);
+  assert.match(main,/selectedMode=enabled\?'career':'arcade'/);
+  assert.match(main,/writeStored\('vp-mode',selectedMode\)/);
+  assert.match(css,/aspect-ratio:420 \/ 720/);
+  assert.match(css,/env\(safe-area-inset-bottom\)/);
+  assert.equal((css.match(/Unified production finish/g)||[]).length,1);
+  assert.doesNotMatch(css,/v33: preserve|v34 — mobile cabinet composition|Premium cabinet pass/);
+  assert.match(pinball,/const step = 1 \/ 240/);
+  assert.match(readme,/Fixed-step 240 Hz physics simulation/);
+  assert.match(readme,/not the finished premium art release/);
+});
+
+test('service worker cache version advances with the coordinated release batch',async()=>{
+  const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
+  assert.match(sw,/volleyball-pinball-v36/);
 });
