@@ -36,7 +36,7 @@ test('release shell references local assets with project-safe relative paths',as
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v39'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v40'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
@@ -82,7 +82,7 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.doesNotMatch(main,/document\.addEventListener\('contextmenu', event => event\.preventDefault\(\)\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v39/);
+  assert.match(sw,/volleyball-pinball-v40/);
   for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
@@ -135,7 +135,7 @@ test('coordinated production batch keeps the playfield portrait and persists car
 
 test('service worker cache version advances with the coordinated release batch',async()=>{
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v39/);
+  assert.match(sw,/volleyball-pinball-v40/);
 });
 
 
@@ -184,4 +184,14 @@ test('flippers keep physical collision during hit-score cooldown',async()=>{
   assert.ok(block.indexOf('if(distance>=contactRadius || distance===0) return;') < block.indexOf('if(normalSpeed>=0 || cooldown>0) return;'));
   assert.match(block,/const surfaceVx=-angularVelocity\*ry/);
   assert.match(block,/const surfaceVy= angularVelocity\*rx/);
+});
+
+
+test('backglass uses independent score windows and live rally and ball indicators',async()=>{
+  const pinball=await readFile(new URL('../src/pinball.ts',import.meta.url),'utf8');
+  assert.match(pinball,/Three-piece backglass: player identity wings, segmented score window and live match telemetry/);
+  assert.match(pinball,/const scoreText=String\(this\.score\)\.padStart\(6,'0'\)/);
+  assert.match(pinball,/RALLY  x'\+this\.rally\.toFixed\(1\)/);
+  assert.match(pinball,/Ball lamps show remaining stock independently/);
+  assert.match(pinball,/Illuminated switch inserts: each bank target has its own physical lamp/);
 });
