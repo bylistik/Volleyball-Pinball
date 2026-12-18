@@ -36,7 +36,7 @@ test('release shell references local assets with project-safe relative paths',as
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v36'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v37'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
@@ -73,9 +73,12 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(main,/KeyP/);
   assert.match(main,/pointercancel/);
   assert.match(main,/screenTouches\.clear\(\)/);
+  assert.match(main,/isCabinetInteraction/);
+  assert.match(main,/Backgrounding pauses the match/);
+  assert.doesNotMatch(main,/document\.addEventListener\('contextmenu', event => event\.preventDefault\(\)\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v36/);
+  assert.match(sw,/volleyball-pinball-v37/);
   for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
@@ -128,7 +131,7 @@ test('coordinated production batch keeps the playfield portrait and persists car
 
 test('service worker cache version advances with the coordinated release batch',async()=>{
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v36/);
+  assert.match(sw,/volleyball-pinball-v37/);
 });
 
 
