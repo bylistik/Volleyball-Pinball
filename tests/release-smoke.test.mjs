@@ -45,6 +45,9 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(pinball,/private leraReact/);
   assert.match(pinball,/private nikaReact/);
   assert.match(pinball,/const step = 1 \/ 240/);
+  assert.match(pinball,/Polished upper bevel, dark lower chamfer and a narrow team-colour light pipe/);
+  assert.match(pinball,/Machined pivot collar and a small specular center cap/);
+  assert.match(pinball,/side==='left'\?'#ff55bb':'#43dcff'/);
   assert.match(pinball,/clampVectorMagnitude\(this\.velocity\.x,this\.velocity\.y,860\)/);
   assert.match(pinball,/LERA  \/  ATTACK/);
   assert.match(pinball,/NIKA  \/  LIBERO/);
