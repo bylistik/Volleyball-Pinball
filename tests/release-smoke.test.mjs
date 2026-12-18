@@ -130,3 +130,16 @@ test('service worker cache version advances with the coordinated release batch',
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
   assert.match(sw,/volleyball-pinball-v36/);
 });
+
+
+test('developer debug overlay exposes live collision geometry and ball velocity',async()=>{
+  const [pinball,main]=await Promise.all([
+    readFile(new URL('../src/pinball.ts',import.meta.url),'utf8'),
+    readFile(new URL('../src/main.ts',import.meta.url),'utf8')
+  ]);
+  assert.match(pinball,/toggleDebugOverlay\(\)/);
+  assert.match(pinball,/drawDebugOverlay\(\)/);
+  assert.match(pinball,/Collision geometry is drawn from the same coordinates used by update/);
+  assert.match(pinball,/VEL '\+this\.velocity\.x\.toFixed/);
+  assert.match(main,/e\.code==='F3'/);
+});
