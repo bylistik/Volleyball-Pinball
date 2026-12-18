@@ -620,7 +620,9 @@ export class PinballGame {
     const normalSpeed=relativeVx*nx+relativeVy*ny;
     this.ball.x=px+nx*contactRadius;
     this.ball.y=py+ny*contactRadius;
-    if(normalSpeed>=0 || cooldown>0) return;
+    // Hit cooldown throttles awards only. The moving flipper remains a solid surface
+    // and must still return an approaching ball while its score lamp is cooling down.
+    if(normalSpeed>=0) return;
 
     const pressed=side==='left'?this.left:this.right;
     const restitution=pressed?0.78:0.68;
@@ -637,6 +639,7 @@ export class PinballGame {
     const speed=Math.hypot(this.velocity.x,this.velocity.y);
     if(speed>1050){this.velocity.x*=1050/speed;this.velocity.y*=1050/speed;}
 
+    if(cooldown>0)return;
     if(side==='left') this.leftHitCooldown=.14; else this.rightHitCooldown=.14;
     this.addScore(pressed?180:90);
     this.power=Math.min(100,this.power+12);
@@ -918,6 +921,27 @@ export class PinballGame {
       const px=x+w/2;
       const baseY=y+h;
       const plinth=this.pinballAssets.plinth;
+      // Recessed athlete bay: architectural frame, vertical light blades and a soft overhead beam.
+      // The center lane stays open; all stage geometry is confined to each athlete's side bay.
+      c.save();
+      const bay=c.createLinearGradient(x-13,baseY-150,x+92,baseY-8);
+      bay.addColorStop(0,'rgba(3,10,27,.02)');bay.addColorStop(.18,'rgba(5,16,36,.58)');
+      bay.addColorStop(.52,'rgba(9,24,48,.22)');bay.addColorStop(1,'rgba(2,8,22,.04)');
+      c.fillStyle=bay;c.beginPath();c.roundRect(x-13,baseY-151,104,145,9);c.fill();
+      c.strokeStyle=who==='lera'?'rgba(255,91,190,.48)':'rgba(75,224,255,.48)';
+      c.lineWidth=1;c.beginPath();c.moveTo(x-9,baseY-143);c.lineTo(x-9,baseY-20);
+      c.moveTo(x+87,baseY-143);c.lineTo(x+87,baseY-20);c.stroke();
+      const beam=c.createLinearGradient(px-22,baseY-154,px+25,baseY-24);
+      beam.addColorStop(0,who==='lera'?'rgba(255,130,210,.16)':'rgba(111,237,255,.16)');
+      beam.addColorStop(1,'rgba(255,255,255,0)');
+      c.fillStyle=beam;c.beginPath();c.moveTo(px-12,baseY-151);c.lineTo(px+12,baseY-151);
+      c.lineTo(px+43,baseY-18);c.lineTo(px-43,baseY-18);c.closePath();c.fill();
+      // Contact shadow anchors the transparent athlete art to the physical plinth.
+      const ground=c.createRadialGradient(px,baseY-8,3,px,baseY-8,55);
+      ground.addColorStop(0,'rgba(0,0,0,.62)');ground.addColorStop(.55,'rgba(0,0,0,.28)');
+      ground.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=ground;c.beginPath();c.ellipse(px,baseY-8,55,13,0,0,Math.PI*2);c.fill();
+      c.restore();
       // Dedicated stage light and engraved role plate make each half read as a separate court zone.
       c.save();
       const stage=c.createRadialGradient(px,baseY-48,5,px,baseY-48,74);
