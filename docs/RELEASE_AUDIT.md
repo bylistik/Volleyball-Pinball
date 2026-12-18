@@ -1,13 +1,13 @@
 # Volleyball Pinball — consolidated production audit
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 
 This audit separates implemented work from work that still needs production assets, engineering or physical-device verification. A successful CI build is not visual sign-off.
 
 ## Completed in the current release batch
 
-- Consolidated the accumulated stylesheet into one coherent arcade design system.
-- Added Russian document locale and consistent app/share metadata.
+- Consolidated repeated late-stage cabinet and mobile overrides into one unified production finish block; the base component stylesheet remains intact.
+- Added Russian document locale and app/share metadata (some in-game event callouts remain intentionally branded in English).
 - Persisted the selected player (Lera #11 / Nika #14) and selected mode (Arcade / Career) across visits.
 - Added all eight character pose PNGs to the service-worker core cache so the illustrated players remain available after an initial online visit.
 - Extended release smoke tests to verify Russian locale, saved selections and offline character-pose caching.
@@ -68,3 +68,23 @@ This audit separates implemented work from work that still needs production asse
 ## Acceptance gate
 
 The project is a playable release candidate, not a finished premium production build, until all sections above are completed and the device/visual checks pass. Automated build and unit tests cannot verify likeness quality, arena art quality, touch feel or real-device layout.
+
+
+## Coordinated production batch — 2026-12-18
+
+### Completed in this batch
+- Consolidated duplicated late-stage cabinet and mobile CSS overrides into one unified finish block while preserving the original component styling.
+- Preserved the portrait 420:720 playfield ratio in match mode and retained safe-area spacing.
+- Persisted the Arcade/Career choice when the in-game career toggle is used, not only when choosing a mode from the start menu.
+- Corrected the README physics rate to the actual 240 Hz fixed-step simulation.
+- Clarified production status so the playable build is not misrepresented as final HD artwork or a fully released product.
+
+### Still required for the full production brief
+- Author and integrate the final high-resolution arena background and matched raster component artwork.
+- Replace temporary/stand-in Lera and Nika art with approved final illustrations and consistent pose sets.
+- Complete a full collision-to-art alignment audit and edge-case physics pass.
+- Finish the visual design of menu, HUD, pause, help, results and career presentation as one system.
+- Complete manual iPhone Safari and Android Chrome testing, then verify the exact deployed commit.
+
+### Release gate
+A successful automated build is necessary but does not prove art quality, likeness approval, mobile touch feel or real-device compatibility. Keep these items open until individually verified.
