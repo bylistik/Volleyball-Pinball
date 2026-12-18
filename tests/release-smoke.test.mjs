@@ -97,3 +97,12 @@ test('production assets contain no SVG files or runtime SVG references',async()=
     assert.doesNotMatch(source,/\.svg\b|<svg\b|image\/svg\+xml/i, path+' still contains an SVG runtime reference');
   }
 });
+
+
+test('cabinet finish includes layered sidewalls, inset panels and reinforced corner caps',async()=>{
+  const pinball=await readFile(new URL('../src/pinball.ts',import.meta.url),'utf8');
+  assert.match(pinball,/Layered cabinet sidewalls/);
+  assert.match(pinball,/Repeated inset panels/);
+  assert.match(pinball,/Reinforced corner caps/);
+  assert.match(pinball,/rgba\(151,207,229,\.24\)/);
+});
