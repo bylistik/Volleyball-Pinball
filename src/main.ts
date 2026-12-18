@@ -139,6 +139,13 @@ reducedMotionControl.addEventListener('change',()=>{game.setReducedMotion(reduce
 const careerToggle=document.querySelector<HTMLButtonElement>('#career-toggle')!;
 careerToggle.addEventListener('click',()=>{
   const enabled=careerToggle.getAttribute('aria-pressed')!=='true';
+  selectedMode=enabled?'career':'arcade';
+  writeStored('vp-mode',selectedMode);
+  document.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button=>{
+    const active=button.dataset.mode===selectedMode;
+    button.classList.toggle('selected',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
   careerToggle.setAttribute('aria-pressed',String(enabled));
   careerToggle.textContent=enabled?'CAREER ACTIVE':'START CAREER';
   careerToggle.classList.toggle('active',enabled);
