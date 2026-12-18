@@ -124,3 +124,14 @@ This is a visual hierarchy and readability pass, not the final HD arena/characte
 - Bumped offline cache to v41 and added a smoke test for layer ordering and live-object separation.
 
 The current art pass improves material layering and visual hierarchy but does not replace the remaining need for approved final character sheets and a fully authored high-resolution arena asset.
+
+
+## Athlete-stage integration and flipper contact correction — 2026-12-18
+
+- Added recessed side bays around Lera and Nika with vertical architectural light blades, restrained overhead beams and contact shadows to visually seat the transparent character art into the cabinet rather than leave it floating.
+- Kept both athlete bays within their outer lanes; the central ball corridor and live playfield hardware remain unobstructed.
+- Corrected flipper cooldown semantics: the paddle remains a physical moving collision surface during score cooldown; only repeat score/energy awards are throttled.
+- Added regression assertions for stage integration and the separation between physical flipper response and award cooldown.
+- Bumped the offline cache to v42.
+
+Final character likeness artwork and the high-resolution arena replacement remain open production gates.
