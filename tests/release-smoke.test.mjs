@@ -150,3 +150,15 @@ test('developer debug overlay exposes live collision geometry and ball velocity'
   assert.match(pinball,/VEL '\+this\.velocity\.x\.toFixed/);
   assert.match(main,/e\.code==='F3'/);
 });
+
+
+test('stand-up targets remain solid during score cooldown',async()=>{
+  const pinball=await readFile(new URL('../src/pinball.ts',import.meta.url),'utf8');
+  const start=pinball.indexOf('// Stand-up target bank: target faces remain solid even during score lockout.');
+  const end=pinball.indexOf('// Flipper collision uses segment distance',start);
+  assert.ok(start>=0&&end>start,'target-bank collision block exists');
+  const block=pinball.slice(start,end);
+  assert.ok(block.indexOf('if(Math.abs(dx)<17 && Math.abs(dy)<12)') < block.indexOf('if(target.cooldown>0)continue;'));
+  assert.match(block,/if\(this\.velocity\.y\*normal<0\)/);
+  assert.match(block,/if\(this\.velocity\.x\*normal<0\)/);
+});
