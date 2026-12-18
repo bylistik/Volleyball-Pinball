@@ -83,3 +83,6 @@ The production build and automated release checks pass on the current main branc
 - Lera and Nika now sit inside recessed, individually lit athlete bays with ground-contact shadows; the center ball lane remains unobstructed.
 - Flipper score cooldown no longer disables the paddle's physical collision response.
 - Offline shell cache advanced to v42.
+
+- iOS double-tap zoom and pinch suppression are now scoped strictly to the game cabinet; menus and settings retain normal page gestures.
+- Service-worker shell cache advanced to v43.
