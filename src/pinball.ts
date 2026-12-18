@@ -860,7 +860,7 @@ export class PinballGame {
       const opacity=chosen ? .98 : .78;
       const tint=who==='lera'?'#ff4bb8':'#43dfff';
       const poses=this.poseImages[who];
-      const w=who==='lera'?116:124;
+      const w=who==='lera'?138:144;
       const px=x+w/2;
       const baseY=y+h;
       const plinth=this.pinballAssets.plinth;
@@ -913,10 +913,25 @@ export class PinballGame {
     // Fine court enamel and lane inlays sit beneath every physical playfield component.
     this.drawPlayfieldFinish();
 
-    // Render athletes after the opaque court layers, but before the live net, targets,
-    // bumpers, ball and flippers. This preserves visibility and real depth ordering.
-    drawCharacter('lera',152,144,142);
-    drawCharacter('nika',148,466,142);
+    // Two recessed, illuminated team halves: warm magenta for Lera's attack zone,
+    // cool cyan for Nika's libero zone. The court markings and ball remain unobscured.
+    c.save();
+    const leraZone=c.createRadialGradient(210,205,18,210,205,190);
+    leraZone.addColorStop(0,'rgba(255,57,177,.13)');
+    leraZone.addColorStop(.58,'rgba(255,57,177,.045)');
+    leraZone.addColorStop(1,'rgba(255,57,177,0)');
+    c.fillStyle=leraZone;c.fillRect(22,86,376,232);
+    const nikaZone=c.createRadialGradient(210,510,20,210,510,185);
+    nikaZone.addColorStop(0,'rgba(50,207,255,.13)');
+    nikaZone.addColorStop(.58,'rgba(50,207,255,.045)');
+    nikaZone.addColorStop(1,'rgba(50,207,255,0)');
+    c.fillStyle=nikaZone;c.fillRect(22,390,376,244);
+    c.restore();
+
+    // Render larger athletes after the opaque court layers, but before the live net,
+    // targets, bumpers, ball and flippers. This preserves visibility and real depth.
+    drawCharacter('lera',141,119,166);
+    drawCharacter('nika',138,440,166);
 
     // Sculpted target-bank header artwork replaces the old Canvas plaque and text.
     const bankArt=this.pinballAssets.targetBank;
