@@ -13,7 +13,7 @@ A mobile-first anime volleyball pinball arcade game starring Lera (#11) and Nika
 - Portrait-first Canvas 2D pinball table with a dedicated shooter lane and spring plunger.
 - Hold-to-charge, release-to-launch serve mechanic.
 - Two pivot-mounted flippers with segment collision and angular surface-velocity transfer.
-- Fixed-step 120 Hz physics simulation for more consistent collisions across refresh rates.
+- Fixed-step 240 Hz physics simulation for more consistent collisions across refresh rates.
 - Five pop-bumper assemblies with individual lockout timers and character-specific scoring.
 - Three stand-up targets in a scoring bank with hit animation, independent 0/3 progress lamps and a bank-completion bonus.
 - Functional triangular slingshots with matching rubber assemblies.
@@ -66,6 +66,10 @@ npm run build
 ## Production roadmap
 
 See [docs/PRODUCTION_ROADMAP.md](docs/PRODUCTION_ROADMAP.md) for the full production plan, art direction, QA checklist and completion criteria.
+
+## Production status
+
+The current source is a feature-rich playable prototype / supervised preview, not the finished premium art release. The complete arena background, matched component sprite set and approved final character illustrations remain production deliverables. The current table is layered Canvas 2D with raster assets; it is not a photorealistic 3D cabinet. Manual iPhone Safari and Android Chrome sign-off remains outstanding.
 
 ## Release readiness
 
