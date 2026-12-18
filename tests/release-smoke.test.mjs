@@ -208,7 +208,7 @@ test('premium court surface is a separate live Canvas layer beneath gameplay har
   const method=pinball.indexOf('private drawCourtSurface()');
   assert.ok(render>=0&&finish>render&&method>finish);
   const layer=pinball.slice(method,pinball.indexOf('private drawPlayfieldFinish()',method));
-  assert.match(layer,/wood grain/);
+  assert.match(layer,/grain gives the cabinet a crafted material/);
   assert.match(layer,/corner fasteners/);
   assert.match(layer,/Inlaid court boundary/);
   assert.match(pinball,/drawFlipper\(96,620/);
