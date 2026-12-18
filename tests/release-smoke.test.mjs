@@ -48,6 +48,8 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(pinball,/clampVectorMagnitude\(this\.velocity\.x,this\.velocity\.y,860\)/);
   assert.match(pinball,/LERA  \/  ATTACK/);
   assert.match(pinball,/NIKA  \/  LIBERO/);
+  assert.match(pinball,/drawCharacter\('lera',152,144,142\)/);
+  assert.match(pinball,/drawCharacter\('nika',148,466,142\)/);
   assert.match(pinball,/b\.y < 300/);
   assert.match(pinball,/b\.y >= 300/);
 });
