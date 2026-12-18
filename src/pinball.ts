@@ -902,11 +902,6 @@ export class PinballGame {
         c.beginPath();c.ellipse(px,baseY-3,who==='lera'?49:52,6,0,0,Math.PI*2);c.stroke();c.restore();
       }
     };
-    // Center-court character staging follows the approved composition: Lera above the net,
-    // Nika below it. The transparent athletes sit behind live bumpers, ball and court hardware.
-    drawCharacter('lera',152,144,142);
-    drawCharacter('nika',148,466,142);
-
     // Authored cabinet rails and etched court markings; gameplay geometry remains unchanged.
     const sideRails=this.pinballAssets.sideRails;
     if(sideRails.complete&&sideRails.naturalWidth>0){
@@ -917,6 +912,11 @@ export class PinballGame {
 
     // Fine court enamel and lane inlays sit beneath every physical playfield component.
     this.drawPlayfieldFinish();
+
+    // Render athletes after the opaque court layers, but before the live net, targets,
+    // bumpers, ball and flippers. This preserves visibility and real depth ordering.
+    drawCharacter('lera',152,144,142);
+    drawCharacter('nika',148,466,142);
 
     // Sculpted target-bank header artwork replaces the old Canvas plaque and text.
     const bankArt=this.pinballAssets.targetBank;
