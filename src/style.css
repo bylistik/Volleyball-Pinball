@@ -92,227 +92,10 @@ html,body,#root{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-u
 button,canvas,.machine,.canvas-frame,.machine-controls,.special-button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 img{-webkit-user-drag:none;user-drag:none}
 
-/* Premium cabinet finish: brushed-steel edges, glass highlights and tactile controls. */
-.machine{border-color:#9bbbd5a8;background:linear-gradient(145deg,#263d5c 0%,#0a1429 28%,#172744 70%,#071226 100%);box-shadow:0 24px 70px #000b,inset 0 1px 0 #f4fdff35,inset 0 -2px 0 #020817,inset 0 0 34px #62e8f410}
-.canvas-frame{border:2px solid #8bdff0;border-radius:12px;box-shadow:0 0 0 1px #061326,inset 0 0 0 1px #ffffff38,inset 0 0 32px #5ae9f528,0 8px 22px #0007}
-.canvas-frame::after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;border-radius:9px;background:linear-gradient(118deg,rgba(255,255,255,.11),transparent 16%,transparent 76%,rgba(94,226,255,.055));box-shadow:inset 0 0 0 1px #ffffff20,inset 0 0 30px #5ae9f51a}
-.game-overlay{z-index:3}
-.launch-hint{z-index:2}
-.machine-controls button{border-color:#a6c8df44;background:linear-gradient(180deg,#263b5a 0%,#111d34 48%,#0b1529 100%);box-shadow:inset 0 1px 0 #ffffff22,inset 0 -2px 0 #020817,0 3px 8px #0005}
-.machine-controls button:active{box-shadow:inset 0 2px 7px #0008;filter:brightness(1.3);transform:translateY(2px)}
-.machine-controls .serve-key{background:linear-gradient(110deg,#8af3f7 0%,#5ae9f5 42%,#9ab5ff 100%);box-shadow:inset 0 1px 0 #ffffffa8,inset 0 -2px 0 #2a7195,0 5px 18px #5ae9f53a}
-.machine-hud strong{text-shadow:0 1px 0 #000,0 0 14px #72eaf433}
 
-
-/* v33: preserve the portrait playfield ratio on phones.
-   The old flex:1 rule stretched the 420x720 canvas into a near-square,
-   visibly squashing the entire arena. The match screen now scrolls rather
-   than distorting the table to force every control into one viewport. */
-body.match-mode{
-  height:auto;
-  min-height:100dvh;
-  overflow-x:hidden;
-  overflow-y:auto;
-  touch-action:pan-y;
-}
-body.match-mode .shell{
-  height:auto;
-  min-height:100dvh;
-  overflow:visible;
-  padding-bottom:max(18px,env(safe-area-inset-bottom));
-}
-body.match-mode .game-layout.game-active{
-  flex:0 0 auto;
-  min-height:0;
-  height:auto;
-  overflow:visible;
-}
-body.match-mode .game-layout.game-active .machine-wrap{
-  flex:0 0 auto;
-  height:auto;
-  min-height:0;
-  align-items:flex-start;
-}
-body.match-mode .game-layout.game-active .machine{
-  flex:0 0 auto;
-  min-height:0;
-  height:auto;
-  justify-content:flex-start;
-  gap:7px;
-}
-body.match-mode .game-layout.game-active .canvas-frame{
-  display:block;
-  flex:0 0 auto;
-  width:100%;
-  height:auto;
-  min-height:0;
-  aspect-ratio:420 / 720;
-}
-body.match-mode .game-layout.game-active .canvas-frame canvas{
-  width:100%;
-  height:100%;
-}
-@media(max-width:600px){
-  body.match-mode .shell{padding-left:8px;padding-right:8px}
-  body.match-mode .game-layout.game-active .machine{padding:7px}
-  body.match-mode .game-layout.game-active .machine-controls button{min-height:44px;font-size:8px}
-  body.match-mode .game-layout.game-active .special-button{min-height:38px}
-  body.match-mode .game-layout.game-active .pause-button{min-height:32px}
-}
-
-
-/* v34 — mobile cabinet composition: give the playfield the full device width
-   and remove low-priority side labels/record clutter from the match view. */
-body.match-mode .game-layout.game-active .machine-wrap{
-  width:100%;
-  max-width:560px;
-  margin-inline:auto;
-  gap:0;
-}
-body.match-mode .game-layout.game-active .machine-side{
-  display:none;
-}
-body.match-mode .game-layout.game-active .machine{
-  width:100%;
-  max-width:560px;
-}
-body.match-mode .game-layout.game-active .record-line{
-  display:none;
-}
-body.match-mode .game-layout.game-active .career-bar{
-  min-height:34px;
-  flex-basis:34px;
-  border-radius:9px;
-  background:linear-gradient(100deg,#15253f,#0e192e);
-  box-shadow:inset 0 1px #ffffff10;
-}
-body.match-mode .game-layout.game-active .career-copy b{
-  font-size:13px;
-  letter-spacing:1.2px;
-}
-body.match-mode .game-layout.game-active #career-toggle{
-  min-height:28px;
-  padding:6px 10px;
-  font-size:8px;
-}
-body.match-mode .game-layout.game-active .machine-hud{
-  padding:2px 7px 5px;
-}
-body.match-mode .game-layout.game-active .machine-hud small{
-  font-size:8px;
-  letter-spacing:1.5px;
-}
-body.match-mode .game-layout.game-active .machine-hud strong{
-  font-size:18px;
-}
-body.match-mode .game-layout.game-active .target-progress{
-  padding:0 7px 6px;
-}
-body.match-mode .game-layout.game-active .canvas-frame{
-  border-radius:14px;
-  border-width:2px;
-}
-body.match-mode .game-layout.game-active .machine-controls{
-  gap:7px;
-  padding:5px 0 2px;
-}
-body.match-mode .game-layout.game-active .machine-controls button{
-  min-height:50px;
-  border-radius:12px;
-  font-size:9px;
-  letter-spacing:1.1px;
-}
-body.match-mode .game-layout.game-active .machine-controls .serve-key{
-  flex:1.25;
-}
-body.match-mode .game-layout.game-active .special-button{
-  min-height:42px;
-  border-radius:11px;
-  font-size:9px;
-}
-body.match-mode .game-layout.game-active .pause-button{
-  min-height:36px;
-  border-radius:10px;
-}
-@media(max-width:600px){
-  body.match-mode .shell{
-    padding-left:7px;
-    padding-right:7px;
-    gap:6px;
-  }
-  body.match-mode .topbar{
-    flex-basis:40px;
-    height:40px;
-  }
-  body.match-mode .brand-mark{
-    width:32px;
-    height:32px;
-    border-radius:10px;
-  }
-  body.match-mode .brand b{font-size:13px}
-  body.match-mode .brand small{font-size:7px}
-  body.match-mode .top-meta{display:none}
-  body.match-mode .top-actions{gap:5px}
-  body.match-mode .icon-button{
-    width:34px;
-    height:34px;
-    border-radius:10px;
-  }
-  body.match-mode .game-layout.game-active .machine{
-    padding:6px;
-    gap:5px;
-  }
-  body.match-mode .game-layout.game-active .machine-controls button{
-    min-height:48px;
-    padding:8px 3px;
-  }
-}
-@media(max-width:360px){
-  body.match-mode .game-layout.game-active .machine-hud strong{font-size:16px}
-  body.match-mode .game-layout.game-active .machine-controls button{font-size:8px}
-  body.match-mode .game-layout.game-active .target-caption{font-size:6px}
-}
-
-
-/* Premium cabinet pass — chrome, glass and restrained neon from the approved arena reference. */
-:root{--cyan:#62e8ff;--pink:#ff3fb8;--gold:#ffd49a;--panel:#07152d}
-body{background:radial-gradient(ellipse at 50% 5%,#1d3f72 0,#09172f 45%,#030815 100%)}
-.shell{max-width:1120px}
-.topbar{border-bottom-color:#72cfff30}
-.brand-mark{border-radius:50%;border:1px solid #9af4ff;background:linear-gradient(145deg,#193c67,#071328);box-shadow:0 0 22px #36cfff55,inset 0 0 12px #fff2}
-.game-heading h2{letter-spacing:1.5px;text-shadow:0 3px 20px #000}
-.machine{position:relative;padding:10px;border:2px solid #9bbbd4;border-radius:22px;background:linear-gradient(135deg,#d9f6ff 0,#425d7c 5%,#0a1831 14%,#101e3a 84%,#9bdcff 100%);box-shadow:0 24px 70px #000c,inset 0 0 0 2px #071329,inset 0 0 30px #4bdcff25,0 0 34px #218bff25}
-.machine:before{content:"";position:absolute;inset:4px;border:1px solid #d5f7ff70;border-radius:16px;pointer-events:none}
-.machine-hud{padding:7px 10px 9px}
-.machine-hud strong{font-size:22px;text-shadow:0 0 14px #65dfff30}
-.canvas-frame{border:2px solid #9dddf5;border-radius:7px;background:#061329;box-shadow:0 0 0 3px #142b4c,inset 0 0 22px #42cfff35,0 0 26px #159dff22}
-.canvas-frame canvas{touch-action:none}
-.machine-controls button{border-radius:7px;border-color:#a6d9f455;background:linear-gradient(180deg,#29466b,#0b1932);box-shadow:inset 0 1px #fff3,0 4px 12px #0007}
-.machine-controls .serve-key{background:linear-gradient(110deg,#ff4bb8,#8b68ff 52%,#39dfff);color:#061329;box-shadow:0 0 20px #ff4bb844}
-.special-button,.pause-button{border-radius:7px;border-color:#81dfff55;background:linear-gradient(110deg,#162d50,#08162e)}
-.mode-card,.menu-player,.overlay-panel,.career-bar{border-radius:7px;border-color:#78cfff55;box-shadow:0 12px 30px #0008,inset 0 1px #fff2}
-.menu-play,.primary-button{border-radius:6px;background:linear-gradient(105deg,#ff4db9,#9b72ff 48%,#43dfff);box-shadow:0 0 26px #5adfff38}
-@media(max-width:600px){
- .shell{padding:8px 8px 14px}
- .game-layout{margin:8px auto}
- .game-heading{margin-bottom:7px}
- .machine-wrap{gap:0}
- .machine-side{display:none}
- .machine{width:100%;padding:7px;border-radius:14px}
- .machine-hud{padding:3px 6px 6px}
- .record-line{padding-bottom:4px}
- .target-progress{padding-bottom:5px}
- .machine-controls{gap:5px}
- .machine-controls .flipper-key{display:none}
- .machine-controls .serve-key{min-height:48px;flex:1}
- .special-button{min-height:42px}
-}
-
-
-/* VOLLEYBALL PINBALL — unified neon-arena art direction */
+/* Unified production finish — one source of truth for cabinet, glass and mobile layout. */
 :root{
-  --cyan:#57e9ff;--pink:#ff42b5;--gold:#ffd49a;
-  --panel:#07152b;--steel:#a8d7ed;
+  --cyan:#57e9ff;--pink:#ff42b5;--gold:#ffd49a;--panel:#07152b;--steel:#a8d7ed;
 }
 body{background:radial-gradient(ellipse at 50% 0%,#203f70 0,#0b1934 40%,#030815 100%)}
 .shell{max-width:1180px}
@@ -321,17 +104,36 @@ body{background:radial-gradient(ellipse at 50% 0%,#203f70 0,#0b1934 40%,#030815 
 .game-layout{max-width:1000px}
 .game-heading h2{letter-spacing:1.6px;text-shadow:0 3px 22px #000}
 .machine-wrap{gap:9px}
-.machine{position:relative;padding:10px;border:2px solid #a8d6e8;border-radius:20px;background:linear-gradient(135deg,#e1faff 0,#526f8d 4%,#0a1932 13%,#0b1930 86%,#a2e8ff 100%);box-shadow:0 26px 70px #000c,inset 0 0 0 2px #071329,inset 0 0 28px #4bdcff25,0 0 34px #218bff25}
+.machine{
+  position:relative;padding:10px;border:2px solid #a8d6e8;border-radius:20px;
+  background:linear-gradient(135deg,#e1faff 0,#526f8d 4%,#0a1932 13%,#0b1930 86%,#a2e8ff 100%);
+  box-shadow:0 26px 70px #000c,inset 0 0 0 2px #071329,inset 0 0 28px #4bdcff25,0 0 34px #218bff25;
+}
 .machine:before{content:"";position:absolute;inset:4px;border:1px solid #e0faff70;border-radius:14px;pointer-events:none}
 .machine:after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:linear-gradient(115deg,#fff1,transparent 16%,transparent 78%,#6be8ff12)}
+.canvas-frame{
+  display:block;position:relative;flex:0 0 auto;width:100%;height:auto;min-height:0;aspect-ratio:420 / 720;
+  border:2px solid #a5e5f7;border-radius:9px;background:#061329;
+  box-shadow:0 0 0 3px #142b4c,inset 0 0 22px #42cfff35,0 0 28px #159dff2c;
+}
+.canvas-frame canvas{display:block;width:100%;height:100%;touch-action:none}
+.canvas-frame::after{
+  content:"";position:absolute;z-index:1;inset:0;pointer-events:none;border-radius:7px;
+  background:linear-gradient(118deg,rgba(255,255,255,.11),transparent 16%,transparent 76%,rgba(94,226,255,.055));
+  box-shadow:inset 0 0 0 1px #ffffff20,inset 0 0 30px #5ae9f51a;
+}
+.game-overlay{z-index:3;background:linear-gradient(145deg,#030b1bd9,#06152bef);backdrop-filter:blur(7px)}
+.launch-hint{z-index:2}
 .machine-hud{padding:7px 10px 9px}
 .machine-hud strong{font-size:23px;text-shadow:0 0 14px #65dfff30}
-.canvas-frame{border:2px solid #a5e5f7;border-radius:7px;background:#061329;box-shadow:0 0 0 3px #142b4c,inset 0 0 22px #42cfff35,0 0 28px #159dff2c}
-.canvas-frame canvas{touch-action:none}
-.machine-side{color:#d5efff;text-shadow:0 0 12px #42d9ff88}
-.machine-controls button{border-radius:7px;border-color:#a6d9f455;background:linear-gradient(180deg,#29466b,#0b1932);box-shadow:inset 0 1px #fff3,0 4px 12px #0007}
+.machine-controls button{
+  border-radius:7px;border-color:#a6d9f455;background:linear-gradient(180deg,#29466b,#0b1932);
+  box-shadow:inset 0 1px #fff3,0 4px 12px #0007;
+}
+.machine-controls button:active{box-shadow:inset 0 2px 7px #0008;filter:brightness(1.3);transform:translateY(2px)}
 .machine-controls .serve-key{background:linear-gradient(110deg,#ff4bb8,#8b68ff 52%,#39dfff);color:#061329;box-shadow:0 0 20px #ff4bb844}
 .special-button,.pause-button{border-radius:7px;border-color:#81dfff55;background:linear-gradient(110deg,#162d50,#08162e)}
+.machine-side{color:#d5efff;text-shadow:0 0 12px #42d9ff88}
 .mode-card,.menu-player,.overlay-panel,.career-bar{border-radius:8px;border-color:#78cfff55;box-shadow:0 12px 30px #0008,inset 0 1px #fff2}
 .menu-player{background-color:#10213e}
 .menu-player.lera{background-image:linear-gradient(145deg,#59264d,#132342 72%)}
@@ -340,12 +142,35 @@ body{background:radial-gradient(ellipse at 50% 0%,#203f70 0,#0b1934 40%,#030815 
 .power-track{height:7px;border:1px solid #a4d9f733;background:#020b1b}
 .power-track span{background:linear-gradient(90deg,#ff3fb8,#a978ff 52%,#43e4ff);box-shadow:0 0 15px #59dfff}
 .target-lamps i{height:6px;border-radius:2px}
-.game-overlay{background:linear-gradient(145deg,#030b1bd9,#06152beF);backdrop-filter:blur(7px)}
 .overlay-panel{border:1px solid #8ce9ff80;background:linear-gradient(145deg,#1c3b60f7,#07152df7);box-shadow:0 0 36px #38d7ff26,0 24px 70px #000c}
 footer{border-top-color:#83dfff2b}
+
+/* Match mode keeps the complete 420:720 playfield intact and scrolls the page. */
+body.match-mode{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
+body.match-mode .shell{height:auto;min-height:100dvh;overflow:visible;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+body.match-mode .game-layout.game-active{flex:0 0 auto;min-height:0;height:auto;overflow:visible}
+body.match-mode .game-layout.game-active .machine-wrap{width:100%;max-width:560px;margin-inline:auto;gap:0;flex:0 0 auto;height:auto;min-height:0;align-items:flex-start}
+body.match-mode .game-layout.game-active .machine-side,
+body.match-mode .game-layout.game-active .record-line{display:none}
+body.match-mode .game-layout.game-active .machine{width:100%;max-width:560px;flex:0 0 auto;min-height:0;height:auto;justify-content:flex-start;gap:5px;padding:7px}
+body.match-mode .game-layout.game-active .canvas-frame{display:block;flex:0 0 auto;width:100%;height:auto;min-height:0;aspect-ratio:420 / 720;border-radius:14px;border-width:2px}
+body.match-mode .game-layout.game-active .canvas-frame canvas{width:100%;height:100%}
+body.match-mode .game-layout.game-active .career-bar{min-height:34px;flex-basis:34px;border-radius:9px;background:linear-gradient(100deg,#15253f,#0e192e);box-shadow:inset 0 1px #ffffff10}
+body.match-mode .game-layout.game-active .career-copy b{font-size:13px;letter-spacing:1.2px}
+body.match-mode .game-layout.game-active #career-toggle{min-height:28px;padding:6px 10px;font-size:8px}
+body.match-mode .game-layout.game-active .machine-hud{padding:3px 6px 6px}
+body.match-mode .game-layout.game-active .machine-hud small{font-size:8px;letter-spacing:1.5px}
+body.match-mode .game-layout.game-active .machine-hud strong{font-size:18px}
+body.match-mode .game-layout.game-active .target-progress{padding:0 7px 6px}
+body.match-mode .game-layout.game-active .machine-controls{gap:5px;padding:5px 0 2px}
+body.match-mode .game-layout.game-active .machine-controls button{min-height:48px;padding:8px 3px;border-radius:12px;font-size:9px;letter-spacing:1.1px}
+body.match-mode .game-layout.game-active .machine-controls .serve-key{flex:1.25}
+body.match-mode .game-layout.game-active .special-button{min-height:42px;border-radius:11px;font-size:9px}
+body.match-mode .game-layout.game-active .pause-button{min-height:36px;border-radius:10px}
 @media(max-width:600px){
   .shell{padding:8px 8px max(10px,env(safe-area-inset-bottom))}
   .game-layout{margin:8px auto}
+  .game-heading{margin-bottom:7px}
   .machine-wrap{gap:0}
   .machine-side{display:none}
   .machine{width:100%;padding:7px;border-radius:14px}
@@ -356,4 +181,26 @@ footer{border-top-color:#83dfff2b}
   .machine-controls .flipper-key{display:none}
   .machine-controls .serve-key{min-height:48px;flex:1}
   .special-button{min-height:42px}
+  body.match-mode .shell{padding-left:7px;padding-right:7px;gap:6px}
+  body.match-mode .topbar{flex-basis:40px;height:40px}
+  body.match-mode .brand-mark{width:32px;height:32px;border-radius:10px}
+  body.match-mode .brand b{font-size:13px}
+  body.match-mode .brand small{font-size:7px}
+  body.match-mode .top-meta{display:none}
+  body.match-mode .top-actions{gap:5px}
+  body.match-mode .icon-button{width:34px;height:34px;border-radius:10px}
+  body.match-mode .game-layout.game-active .machine{padding:6px;gap:5px}
+  body.match-mode .game-layout.game-active .machine-controls button{min-height:48px;padding:8px 3px}
 }
+@media(max-width:360px){
+  body.match-mode .game-layout.game-active .machine-hud strong{font-size:16px}
+  body.match-mode .game-layout.game-active .machine-controls button{font-size:8px}
+  body.match-mode .game-layout.game-active .target-caption{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation:none!important;transition:none!important}
+html,body,#root{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,canvas,.machine,.canvas-frame,.machine-controls,.special-button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none;user-drag:none}
