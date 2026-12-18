@@ -258,6 +258,18 @@ export class PinballGame {
     this.launch();
   }
 
+  // Interruptions (pointercancel, app switch, lost focus) must never fire a serve.
+  cancelInputs() {
+    this.left=false;this.right=false;
+    this.leftAngularVelocity=0;this.rightAngularVelocity=0;
+    this.plungerHeld=false;this.plungerCharge=0;
+  }
+
+  cancelPlunger() {
+    this.plungerHeld=false;
+    this.plungerCharge=0;
+  }
+
   launch() {
     if (this.active || !this.running) return;
     const charge = Math.max(0,Math.min(1,this.plungerCharge));
