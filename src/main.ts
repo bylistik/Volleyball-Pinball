@@ -330,11 +330,7 @@ window.addEventListener('keyup', e => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', false);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', false);
 });
-window.addEventListener('blur', () => {
-  game.setFlipper('left', false);
-  game.setFlipper('right', false);
-  game.setPlunger(false);
-});
+// Backgrounding pauses the match; releaseAllControls above owns all held-input cleanup.
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&!paused&&!pauseButton.disabled){
     paused=game.togglePause();
@@ -349,14 +345,16 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 
-// Mobile browser gesture guard: keep the page/game from triggering browser zoom,
-// text selection, long-press menus or accidental image/link dragging.
-document.addEventListener('contextmenu', event => event.preventDefault());
-document.addEventListener('selectstart', event => event.preventDefault());
-document.addEventListener('dragstart', event => event.preventDefault());
-document.addEventListener('gesturestart', event => event.preventDefault() as unknown as void, { passive: false });
-document.addEventListener('gesturechange', event => event.preventDefault(), { passive: false });
-document.addEventListener('gestureend', event => event.preventDefault(), { passive: false });
+// Restrict game gesture suppression to the cabinet. Menus and settings remain
+// selectable and retain normal browser context-menu behaviour.
+const isCabinetInteraction=(target:EventTarget|null)=>target instanceof Element &&
+  Boolean(target.closest('#game,.touch-controls,.cabinet,.game-stage'));
+document.addEventListener('contextmenu',event=>{if(isCabinetInteraction(event.target))event.preventDefault();});
+document.addEventListener('selectstart',event=>{if(isCabinetInteraction(event.target))event.preventDefault();});
+document.addEventListener('dragstart',event=>{if(isCabinetInteraction(event.target))event.preventDefault();});
+document.addEventListener('gesturestart',event=>{if(isCabinetInteraction(event.target))event.preventDefault();},{passive:false});
+document.addEventListener('gesturechange',event=>{if(isCabinetInteraction(event.target))event.preventDefault();},{passive:false});
+document.addEventListener('gestureend',event=>{if(isCabinetInteraction(event.target))event.preventDefault();},{passive:false});
 
 let lastTouchEnd = 0;
 document.addEventListener('touchend', event => {
