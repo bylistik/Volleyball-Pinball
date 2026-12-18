@@ -135,3 +135,10 @@ The current art pass improves material layering and visual hierarchy but does no
 - Bumped the offline cache to v42.
 
 Final character likeness artwork and the high-resolution arena replacement remain open production gates.
+
+
+## Mobile gesture scope correction — 2026-12-18
+
+- Restricted the iOS double-tap zoom guard to touches originating inside the game cabinet.
+- Restricted pinch-zoom suppression to multi-touch gestures originating inside the cabinet; the start menu and settings remain normal browser content.
+- Added release-smoke checks for both scoped gesture paths and advanced the offline cache to v43.
