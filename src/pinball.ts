@@ -581,7 +581,7 @@ export class PinballGame {
     const px=closest.x,py=closest.y,ox=this.ball.x-px,oy=this.ball.y-py;
     const dist=Math.hypot(ox,oy),radius=12;
     const cooldown=side==='left'?this.leftSlingCooldown:this.rightSlingCooldown;
-    if(dist>=radius||dist===0||cooldown>0)return;
+    if(dist>=radius||dist===0)return;
     let nx=ox/dist,ny=oy/dist;
     // Orient the normal toward the playfield so the rubber cannot pull the ball outward.
     if(side==='left'&&nx<0){nx=-nx;ny=-ny;}
@@ -591,7 +591,8 @@ export class PinballGame {
     if(approach>=0)return;
     const kick=-(1+1.12)*approach;
     this.velocity.x+=kick*nx;this.velocity.y+=kick*ny;
-    this.velocity.x*=1.04;this.velocity.y*=1.04;
+    // The contact impulse already supplies the energy; avoid an arbitrary global speed boost.
+    if(cooldown>0)return;
     if(side==='left')this.leftSlingCooldown=.22;else this.rightSlingCooldown=.22;
     this.addScore(180);this.power=Math.min(100,this.power+5);
     this.burst(px,py,this.accent(),13);this.tone(390,.08,'square',.03);
@@ -607,7 +608,7 @@ export class PinballGame {
     const ox=this.ball.x-px, oy=this.ball.y-py;
     const distance=Math.hypot(ox,oy);
     const contactRadius=17;
-    if(distance>=contactRadius || distance===0 || cooldown>0) return;
+    if(distance>=contactRadius || distance===0) return;
 
     const nx=ox/distance, ny=oy/distance;
     // The flipper surface velocity is tangent to its rotation around the pivot.
@@ -619,7 +620,7 @@ export class PinballGame {
     const normalSpeed=relativeVx*nx+relativeVy*ny;
     this.ball.x=px+nx*contactRadius;
     this.ball.y=py+ny*contactRadius;
-    if(normalSpeed>=0) return;
+    if(normalSpeed>=0 || cooldown>0) return;
 
     const pressed=side==='left'?this.left:this.right;
     const restitution=pressed?0.78:0.68;
