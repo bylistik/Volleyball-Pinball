@@ -100,3 +100,15 @@ A successful automated build is necessary but does not prove art quality, likene
 - Added release-smoke assertions for the slingshot and flipper cooldown behavior.
 
 The visual arena, final character art, and physical-device QA remain open release gates; this batch does not mark them complete.
+
+
+## Live backglass and playfield telemetry — 2026-12-18
+
+- Rebuilt the live backglass into three visual zones: Lera identity wing, central score/telemetry panel, and Nika identity wing.
+- Replaced the plain score string with six independently framed illuminated score windows.
+- Added a live rally multiplier readout and three remaining-ball lamps alongside the ball counter.
+- Added individual illuminated switch inserts beneath the ACE / BLOCK / DIG target bank; insert state follows the target's active score lockout.
+- All indicators are drawn live in Canvas 2D; the ball, targets, net, bumpers, flippers and plunger remain separate interactive render/collision systems.
+- Bumped the service-worker cache to v40 and added smoke assertions for the new telemetry.
+
+This is a visual hierarchy and readability pass, not the final HD arena/character-art replacement. Final art and real-device sign-off remain open.
