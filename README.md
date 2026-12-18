@@ -77,3 +77,9 @@ The current source is a feature-rich playable prototype / supervised preview, no
 ## Release readiness
 
 The production build and automated release checks pass on the current main branch. GitHub Pages deployment is handled by Actions. The game is ready for a supervised public preview; final device-specific sign-off still requires a real iPhone Safari and Android Chrome play session. Do not treat automated browser-independent tests as proof of device QA. Character art is currently high-resolution raster PNG illustrations (not rigged 2D/3D animation), and the playfield is a layered Canvas scene using PNG artwork rather than a photorealistic 3D cabinet. Physics helper and storage tests run in CI; final device-level playtesting and visual sign-off are still required before calling the game fully released.
+
+
+### Latest coordinated polish
+- Lera and Nika now sit inside recessed, individually lit athlete bays with ground-contact shadows; the center ball lane remains unobstructed.
+- Flipper score cooldown no longer disables the paddle's physical collision response.
+- Offline shell cache advanced to v42.
