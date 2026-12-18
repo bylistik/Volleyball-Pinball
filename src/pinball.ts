@@ -860,7 +860,7 @@ export class PinballGame {
       const opacity=chosen ? .98 : .78;
       const tint=who==='lera'?'#ff4bb8':'#43dfff';
       const poses=this.poseImages[who];
-      const w=78;
+      const w=who==='lera'?116:124;
       const px=x+w/2;
       const baseY=y+h;
       const plinth=this.pinballAssets.plinth;
@@ -870,7 +870,7 @@ export class PinballGame {
       stage.addColorStop(0,who==='lera'?'rgba(255,66,181,.18)':'rgba(67,223,255,.18)');
       stage.addColorStop(.52,who==='lera'?'rgba(255,66,181,.07)':'rgba(67,223,255,.07)');
       stage.addColorStop(1,'rgba(0,0,0,0)');
-      c.fillStyle=stage;c.fillRect(x-48,baseY-126,174,150);
+      c.fillStyle=stage;c.fillRect(x-28,baseY-126,w+56,150);
       c.restore();
       if(plinth.complete&&plinth.naturalWidth>0){
         c.save();c.globalAlpha=opacity;c.shadowColor=tint;c.shadowBlur=chosen?13:6;
@@ -899,12 +899,13 @@ export class PinballGame {
       if(chosen){
         c.save();c.globalAlpha=.38+Math.sin(performance.now()*.003)*.12;
         c.strokeStyle=tint;c.lineWidth=1.4;c.shadowColor=tint;c.shadowBlur=14;
-        c.beginPath();c.ellipse(px,baseY-3,35,5,0,0,Math.PI*2);c.stroke();c.restore();
+        c.beginPath();c.ellipse(px,baseY-3,who==='lera'?49:52,6,0,0,Math.PI*2);c.stroke();c.restore();
       }
     };
-    // Lera guards the upper attack/bonus zone; Nika anchors the lower defensive court.
-    drawCharacter('lera',28,208,112);
-    drawCharacter('nika',310,480,112);
+    // Center-court character staging follows the approved composition: Lera above the net,
+    // Nika below it. The transparent athletes sit behind live bumpers, ball and court hardware.
+    drawCharacter('lera',152,144,142);
+    drawCharacter('nika',148,466,142);
 
     // Authored cabinet rails and etched court markings; gameplay geometry remains unchanged.
     const sideRails=this.pinballAssets.sideRails;
