@@ -928,6 +928,31 @@ export class PinballGame {
     c.fillStyle=nikaZone;c.fillRect(22,390,376,244);
     c.restore();
 
+    // Team identity plates sit in the outer gutters like illuminated pinball inserts.
+    // They reinforce the two volleyball roles without covering the central ball lane.
+    const drawRolePlate=(x:number,y:number,title:string,sub:string,color:string)=>{
+      c.save();
+      const pulse=this.reducedMotion?1:.92+Math.sin(performance.now()*.003+y)*.08;
+      c.globalAlpha=pulse;
+      c.shadowColor=color;c.shadowBlur=10;
+      const plate=c.createLinearGradient(x,y,x+62,y+34);
+      plate.addColorStop(0,'rgba(4,12,31,.96)');
+      plate.addColorStop(.5,'rgba(18,34,61,.96)');
+      plate.addColorStop(1,'rgba(4,12,31,.96)');
+      c.fillStyle=plate;c.strokeStyle=color;c.lineWidth=1.15;
+      c.beginPath();c.roundRect(x,y,62,34,5);c.fill();c.stroke();
+      c.shadowBlur=0;c.globalAlpha=pulse*.22;c.strokeStyle='#ffffff';c.lineWidth=.6;
+      c.beginPath();c.moveTo(x+5,y+3);c.lineTo(x+57,y+3);c.stroke();
+      c.globalAlpha=pulse;c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='#f7fbff';c.font='900 7px sans-serif';c.fillText(title,x+31,y+12);
+      c.fillStyle=color;c.font='900 10px sans-serif';c.fillText(sub,x+31,y+25);
+      c.restore();
+    };
+    drawRolePlate(8,350,'ATTACK','+50',this.colors.pink);
+    drawRolePlate(8,390,'BLOCK','+50',this.colors.pink);
+    drawRolePlate(350,350,'RECEIVE','+50',this.colors.cyan);
+    drawRolePlate(350,390,'DEFENCE','+50',this.colors.cyan);
+
     // Render larger athletes after the opaque court layers, but before the live net,
     // targets, bumpers, ball and flippers. This preserves visibility and real depth.
     drawCharacter('lera',141,119,166);
