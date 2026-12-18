@@ -36,7 +36,7 @@ test('release shell references local assets with project-safe relative paths',as
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v40'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v41'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
@@ -82,7 +82,7 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.doesNotMatch(main,/document\.addEventListener\('contextmenu', event => event\.preventDefault\(\)\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v40/);
+  assert.match(sw,/volleyball-pinball-v41/);
   for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
@@ -135,7 +135,7 @@ test('coordinated production batch keeps the playfield portrait and persists car
 
 test('service worker cache version advances with the coordinated release batch',async()=>{
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v40/);
+  assert.match(sw,/volleyball-pinball-v41/);
 });
 
 
@@ -194,4 +194,20 @@ test('backglass uses independent score windows and live rally and ball indicator
   assert.match(pinball,/RALLY  x'\+this\.rally\.toFixed\(1\)/);
   assert.match(pinball,/Ball lamps show remaining stock independently/);
   assert.match(pinball,/Illuminated switch inserts: each bank target has its own physical lamp/);
+});
+
+
+test('premium court surface is a separate live Canvas layer beneath gameplay hardware',async()=>{
+  const pinball=await readFile(new URL('../src/pinball.ts',import.meta.url),'utf8');
+  const render=pinball.indexOf('this.drawCourtSurface();');
+  const finish=pinball.indexOf('this.drawPlayfieldFinish();',render);
+  const method=pinball.indexOf('private drawCourtSurface()');
+  assert.ok(render>=0&&finish>render&&method>finish);
+  const layer=pinball.slice(method,pinball.indexOf('private drawPlayfieldFinish()',method));
+  assert.match(layer,/wood grain/);
+  assert.match(layer,/corner fasteners/);
+  assert.match(layer,/Inlaid court boundary/);
+  assert.match(pinball,/drawFlipper\(96,620/);
+  assert.match(pinball,/this\.drawBall\(this\.ball\.x,this\.ball\.y\)/);
+  assert.doesNotMatch(pinball,/\.svg(?:['"?])/i);
 });
