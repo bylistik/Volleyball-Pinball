@@ -856,16 +856,45 @@ export class PinballGame {
       const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
       c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
     };
-    drawPortrait(this.leraImage,13,5,58,68);
-    drawPortrait(this.nikaImage,349,5,58,68);
+    // Three-piece backglass: player identity wings, segmented score window and live match telemetry.
+    const wing=(x:number,color:string)=>{
+      const panel=c.createLinearGradient(x,8,x+62,72);
+      panel.addColorStop(0,'rgba(3,13,31,.28)');panel.addColorStop(.5,'rgba(6,21,43,.82)');panel.addColorStop(1,'rgba(3,13,31,.28)');
+      c.fillStyle=panel;c.strokeStyle=color;c.lineWidth=.8;
+      c.beginPath();c.roundRect(x,8,62,64,6);c.fill();c.stroke();
+      c.globalAlpha=.35;c.strokeStyle='#ffffff';c.beginPath();c.moveTo(x+7,11);c.lineTo(x+55,11);c.stroke();c.globalAlpha=1;
+    };
+    wing(8,'rgba(255,119,183,.8)');wing(350,'rgba(104,231,255,.8)');
+    c.save();c.shadowColor='#63e9ff';c.shadowBlur=13;
+    const scorePanel=c.createLinearGradient(82,8,338,72);
+    scorePanel.addColorStop(0,'rgba(5,16,35,.94)');scorePanel.addColorStop(.5,'rgba(12,34,58,.97)');scorePanel.addColorStop(1,'rgba(5,16,35,.94)');
+    c.fillStyle=scorePanel;c.strokeStyle='rgba(125,222,248,.8)';c.lineWidth=1;
+    c.beginPath();c.roundRect(82,8,256,64,7);c.fill();c.stroke();c.restore();
+    drawPortrait(this.leraImage,13,12,52,56);
+    drawPortrait(this.nikaImage,355,12,52,56);
     c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#ff9ab7';c.font='900 9px sans-serif';c.fillText('LERA',78,31);
     c.fillStyle='#f6fbff';c.font='900 17px sans-serif';c.fillText('11',78,54);
     c.textAlign='right';c.fillStyle='#83f2f6';c.font='900 9px sans-serif';c.fillText('NIKA',342,31);
     c.fillStyle='#f6fbff';c.font='900 17px sans-serif';c.fillText('14',342,54);
-    c.textAlign='center';c.fillStyle='#80eaf4';c.font='900 8px sans-serif';c.fillText('VOLLEYBALL PINBALL',210,27);
-    c.fillStyle='#ffffff';c.font='900 13px sans-serif';c.fillText(String(this.score).padStart(6,'0'),210,47);
-    c.fillStyle='#a9b9d1';c.font='700 7px sans-serif';c.fillText('BALL '+Math.max(0,4-this.balls)+' / 3',210,62);
-    c.restore();
+    c.textAlign='center';c.fillStyle='#80eaf4';c.font='900 8px sans-serif';c.fillText('VOLLEYBALL PINBALL',210,22);
+    // Six individual score windows give the backglass a physical segmented-counter feel.
+    const scoreText=String(this.score).padStart(6,'0');
+    for(let i=0;i<6;i++){
+      const x=153+i*19;
+      c.fillStyle='rgba(1,8,20,.88)';c.strokeStyle='rgba(111,211,238,.36)';c.lineWidth=.7;
+      c.beginPath();c.roundRect(x,29,17,23,3);c.fill();c.stroke();
+      c.fillStyle='#f4fcff';c.shadowColor='#7ceaff';c.shadowBlur=5;
+      c.font='900 13px monospace';c.fillText(scoreText[i],x+8.5,45);c.shadowBlur=0;
+    }
+    c.fillStyle='#a9b9d1';c.font='700 7px sans-serif';c.fillText('BALL '+Math.max(0,4-this.balls)+' / 3',144,64);
+    c.fillStyle='#ffd98e';c.fillText('RALLY  x'+this.rally.toFixed(1),276,64);
+    // Ball lamps show remaining stock independently of the text label.
+    for(let i=0;i<3;i++){
+      c.fillStyle=i<this.balls?'#7beaff':'#31435b';
+      c.shadowColor=i<this.balls?'#69eaff':'transparent';c.shadowBlur=i<this.balls?6:0;
+      c.beginPath();c.arc(119+i*9,62,2.5,0,Math.PI*2);c.fill();
+    }
+    c.shadowBlur=0;c.restore();
 
     // Full-height HD player art is part of the arena, not just the selection cards.
     // Keep both athletes in the outer lanes so the ball path and pinball targets stay clear.
@@ -1067,6 +1096,22 @@ export class PinballGame {
       }
     }
     c.restore();
+
+    // Illuminated switch inserts: each bank target has its own physical lamp and status ring.
+    for(let i=0;i<3;i++){
+      const target=this.bankTargets[i];
+      const x=target.x,y=target.y+38;
+      const lit=target.cooldown>0;
+      c.save();
+      c.fillStyle='rgba(2,9,22,.92)';c.strokeStyle='rgba(184,219,238,.72)';c.lineWidth=1;
+      c.beginPath();c.ellipse(x,y,12,5,0,0,Math.PI*2);c.fill();c.stroke();
+      const glow=c.createRadialGradient(x,y-1,1,x,y,lit?14:8);
+      glow.addColorStop(0,lit?'rgba(255,224,151,.95)':'rgba(91,132,159,.35)');
+      glow.addColorStop(1,'rgba(91,132,159,0)');
+      c.fillStyle=glow;c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.fill();
+      c.fillStyle=lit?'#ffe3a0':'#52657b';c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill();
+      c.restore();
+    }
 
     // Three physical-looking bank lamps mirror the progress of the target sequence.
     for(let i=0;i<3;i++){
