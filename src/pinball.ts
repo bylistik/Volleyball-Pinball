@@ -1316,17 +1316,83 @@ export class PinballGame {
   private drawShooterLane() {
     const c=this.ctx;
     const rail=this.pinballAssets.shooter;
+    c.save();
+
+    // Recessed launch channel with a dark enamel bed and a narrow cyan guide light.
+    const bed=c.createLinearGradient(333,0,397,0);
+    bed.addColorStop(0,'#061329');bed.addColorStop(.18,'#1b3857');
+    bed.addColorStop(.48,'#07152b');bed.addColorStop(.82,'#193b5d');bed.addColorStop(1,'#030b1b');
+    c.fillStyle=bed;c.beginPath();c.roundRect(337,104,55,552,12);c.fill();
     if(rail.complete&&rail.naturalWidth>0)c.drawImage(rail,333,98,64,560);
+
+    // Machined side lips and repeated fasteners establish a physical steel channel.
+    for(const x of [337,392]){
+      const metal=c.createLinearGradient(x-2,0,x+3,0);
+      metal.addColorStop(0,'#203c59');metal.addColorStop(.35,'#f1fcff');
+      metal.addColorStop(.58,'#6f99b5');metal.addColorStop(1,'#07172d');
+      c.fillStyle=metal;c.fillRect(x-1,111,3,535);
+      for(let y=132;y<636;y+=42){
+        c.fillStyle='#061329';c.beginPath();c.arc(x+.5,y,3.1,0,Math.PI*2);c.fill();
+        c.fillStyle='#d9f6ff';c.beginPath();c.arc(x-.25,y-.65,1.35,0,Math.PI*2);c.fill();
+      }
+    }
+    const guide=c.createLinearGradient(0,0,0,1);
+    guide.addColorStop(0,'rgba(70,225,255,0)');
+    guide.addColorStop(.5,'rgba(70,225,255,.62)');
+    guide.addColorStop(1,'rgba(70,225,255,0)');
+    c.fillStyle=guide;c.fillRect(382,142,1.3,472);
+
+    // Engraved launch label and a glowing charge scale beside the spring.
+    c.fillStyle='rgba(2,10,24,.82)';c.strokeStyle='rgba(135,226,255,.7)';c.lineWidth=.8;
+    c.beginPath();c.roundRect(343,525,43,29,4);c.fill();c.stroke();
+    c.textAlign='center';c.textBaseline='middle';c.font='900 6px sans-serif';c.fillStyle='#dffaff';
+    c.fillText('SERVE',364.5,534);c.fillStyle='#7cecff';c.font='900 7px sans-serif';c.fillText('POWER',364.5,545);
+    for(let i=0;i<5;i++){
+      const y=504-i*7;
+      c.globalAlpha=.35+(this.plungerCharge>(i+1)/5?.65:0);
+      c.fillStyle=this.plungerCharge>(i+1)/5?'#75f1ff':'#58718b';
+      c.fillRect(385,y,4,4);
+    }
+    c.restore();
   }
 
   private drawPlunger() {
     const c=this.ctx;
     const asset=this.pinballAssets.plunger;
-    if(asset.complete&&asset.naturalWidth>0){
-      const travel=this.reducedMotion?0:this.plungerCharge*5;
-      c.save();c.shadowColor='#5ae9f5';c.shadowBlur=7;
-      c.drawImage(asset,337,574+travel,56,94);c.restore();
+    const travel=this.reducedMotion?0:this.plungerCharge*12;
+    c.save();
+
+    // Spring well and chrome collar remain visible even if a sprite fails to load.
+    c.shadowColor='#49dfff';c.shadowBlur=8;
+    const well=c.createLinearGradient(338,0,394,0);
+    well.addColorStop(0,'#061329');well.addColorStop(.24,'#41647e');
+    well.addColorStop(.5,'#0b1c34');well.addColorStop(.78,'#6f9bb5');well.addColorStop(1,'#061329');
+    c.fillStyle=well;c.beginPath();c.roundRect(343,575,44,105,7);c.fill();
+    c.shadowBlur=0;
+
+    // Exposed compression spring below the moving plunger head.
+    c.strokeStyle='#b9e8f7';c.lineWidth=2;c.lineJoin='round';
+    c.shadowColor='#56dfff';c.shadowBlur=5;
+    c.beginPath();
+    for(let i=0;i<=12;i++){
+      const y=624+i*4.1;
+      const x=365+(i%2===0?-8:8);
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
     }
+    c.stroke();c.shadowBlur=0;
+
+    // Sliding polished ram: sprite supplies the authored finish, vector hardware adds depth.
+    if(asset.complete&&asset.naturalWidth>0){
+      c.save();c.shadowColor='#5ae9f5';c.shadowBlur=9;
+      c.drawImage(asset,337,574+travel,56,94);c.restore();
+    }else{
+      const head=c.createLinearGradient(0,0,0,1);
+      head.addColorStop(0,'#f7ffff');head.addColorStop(.28,'#a8c7d9');
+      head.addColorStop(.58,'#294766');head.addColorStop(1,'#e4faff');
+      c.fillStyle=head;c.strokeStyle='#f0fcff';c.lineWidth=1.2;
+      c.beginPath();c.roundRect(345,578+travel,40,25,5);c.fill();c.stroke();
+    }
+    c.restore();
   }
 
   private drawBall(x:number,y:number) {
