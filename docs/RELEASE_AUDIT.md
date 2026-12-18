@@ -112,3 +112,15 @@ The visual arena, final character art, and physical-device QA remain open releas
 - Bumped the service-worker cache to v40 and added smoke assertions for the new telemetry.
 
 This is a visual hierarchy and readability pass, not the final HD arena/character-art replacement. Final art and real-device sign-off remain open.
+
+
+## Premium court-surface rendering pass — 2026-12-18
+
+- Added a dedicated Canvas 2D court-surface layer beneath all active game hardware.
+- Built a dark mahogany cabinet apron with beveled lacquer, fine deterministic wood-grain strokes, double chrome pinstripes and four corner fasteners.
+- Added low-contrast court boundary/service markings and restrained magenta/cyan lacquer pools for the attack and libero halves.
+- Kept all gameplay objects independent: athlete poses, net, target bank, bumpers, orbit wireform, slingshots, flippers, plunger and volleyball are still rendered as separate live systems.
+- No SVG assets or SVG render path introduced.
+- Bumped offline cache to v41 and added a smoke test for layer ordering and live-object separation.
+
+The current art pass improves material layering and visual hierarchy but does not replace the remaining need for approved final character sheets and a fully authored high-resolution arena asset.
