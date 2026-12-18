@@ -354,17 +354,18 @@ document.addEventListener('gesturestart',event=>{if(isCabinetInteraction(event.t
 document.addEventListener('gesturechange',event=>{if(isCabinetInteraction(event.target))event.preventDefault();},{passive:false});
 document.addEventListener('gestureend',event=>{if(isCabinetInteraction(event.target))event.preventDefault();},{passive:false});
 
-let lastTouchEnd = 0;
+let lastCabinetTouchEnd = 0;
 document.addEventListener('touchend', event => {
+  if(!isCabinetInteraction(event.target))return;
   const now = Date.now();
-  // iOS Safari's legacy double-tap page zoom.
-  if (now - lastTouchEnd <= 320) event.preventDefault();
-  lastTouchEnd = now;
+  // iOS Safari's legacy double-tap page zoom is suppressed only on the cabinet.
+  if (now - lastCabinetTouchEnd <= 320) event.preventDefault();
+  lastCabinetTouchEnd = now;
 }, { passive: false });
 
 document.addEventListener('touchmove', event => {
-  // Pinch gestures are never part of the game controls.
-  if (event.touches.length > 1) event.preventDefault();
+  // Pinch gestures are blocked only while interacting with the actual game cabinet.
+  if (event.touches.length > 1 && isCabinetInteraction(event.target)) event.preventDefault();
 }, { passive: false });
 
 if('serviceWorker' in navigator){
