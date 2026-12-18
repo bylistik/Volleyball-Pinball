@@ -181,7 +181,9 @@ test('flippers keep physical collision during hit-score cooldown',async()=>{
   const end=pinball.indexOf('private hitBumper(',start);
   const block=pinball.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.ok(block.indexOf('if(distance>=contactRadius || distance===0) return;') < block.indexOf('if(normalSpeed>=0 || cooldown>0) return;'));
+  assert.ok(block.indexOf('if(distance>=contactRadius || distance===0) return;') < block.indexOf('if(normalSpeed>=0) return;'));
+  assert.ok(block.indexOf('if(normalSpeed>=0) return;') < block.indexOf('if(cooldown>0)return;'));
+  assert.match(block,/Hit cooldown throttles awards only/);
   assert.match(block,/const surfaceVx=-angularVelocity\*ry/);
   assert.match(block,/const surfaceVy= angularVelocity\*rx/);
 });
