@@ -60,6 +60,7 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   const pinball=await readFile(new URL('../src/pinball.ts',import.meta.url),'utf8');
   assert.match(main,/KeyP/);
   assert.match(main,/pointercancel/);
+  assert.match(main,/screenTouches\.clear\(\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
   assert.match(sw,/volleyball-pinball-v35/);
