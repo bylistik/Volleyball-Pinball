@@ -16,6 +16,7 @@ A mobile-first anime volleyball pinball arcade game starring Lera (#11) and Nika
 - Fixed-step 240 Hz physics simulation for more consistent collisions across refresh rates.
 - Five pop-bumper assemblies with individual lockout timers and character-specific scoring.
 - Layered backglass with six segmented score windows, live rally multiplier and remaining-ball lamps.
+- Live Canvas court-surface finish with lacquered wood grain, chrome perimeter pinstripes, corner fasteners and restrained attack/defense enamel lighting.
 - Individual illuminated switch inserts for ACE / BLOCK / DIG target-bank status.
 - Three stand-up targets in a scoring bank with hit animation, independent 0/3 progress lamps and a bank-completion bonus.
 - Functional triangular slingshots with matching rubber assemblies; rubber stays physically solid during score cooldown.
