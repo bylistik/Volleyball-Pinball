@@ -48,6 +48,9 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(pinball,/Polished upper bevel, dark lower chamfer and a narrow team-colour light pipe/);
   assert.match(pinball,/Machined pivot collar and a small specular center cap/);
   assert.match(pinball,/Concentric machined bezel: polished outer lip/);
+  assert.match(pinball,/Tournament net posts and tension cables/);
+  assert.match(pinball,/fine woven mesh keep the net legible at mobile scale/);
+  assert.match(pinball,/post\(61\);post\(359\)/);
   assert.match(pinball,/Six recessed torx-like fasteners/);
   assert.match(pinball,/layered chrome pedestal makes the stand-up target read as mounted hardware/);
   assert.match(pinball,/side==='left'\?'#ff55bb':'#43dcff'/);
