@@ -88,3 +88,15 @@ The project is a playable release candidate, not a finished premium production b
 
 ### Release gate
 A successful automated build is necessary but does not prove art quality, likeness approval, mobile touch feel or real-device compatibility. Keep these items open until individually verified.
+
+
+## Physics hardening batch — 2026-12-18
+
+- Fixed the release-smoke cache assertions to follow the actual service-worker cache version; the stale v37 expectations were causing CI to fail after the v38 target-bank patch.
+- Slingshot rubber now remains a physical collision surface during its score cooldown. Cooldown suppresses repeat rewards only; it no longer lets the ball ghost through the rubber.
+- Removed the arbitrary 4% post-impact velocity multiplier from slingshots. The rebound now comes from the contact-normal impulse itself.
+- Flipper hit cooldown now suppresses repeat scoring without disabling the flipper's physical surface. Angular surface velocity and moving-bat collision response remain active.
+- Bumped the offline shell cache to v39 so clients receive the updated physics build.
+- Added release-smoke assertions for the slingshot and flipper cooldown behavior.
+
+The visual arena, final character art, and physical-device QA remain open release gates; this batch does not mark them complete.
