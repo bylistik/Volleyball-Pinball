@@ -36,7 +36,7 @@ test('release shell references local assets with project-safe relative paths',as
   const parsed=JSON.parse(manifest);
   assert.equal(parsed.display,'standalone');
   assert.equal(parsed.orientation,'portrait');
-  assert.match(sw,/const CACHE='volleyball-pinball-v41'/);
+  assert.match(sw,/const CACHE='volleyball-pinball-v42'/);
   assert.match(sw,/request\.mode==='navigate'/);
   for(const asset of ['lera/idle.png','lera/run.png','lera/receive-wide.png','lera/jump-block.png','nika/idle.png','nika/run.png','nika/receive-wide.png','nika/jump-block.png'])assert.ok(sw.includes('./assets/characters/'+asset),`offline cache missing ${asset}`);
   assert.match(main,/<canvas id="game" width="420" height="720"/);
@@ -59,6 +59,8 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(pinball,/NIKA  \/  LIBERO/);
   assert.match(pinball,/drawCharacter\('lera',141,119,166\)/);
   assert.match(pinball,/drawCharacter\('nika',138,440,166\)/);
+  assert.match(pinball,/Recessed athlete bay: architectural frame/);
+  assert.match(pinball,/Contact shadow anchors the transparent athlete art/);
   for(const role of ['ATTACK','BLOCK','RECEIVE','DEFENCE']) assert.ok(pinball.includes(role+'\''));
   assert.match(pinball,/drawRolePlate\(8,350,'ATTACK'/);
   assert.match(pinball,/drawRolePlate\(350,350,'RECEIVE'/);
@@ -82,7 +84,7 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.doesNotMatch(main,/document\.addEventListener\('contextmenu', event => event\.preventDefault\(\)\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v41/);
+  assert.match(sw,/volleyball-pinball-v42/);
   for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
@@ -135,7 +137,7 @@ test('coordinated production batch keeps the playfield portrait and persists car
 
 test('service worker cache version advances with the coordinated release batch',async()=>{
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/volleyball-pinball-v41/);
+  assert.match(sw,/volleyball-pinball-v42/);
 });
 
 
