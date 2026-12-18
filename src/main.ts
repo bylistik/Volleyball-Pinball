@@ -284,6 +284,9 @@ playfield.addEventListener('lostpointercapture', event => releaseScreenTouch(eve
 
 // Never leave a flipper or plunger held if iOS interrupts the page or app focus.
 const releaseAllControls=()=>{
+  // Clear captured touch IDs as well as releasing the flippers. iOS can suspend
+  // the page without delivering pointerup; stale IDs must never keep a side held.
+  screenTouches.clear();
   game.setFlipper('left',false);
   game.setFlipper('right',false);
   game.setPlunger(false);
