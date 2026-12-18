@@ -1378,9 +1378,54 @@ export class PinballGame {
   }
 
   private drawFlipper(x:number,y:number,activation:number,side:'left'|'right') {
-    const c=this.ctx;const blade=this.flipperGeometry(side,activation);const asset=this.pinballAssets.flipper;
-    c.save();c.translate(x,y);c.rotate(blade.angle);
-    if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-18,-29,142,58);
+    const c=this.ctx;
+    const blade=this.flipperGeometry(side,activation);
+    const asset=this.pinballAssets.flipper;
+    const accent=side==='left'?'#ff55bb':'#43dcff';
+    c.save();
+    c.translate(x,y);
+    c.rotate(blade.angle);
+
+    // Deep cast shadow separates the paddle from the lacquered playfield.
+    c.shadowColor='#020714';
+    c.shadowBlur=13;
+    c.shadowOffsetY=5;
+    if(asset.complete&&asset.naturalWidth>0){
+      c.drawImage(asset,-18,-29,142,58);
+    }else{
+      const body=c.createLinearGradient(0,-25,0,25);
+      body.addColorStop(0,'#f1fbff');
+      body.addColorStop(.18,'#8faec5');
+      body.addColorStop(.48,'#253f60');
+      body.addColorStop(.78,'#0b1c36');
+      body.addColorStop(1,'#d7f4ff');
+      c.fillStyle=body;
+      c.beginPath();
+      c.moveTo(-10,-15);c.quadraticCurveTo(54,-22,113,-9);
+      c.quadraticCurveTo(128,0,113,9);c.quadraticCurveTo(54,22,-10,15);
+      c.quadraticCurveTo(-20,0,-10,-15);c.closePath();c.fill();
+    }
+    c.shadowBlur=0;c.shadowOffsetY=0;
+
+    // Polished upper bevel, dark lower chamfer and a narrow team-colour light pipe.
+    c.lineCap='round';c.lineJoin='round';
+    c.strokeStyle='rgba(245,253,255,.92)';c.lineWidth=2.2;
+    c.beginPath();c.moveTo(-5,-17);c.quadraticCurveTo(54,-22,111,-8);c.stroke();
+    c.strokeStyle='rgba(1,7,20,.82)';c.lineWidth=2.6;
+    c.beginPath();c.moveTo(-7,17);c.quadraticCurveTo(55,23,113,9);c.stroke();
+    c.strokeStyle=accent;c.lineWidth=1.35;
+    c.shadowColor=accent;c.shadowBlur=8;
+    c.beginPath();c.moveTo(13,-19);c.quadraticCurveTo(65,-20,108,-8);c.stroke();
+    c.shadowBlur=0;
+
+    // Machined pivot collar and a small specular center cap.
+    const collar=c.createRadialGradient(-2,-3,1,0,0,13);
+    collar.addColorStop(0,'#f7ffff');collar.addColorStop(.28,'#b7d6e8');
+    collar.addColorStop(.62,'#496985');collar.addColorStop(1,'#07152b');
+    c.fillStyle=collar;c.strokeStyle='rgba(241,252,255,.9)';c.lineWidth=1.1;
+    c.beginPath();c.arc(0,0,10.5,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle='#061329';c.beginPath();c.arc(0,0,3.2,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(-1.1,-1.3,1.1,0,Math.PI*2);c.fill();
     c.restore();
   }
 }
