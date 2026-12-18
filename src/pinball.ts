@@ -1359,6 +1359,44 @@ export class PinballGame {
     c.fillStyle=left;c.fillRect(7,94,16,594);c.fillStyle=right;c.fillRect(397,94,16,594);
     c.strokeStyle='rgba(226,250,255,.5)';c.lineWidth=1;
     c.beginPath();c.moveTo(9,102);c.lineTo(9,678);c.moveTo(411,102);c.lineTo(411,678);c.stroke();
+    // Layered cabinet sidewalls: dark recessed channels, machined bevels and team-colour edge lighting.
+    // These details stay in the cabinet margins, clear of the ball's playable lanes.
+    for(const side of [0,1]){
+      const x=side===0?23:397;
+      const inward=side===0?1:-1;
+      c.save();
+      const wall=c.createLinearGradient(x,0,x+inward*9,0);
+      wall.addColorStop(0,'rgba(3,10,24,.08)');
+      wall.addColorStop(.28,'rgba(8,22,42,.92)');
+      wall.addColorStop(.62,'rgba(40,70,96,.86)');
+      wall.addColorStop(1,'rgba(4,13,30,.96)');
+      c.fillStyle=wall;c.fillRect(Math.min(x,x+inward*9),104,9,566);
+      c.strokeStyle='rgba(225,249,255,.62)';c.lineWidth=1;
+      c.beginPath();c.moveTo(x+inward*2,108);c.lineTo(x+inward*2,666);c.stroke();
+      c.strokeStyle='rgba(3,8,20,.88)';c.lineWidth=2;
+      c.beginPath();c.moveTo(x+inward*8,108);c.lineTo(x+inward*8,666);c.stroke();
+      // Repeated inset panels create the stepped, manufactured cabinet profile.
+      for(let i=0;i<8;i++){
+        const y=130+i*67;
+        c.fillStyle='rgba(1,7,18,.48)';
+        c.beginPath();c.roundRect(x+inward*3-2,y,5,43,2);c.fill();
+        c.strokeStyle='rgba(151,207,229,.24)';c.lineWidth=.7;
+        c.beginPath();c.moveTo(x+inward*3,y+3);c.lineTo(x+inward*3,y+39);c.stroke();
+        c.globalAlpha=.5;
+        c.fillStyle=i%2===0?'#62e7f2':'#ff83b7';
+        c.fillRect(x+inward*5,y+7,1.4,28);
+        c.globalAlpha=1;
+      }
+      // Reinforced corner caps tie the sidewalls into the top and lower apron.
+      for(const y of [106,660]){
+        const cap=c.createLinearGradient(x,0,x+inward*10,0);
+        cap.addColorStop(0,'#071329');cap.addColorStop(.45,'#c7e9f4');cap.addColorStop(1,'#213d5c');
+        c.fillStyle=cap;c.beginPath();c.roundRect(x+inward*9-3,y,10,12,2);c.fill();
+        c.strokeStyle='rgba(244,254,255,.75)';c.lineWidth=.8;
+        c.strokeRect(x+inward*9-3,y,10,12);
+      }
+      c.restore();
+    }
     // Recessed cabinet screws with a cold steel face and a crisp specular glint.
     for(const x of [15,405]){
       for(const y of [116,226,336,446,556,666]){
