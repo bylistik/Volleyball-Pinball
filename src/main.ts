@@ -246,8 +246,8 @@ serveButton.addEventListener('pointerdown',event=>{
 });
 const releasePlunger=()=>game.setPlunger(false);
 serveButton.addEventListener('pointerup',releasePlunger);
-serveButton.addEventListener('pointercancel',releasePlunger);
-serveButton.addEventListener('lostpointercapture',releasePlunger);
+serveButton.addEventListener('pointercancel',()=>game.cancelPlunger());
+serveButton.addEventListener('lostpointercapture',()=>game.cancelPlunger());
 document.querySelector('#special')!.addEventListener('click', () => game.activateSpecial());
 
 const bindFlipper = (id: string, side: 'left'|'right') => {
@@ -294,9 +294,7 @@ const releaseAllControls=()=>{
   // Clear captured touch IDs as well as releasing the flippers. iOS can suspend
   // the page without delivering pointerup; stale IDs must never keep a side held.
   screenTouches.clear();
-  game.setFlipper('left',false);
-  game.setFlipper('right',false);
-  game.setPlunger(false);
+  game.cancelInputs();
 };
 window.addEventListener('blur',releaseAllControls);
 document.addEventListener('visibilitychange',()=>{
