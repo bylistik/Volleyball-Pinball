@@ -1002,7 +1002,23 @@ export class PinballGame {
       const lowered=t.down>0;const recoil=lowered?Math.sin((1-t.down/.34)*Math.PI)*5:0;const y=t.y+(lowered?8-recoil:0);
       const hit=Math.max(0,Math.min(1,t.down/.34));
       if(hit>0){c.save();c.globalAlpha=hit*(this.reducedMotion?.22:.58);c.strokeStyle=this.colors.gold;c.lineWidth=2+hit*2;c.shadowColor=this.colors.gold;c.shadowBlur=10+hit*18;c.beginPath();c.ellipse(t.x,y+3,28+hit*12,18+hit*7,0,0,Math.PI*2);c.stroke();c.restore();}
+      // A layered chrome pedestal makes the stand-up target read as mounted hardware.
+      c.save();
+      const pedestal=c.createLinearGradient(t.x-27,y+19,t.x+27,y+28);
+      pedestal.addColorStop(0,'#061329');pedestal.addColorStop(.22,'#b8d7e7');
+      pedestal.addColorStop(.5,'#385873');pedestal.addColorStop(.82,'#d9f5ff');pedestal.addColorStop(1,'#07152b');
+      c.fillStyle=pedestal;c.strokeStyle='rgba(236,252,255,.85)';c.lineWidth=.9;
+      c.beginPath();c.roundRect(t.x-28,y+18,56,10,3);c.fill();c.stroke();
+      c.fillStyle='rgba(3,11,25,.85)';c.fillRect(t.x-21,y+21,42,2);
+      c.restore();
       if(targetImage.complete&&targetImage.naturalWidth>0)c.drawImage(targetImage,t.x-37,y-31,74,62);
+      else{
+        c.save();c.shadowColor=this.colors.gold;c.shadowBlur=9;
+        c.fillStyle='#173451';c.strokeStyle='#f5d99a';c.lineWidth=2;
+        c.beginPath();c.roundRect(t.x-21,y-25,42,43,6);c.fill();c.stroke();
+        c.fillStyle='#fff0bd';c.font='900 8px sans-serif';c.textAlign='center';c.fillText(t.label,t.x,y-4);
+        c.restore();
+      }
     }
     c.restore();
 
@@ -1039,7 +1055,35 @@ export class PinballGame {
       }
       if(pulse>0){c.globalAlpha=.18+pulse*.28;c.fillStyle=color;c.beginPath();c.arc(0,0,bumper.r+12+pulse*13,0,Math.PI*2);c.fill();}
       if(asset.complete&&asset.naturalWidth>0)c.drawImage(asset,-size/2,-size/2,size,size);
-      if(pulse>0&&!this.reducedMotion){c.globalAlpha=pulse*.85;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.arc(0,0,bumper.r+19+(1-pulse)*12,0,Math.PI*2);c.stroke();}
+
+      // Concentric machined bezel: polished outer lip, dark gasket and inner light pipe.
+      const outer=bumper.r+13;
+      const chrome=c.createLinearGradient(-outer,-outer,outer,outer);
+      chrome.addColorStop(0,'#f5ffff');chrome.addColorStop(.16,'#6f8fa9');
+      chrome.addColorStop(.34,'#d9f4ff');chrome.addColorStop(.58,'#243f5d');
+      chrome.addColorStop(.82,'#a8c9dc');chrome.addColorStop(1,'#07152b');
+      c.shadowBlur=0;c.lineWidth=4.2;c.strokeStyle=chrome;
+      c.beginPath();c.arc(0,0,outer,0,Math.PI*2);c.stroke();
+      c.lineWidth=1.3;c.strokeStyle='rgba(244,253,255,.92)';
+      c.beginPath();c.arc(0,0,outer-3.2,-2.45,.65);c.stroke();
+      c.lineWidth=1.8;c.strokeStyle=color;c.shadowColor=color;c.shadowBlur=5+pulse*16;
+      c.beginPath();c.arc(0,0,bumper.r+8,0,Math.PI*2);c.stroke();
+      c.shadowBlur=0;
+      // Six recessed torx-like fasteners give each bumper a bolted-down cabinet mount.
+      for(let bolt=0;bolt<6;bolt++){
+        const a=bolt*Math.PI/3-Math.PI/2;
+        const bx=Math.cos(a)*(outer-1),by=Math.sin(a)*(outer-1);
+        c.fillStyle='#061326';c.beginPath();c.arc(bx,by,2.8,0,Math.PI*2);c.fill();
+        const head=c.createLinearGradient(bx-2,by-2,bx+2,by+2);
+        head.addColorStop(0,'#f5ffff');head.addColorStop(.42,'#829fb5');head.addColorStop(1,'#1a304b');
+        c.fillStyle=head;c.beginPath();c.arc(bx,by,1.85,0,Math.PI*2);c.fill();
+        c.strokeStyle='rgba(3,12,27,.8)';c.lineWidth=.55;
+        c.beginPath();c.moveTo(bx-1,by);c.lineTo(bx+1,by);c.stroke();
+      }
+      if(pulse>0&&!this.reducedMotion){
+        c.globalAlpha=pulse*.85;c.strokeStyle=color;c.lineWidth=1.5;
+        c.beginPath();c.arc(0,0,bumper.r+19+(1-pulse)*12,0,Math.PI*2);c.stroke();
+      }
       c.restore();
     }
     this.drawBumperFasteners();
