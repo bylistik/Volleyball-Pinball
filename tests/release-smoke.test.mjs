@@ -61,6 +61,9 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(main,/KeyP/);
   assert.match(main,/pointercancel/);
   assert.match(main,/reduced-motion/);
+  const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
+  assert.match(sw,/volleyball-pinball-v35/);
+  for(const asset of ['arena-bg.png','assets/characters/lera/idle.png','assets/characters/nika/idle.png','assets/pinball/flipper.png','assets/pinball/plunger-hd.png']) assert.ok(sw.includes(asset),asset+' missing from offline precache');
   assert.match(pinball,/setReducedMotion/);
 });
 
