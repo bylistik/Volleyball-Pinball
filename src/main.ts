@@ -317,6 +317,7 @@ soundButton.addEventListener('click', e => {
   button.setAttribute('aria-pressed',String(enabled));
 });
 window.addEventListener('keydown', e => {
+  if(e.code==='F3'){e.preventDefault();const enabled=game.toggleDebugOverlay();console.info('Pinball debug overlay',enabled?'enabled':'disabled');}
   if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') game.setFlipper('left', true);
   if (e.code === 'ArrowRight' || e.code === 'KeyD') game.setFlipper('right', true);
