@@ -84,6 +84,7 @@ export class PinballGame {
   private soundEnabled = readStored('vp-sound','on') !== 'off';
   private volume = Math.max(0,Math.min(1,storedNumber('vp-volume',0.65)));
   private reducedMotion = readStored('vp-reduced-motion','off') === 'on';
+  private debugOverlay = false;
   private audio: AudioContext | null = null;
   private readonly colors = { pink:'#ff527d', cyan:'#5ae9f5', gold:'#ffd77a' };
   private bankTargets: StandupTarget[] = [
@@ -144,6 +145,12 @@ export class PinballGame {
   setReducedMotion(enabled:boolean) {
     this.reducedMotion=enabled;
     writeStored('vp-reduced-motion',enabled?'on':'off');
+  }
+
+  toggleDebugOverlay() {
+    this.debugOverlay=!this.debugOverlay;
+    this.draw();
+    return this.debugOverlay;
   }
 
   toggleSound() {
@@ -1167,8 +1174,34 @@ export class PinballGame {
     const vignette=c.createRadialGradient(210,330,190,210,330,450);
     vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.46)');
     c.fillStyle=vignette;c.fillRect(0,0,this.width,this.height);
+    if(this.debugOverlay)this.drawDebugOverlay();
   }
 
+  private drawDebugOverlay() {
+    const c=this.ctx;
+    c.save();
+    c.setLineDash([5,4]);c.lineWidth=1.2;
+    // Collision geometry is drawn from the same coordinates used by update().
+    c.strokeStyle='rgba(255,91,130,.9)';
+    for(const bumper of this.bumpers){c.beginPath();c.arc(bumper.x,bumper.y,bumper.r+10,0,Math.PI*2);c.stroke();}
+    c.strokeStyle='rgba(255,214,105,.95)';
+    for(const target of this.bankTargets)c.strokeRect(target.x-17,target.y-12,34,24);
+    c.strokeStyle='rgba(98,239,255,.9)';
+    c.beginPath();c.moveTo(42,101);c.lineTo(42,690);c.moveTo(378,101);c.lineTo(378,690);c.moveTo(67,260);c.lineTo(353,260);c.moveTo(67,286);c.lineTo(353,286);c.stroke();
+    c.beginPath();c.moveTo(54,520);c.lineTo(96,585);c.moveTo(366,520);c.lineTo(324,585);c.stroke();
+    const left=this.flipperGeometry('left',this.leftAnim),right=this.flipperGeometry('right',this.rightAnim);
+    c.strokeStyle='#ff69c5';c.beginPath();c.moveTo(96,620);c.lineTo(left.x,left.y);c.stroke();
+    c.strokeStyle='#61edff';c.beginPath();c.moveTo(324,620);c.lineTo(right.x,right.y);c.stroke();
+    c.setLineDash([]);
+    c.strokeStyle='#ffffff';c.lineWidth=1.5;c.beginPath();c.arc(this.ball.x,this.ball.y,10,0,Math.PI*2);c.stroke();
+    c.beginPath();c.moveTo(this.ball.x,this.ball.y);c.lineTo(this.ball.x+this.velocity.x*.12,this.ball.y+this.velocity.y*.12);c.stroke();
+    c.fillStyle='rgba(2,8,20,.88)';c.fillRect(7,7,174,53);
+    c.fillStyle='#f4fbff';c.font='700 9px monospace';c.textAlign='left';
+    c.fillText('DEBUG · F3 TOGGLE',14,20);
+    c.fillText('BALL '+this.ball.x.toFixed(1)+', '+this.ball.y.toFixed(1),14,33);
+    c.fillText('VEL '+this.velocity.x.toFixed(0)+', '+this.velocity.y.toFixed(0),14,46);
+    c.restore();
+  }
 
   private drawArenaArchitecture() {
     const c=this.ctx;
