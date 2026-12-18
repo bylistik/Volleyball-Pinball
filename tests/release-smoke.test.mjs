@@ -75,6 +75,10 @@ test('release shell contains keyboard, touch and accessibility settings',async()
   assert.match(main,/screenTouches\.clear\(\)/);
   assert.match(main,/isCabinetInteraction/);
   assert.match(main,/Backgrounding pauses the match/);
+  assert.match(main,/game\.cancelInputs\(\)/);
+  assert.match(main,/pointercancel',\(\)=>game\.cancelPlunger\(\)/);
+  assert.match(pinball,/cancelInputs\(\)/);
+  assert.match(pinball,/cancelPlunger\(\)/);
   assert.doesNotMatch(main,/document\.addEventListener\('contextmenu', event => event\.preventDefault\(\)\)/);
   assert.match(main,/reduced-motion/);
   const sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
