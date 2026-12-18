@@ -968,10 +968,31 @@ export class PinballGame {
     c.save();
     const netAsset=this.pinballAssets.net;
     const netOffset=this.reducedMotion?0:Math.sin(performance.now()*.012)*this.netShake*2;
-    if(netAsset.complete&&netAsset.naturalWidth>0){
-      c.translate(0,netOffset);
-      c.drawImage(netAsset,58,258,304,62);
-    }
+    c.save();c.translate(0,netOffset);
+    // Tournament net posts and tension cables, rendered as real cabinet hardware.
+    const post=(x:number)=>{
+      const steel=c.createLinearGradient(x-5,0,x+5,0);
+      steel.addColorStop(0,'#061329');steel.addColorStop(.2,'#7d9fb7');
+      steel.addColorStop(.46,'#f1fcff');steel.addColorStop(.68,'#46647f');steel.addColorStop(1,'#07152b');
+      c.fillStyle=steel;c.shadowColor='#61e5ff';c.shadowBlur=5;
+      c.beginPath();c.roundRect(x-4,250,8,83,3);c.fill();c.shadowBlur=0;
+      c.fillStyle='#e8faff';c.beginPath();c.arc(x,251,4,0,Math.PI*2);c.fill();
+      c.fillStyle='#07152b';c.beginPath();c.arc(x,331,5,0,Math.PI*2);c.fill();
+      c.fillStyle='#d8f8ff';c.beginPath();c.arc(x-1,330,1.6,0,Math.PI*2);c.fill();
+    };
+    post(61);post(359);
+    // Dark backing and fine woven mesh keep the net legible at mobile scale.
+    c.fillStyle='rgba(2,11,27,.56)';c.fillRect(65,265,290,48);
+    c.strokeStyle='rgba(158,211,232,.62)';c.lineWidth=.65;
+    for(let x=68;x<=352;x+=9){c.beginPath();c.moveTo(x,265);c.lineTo(x,313);c.stroke();}
+    for(let y=268;y<=310;y+=7){c.beginPath();c.moveTo(65,y);c.lineTo(355,y);c.stroke();}
+    const cable=c.createLinearGradient(0,258,0,318);
+    cable.addColorStop(0,'#f5ffff');cable.addColorStop(.25,'#83a9c1');
+    cable.addColorStop(.5,'#f2fcff');cable.addColorStop(.78,'#34516d');cable.addColorStop(1,'#c4e7f5');
+    c.strokeStyle=cable;c.lineWidth=3.2;c.shadowColor='#7ceaff';c.shadowBlur=5;
+    c.beginPath();c.moveTo(61,264);c.lineTo(359,264);c.moveTo(61,314);c.lineTo(359,314);c.stroke();c.shadowBlur=0;
+    if(netAsset.complete&&netAsset.naturalWidth>0)c.drawImage(netAsset,58,258,304,62);
+    c.restore();
     // A brief elastic ripple makes net contact readable without changing the collision model.
     if(this.netShake>.04&&!this.reducedMotion){
       const impactX=Math.max(76,Math.min(344,this.ball.x));
