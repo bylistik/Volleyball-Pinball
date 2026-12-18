@@ -28,7 +28,7 @@ test('release shell references local assets with project-safe relative paths',as
   assert.match(css,/aspect-ratio:420 \/ 720/);
   assert.match(css,/overflow-y:auto/);
   assert.match(css,/flex:0 0 auto/);
-  assert.match(css,/mobile cabinet composition/);
+  assert.match(css,/Unified production finish/);
   assert.match(css,/machine-side/);
   assert.match(css,/display:none/);
   assert.match(css,/record-line/);
